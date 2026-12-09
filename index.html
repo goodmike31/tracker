@@ -5,99 +5,168 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rachunek Sumienia</title>
     <style>
+        /* Calm, book-like look for an examination of conscience: warm paper, ink-blue text,
+           one muted burgundy accent. System fonts only, so the app stays offline and loads nothing
+           from outside. Every colour pair meets WCAG AA contrast. */
+        :root {
+            --paper: #f6f0e2;
+            --surface: #fffdf8;
+            --surface-2: #f1ead9;
+            --line: #e2d8c3;
+            --line-strong: #8f826a;
+            --ink: #22283a;
+            --ink-soft: #565b69;
+            --accent: #6b2737;
+            --accent-hover: #521c29;
+            --danger: #9b2226;
+            --focus: #2f5d8a;
+            --info-tint: #e8edf4;
+            --info-line: #3d5a80;
+            /* Severity colours: red, amber and green, so the three states stay apart. */
+            --grave: #8e2430;
+            --grave-text: #7a1d27;
+            --grave-tint: #f7e4e2;
+            --doubtful: #b26a1e;
+            --doubtful-strong: #8a4a0c;
+            --doubtful-text: #6b3a08;
+            --doubtful-tint: #f9ecd5;
+            --venial: #5f7f4b;
+            --venial-strong: #4d6b3c;
+            --venial-text: #33502a;
+            --venial-tint: #e9f0e1;
+            --violet: #5b4a7a;
+            --violet-text: #4a3a6b;
+            --violet-tint: #ece7f3;
+            --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+            --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --radius: 14px;
+        }
         body {
-            font-family: Arial, sans-serif;
-            margin: 20px;
-            background-color: #f5f5f5;
+            font-family: var(--sans);
+            font-size: 16px;
+            line-height: 1.55;
+            color: var(--ink);
+            margin: 24px;
+            background-color: var(--paper);
+        }
+        h1, h2, h3, h4, h5 {
+            font-family: var(--serif);
+            font-weight: 600;
+            color: var(--ink);
+            line-height: 1.3;
+        }
+        h3 {
+            font-size: 1.45rem;
+            margin: 0 0 16px 0;
+        }
+        h4 {
+            font-size: 1.15rem;
+        }
+        a {
+            color: var(--accent);
         }
         .container {
-            max-width: 1200px;
+            max-width: 1100px;
             margin: 0 auto;
-            background: white;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            box-shadow: 0 1px 0 rgba(34, 40, 58, 0.04), 0 12px 32px rgba(34, 40, 58, 0.06);
             overflow: hidden;
         }
-        
+
         /* Header Styles */
         .app-header {
-            background: #34495e;
-            color: white;
-            padding: 15px 20px;
+            background: var(--surface);
+            color: var(--ink);
+            padding: 22px 28px 18px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 2px solid #2c3e50;
+            border-bottom: 3px double var(--line);
         }
-        
+
         .app-title {
-            font-size: 22px;
-            font-weight: bold;
+            font-family: var(--serif);
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            color: var(--accent);
             margin: 0;
         }
-        
+
         .language-switcher {
             display: flex;
-            gap: 10px;
+            gap: 6px;
         }
-        
+
         .language-btn {
             background: none;
-            border: none;
+            border: 1px solid transparent;
+            border-radius: 999px;
             cursor: pointer;
-            opacity: 0.7;
-            transition: opacity 0.3s;
-            padding: 5px;
+            opacity: 0.65;
+            padding: 4px 8px;
+            font-size: 18px;
         }
-        
+
         .language-btn:hover {
             opacity: 1;
         }
-        
+
         .language-btn.active {
             opacity: 1;
-            border-bottom: 2px solid white;
+            border-color: var(--line-strong);
         }
-        
+
         .language-btn img {
             width: 24px;
             height: 24px;
             border-radius: 3px;
         }
-        
+
         /* End Header Styles */
-        
+
         .tabs {
             display: flex;
             flex-wrap: wrap;
-            border-bottom: 2px solid #ecf0f1;
-            background: #f8f9fa;
+            border-bottom: 1px solid var(--line);
+            background: var(--surface);
+            padding: 0 12px;
         }
         .tab {
-            padding: 15px 10px;
+            padding: 14px 10px 12px;
             cursor: pointer;
             background: transparent;
             border: none;
-            font-weight: bold;
-            transition: background 0.3s;
+            border-bottom: 3px solid transparent;
             flex: 1;
             min-width: 50px;
             text-align: center;
-            font-size: 18px;
+            font-size: 20px;
         }
-        
+
         /* Mobile styles for tabs */
         @media (max-width: 600px) {
             .tab {
-                padding: 12px 5px;
-                font-size: 16px;
+                padding: 12px 5px 10px;
+                font-size: 18px;
                 min-width: 40px;
             }
             body {
                 margin: 10px;
             }
+            .app-header {
+                padding: 16px 18px 14px;
+            }
+            .app-title {
+                font-size: 23px;
+            }
+            .content {
+                padding: 22px 18px;
+            }
         }
-        
+
         /* For very small screens */
         @media (max-width: 380px) {
             .tabs {
@@ -105,20 +174,18 @@
             }
             .tab {
                 flex-basis: 25%;
-                border-bottom: 1px solid #ecf0f1;
             }
         }
-        
+
         .tab.active {
-            background: #3498db;
-            color: white;
+            background: var(--surface-2);
+            border-bottom-color: var(--accent);
         }
         .tab:hover {
-            background: #34495e;
-            color: white;
+            background: var(--surface-2);
         }
         .content {
-            padding: 30px;
+            padding: 32px;
             min-height: 400px;
         }
         .tab-section {
@@ -127,87 +194,157 @@
         .tab-section.active {
             display: block;
         }
+        .unlock-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: rgba(246, 240, 226, 0.98);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .unlock-box {
+            max-width: 360px;
+            width: 90%;
+            padding: 24px;
+            border-radius: var(--radius);
+            border: 1px solid var(--line);
+            box-shadow: 0 12px 40px rgba(34, 40, 58, 0.10);
+            background: var(--surface);
+        }
+        .unlock-error {
+            color: var(--grave-text);
+            min-height: 1em;
+        }
+        #penance-dialog {
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            max-width: 360px;
+            padding: 24px;
+            color: var(--ink);
+            background: var(--surface);
+            box-shadow: 0 12px 40px rgba(34, 40, 58, 0.18);
+        }
+        #penance-dialog::backdrop {
+            background: rgba(34, 40, 58, 0.35);
+        }
+        .status-box {
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin: 10px 0;
+            border-left: 4px solid var(--info-line);
+            background: var(--info-tint);
+        }
+        .status-box.status-warning {
+            border-left-color: var(--grave);
+            background: var(--grave-tint);
+        }
+        .status-box.status-doubtful {
+            border-left-color: var(--doubtful);
+            background: var(--doubtful-tint);
+        }
+        .penance-reminder {
+            background: var(--doubtful-tint);
+            border-left: 4px solid var(--doubtful);
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin: 12px 0;
+        }
+        .repair-fieldset {
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 12px 14px;
+        }
+        .repair-fieldset legend {
+            padding: 0 6px;
+            font-weight: 600;
+        }
+        .repair-fieldset label {
+            font-weight: normal;
+        }
         .form-group {
-            margin-bottom: 15px;
+            margin-bottom: 18px;
         }
         label {
             display: block;
-            margin-bottom: 5px;
-            font-weight: bold;
-            color: #2c3e50;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: var(--ink);
         }
-        input[type="text"], input[type="date"], textarea, select {
+        input[type="text"], input[type="date"], input[type="number"], input[type="password"], textarea, select {
             width: 100%;
-            padding: 8px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            font-size: 14px;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            border: 1px solid var(--line-strong);
+            border-radius: 10px;
+            background: var(--surface);
+            color: var(--ink);
+            /* 16px keeps iOS from zooming into the field. */
+            font: inherit;
+            font-size: 16px;
+        }
+        input:focus-visible, textarea:focus-visible, select:focus-visible {
+            outline: 3px solid var(--focus);
+            outline-offset: 1px;
         }
         textarea {
-            height: 60px;
+            height: 72px;
             resize: vertical;
         }
+        input[type="checkbox"], input[type="radio"] {
+            accent-color: var(--accent);
+            width: 18px;
+            height: 18px;
+        }
         .btn {
-            background: #3498db;
+            background: var(--accent);
             color: white;
-            padding: 10px 20px;
+            padding: 10px 22px;
             border: none;
-            border-radius: 4px;
+            border-radius: 999px;
             cursor: pointer;
-            font-size: 14px;
+            font: inherit;
+            font-size: 15px;
+            font-weight: 500;
             margin-right: 10px;
         }
-        
+
+        /* A button right under a field needs air, or it looks glued to the field. */
+        input + .btn, select + .btn {
+            margin-top: 8px;
+        }
+
         /* Added style for the confession buttons */
         #spowiedz .btn {
             margin-bottom: 15px;
             display: inline-block;
         }
-        
+
         .btn:hover {
-            background: #2980b9;
+            background: var(--accent-hover);
         }
+        /* Outlined, so "Delete" never looks like the filled burgundy main action beside it. */
         .btn-danger {
-            background: #e74c3c;
+            background: transparent;
+            color: var(--danger);
+            box-shadow: inset 0 0 0 1px var(--danger);
         }
         .btn-danger:hover {
-            background: #c0392b;
+            background: var(--grave-tint);
         }
         .info-box {
-            background: #e3f2fd;
-            padding: 15px;
-            border-radius: 5px;
-            border-left: 4px solid #2196f3;
+            background: var(--info-tint);
+            padding: 16px 18px;
+            border-radius: 10px;
+            border-left: 4px solid var(--info-line);
             margin-bottom: 20px;
         }
         .warning-box {
-            background: #fff3e0;
-            padding: 15px;
-            border-radius: 5px;
-            border-left: 4px solid #ff9800;
+            background: var(--doubtful-tint);
+            padding: 16px 18px;
+            border-radius: 10px;
+            border-left: 4px solid var(--doubtful);
             margin-bottom: 20px;
-        }
-        .stat-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-        }
-        .stat-card {
-            background: #f8f9fa;
-            padding: 15px;
-            border-radius: 5px;
-            text-align: center;
-            border: 1px solid #ddd;
-        }
-        .stat-number {
-            font-size: 24px;
-            font-weight: bold;
-            color: #3498db;
-        }
-        .stat-label {
-            font-size: 12px;
-            color: #7f8c8d;
-            margin-top: 5px;
         }
         .backup-actions {
             display: grid;
@@ -216,114 +353,139 @@
             margin-top: 20px;
         }
         .backup-card {
-            background: #f8f9fa;
-            padding: 20px;
-            border-radius: 8px;
-            border: 1px solid #ddd;
+            background: var(--surface);
+            padding: 22px;
+            border-radius: var(--radius);
+            border: 1px solid var(--line);
             text-align: center;
         }
         .backup-card h4 {
             margin: 0 0 10px 0;
-            color: #2c3e50;
         }
         .file-input {
             display: none;
         }
         .file-input-label {
             display: inline-block;
-            background: #3498db;
+            background: var(--accent);
             color: white;
-            padding: 10px 20px;
-            border-radius: 4px;
+            padding: 10px 22px;
+            border-radius: 999px;
             cursor: pointer;
-            font-size: 14px;
+            font-size: 15px;
+            font-weight: 500;
             margin-right: 10px;
         }
         .file-input-label:hover {
-            background: #2980b9;
+            background: var(--accent-hover);
         }
         .success-box {
-            background: #e8f5e8;
+            background: var(--venial-tint);
             padding: 15px;
-            border-radius: 5px;
-            border-left: 4px solid #4caf50;
+            border-radius: 10px;
+            border-left: 4px solid var(--venial);
             margin: 15px 0;
             display: none;
         }
         .error-box {
-            background: #ffebee;
+            background: var(--grave-tint);
             padding: 15px;
-            border-radius: 5px;
-            border-left: 4px solid #f44336;
+            border-radius: 10px;
+            border-left: 4px solid var(--grave);
             margin: 15px 0;
             display: none;
         }
         .question {
-            margin-bottom: 20px;
-            padding: 15px;
-            background: #f8f9fa;
-            border-radius: 5px;
-            border: 1px solid #ddd;
+            margin-bottom: 18px;
+            padding: 16px 18px;
+            background: var(--surface);
+            border-radius: var(--radius);
+            border: 1px solid var(--line);
         }
         .question-title {
-            font-weight: bold;
+            font-weight: 600;
             margin-bottom: 10px;
-            color: #2c3e50;
+            color: var(--ink);
         }
         .question-options {
             display: flex;
-            gap: 15px;
+            gap: 18px;
             flex-wrap: wrap;
         }
         .question-option {
             display: flex;
             align-items: center;
-            gap: 5px;
+            gap: 6px;
+            font-weight: normal;
+            margin-bottom: 0;
         }
         .result {
-            padding: 20px;
-            border-radius: 8px;
+            padding: 22px;
+            border-radius: var(--radius);
             margin-top: 20px;
             text-align: center;
-            font-weight: bold;
+            font-family: var(--serif);
+            font-size: 1.15rem;
+            font-weight: 600;
         }
         .result-sin {
-            background: #ffebee;
-            color: #c62828;
-            border: 2px solid #f44336;
-        }
-        .result-no-sin {
-            background: #e8f5e8;
-            color: #2e7d32;
-            border: 2px solid #4caf50;
+            background: var(--grave-tint);
+            color: var(--grave-text);
+            border: 1px solid var(--grave);
         }
         .result-uncertain {
-            background: #fff3e0;
-            color: #ef6c00;
-            border: 2px solid #ff9800;
+            background: var(--doubtful-tint);
+            color: var(--doubtful-text);
+            border: 1px solid var(--doubtful);
+        }
+        .result-venial {
+            background: var(--venial-tint);
+            color: var(--venial-text);
+            border: 1px solid var(--venial);
+        }
+        .result-disclaimer {
+            font-family: var(--sans);
+            font-weight: normal;
+            font-size: 15px;
+            margin-top: 10px;
+            color: var(--ink);
+        }
+        .result .btn {
+            margin-top: 12px;
+            font-family: var(--sans);
+        }
+        .question-hint {
+            font-size: 14px;
+            color: var(--ink-soft);
+            margin: 0 0 8px 0;
         }
         .guide-section {
-            background: #f8f9fa;
-            margin-bottom: 15px;
-            border-radius: 8px;
+            background: var(--surface);
+            margin-bottom: 12px;
+            border-radius: var(--radius);
             overflow: hidden;
-            border: 1px solid #ddd;
+            border: 1px solid var(--line);
         }
         .guide-header {
-            background: #3498db;
-            color: white;
-            padding: 12px 15px;
+            background: var(--surface-2);
+            color: var(--ink);
+            padding: 14px 18px;
             cursor: pointer;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-weight: bold;
+            font-family: var(--serif);
+            font-size: 1.05rem;
+            font-weight: 600;
         }
         .guide-header:hover {
-            background: #2980b9;
+            background: var(--line);
+        }
+        .guide-header[aria-expanded="true"] {
+            border-bottom: 1px solid var(--line);
         }
         .guide-content {
-            padding: 15px;
+            padding: 16px 18px;
             display: none;
         }
         .guide-content.active {
@@ -332,1650 +494,661 @@
         .sin-type {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 15px;
+            gap: 14px;
         }
         .sin-category {
-            padding: 12px;
-            border-radius: 5px;
+            padding: 14px;
+            border-radius: 10px;
             border-left: 4px solid;
         }
         .sin-heavy {
-            background: #ffebee;
-            border-left-color: #f44336;
+            background: var(--grave-tint);
+            border-left-color: var(--grave);
         }
         .sin-light {
-            background: #fff3e0;
-            border-left-color: #ff9800;
+            background: var(--venial-tint);
+            border-left-color: var(--venial);
+        }
+        [hidden] {
+            display: none !important;
+        }
+        .sin-type.matter-columns {
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        }
+        .sin-depends {
+            background: var(--doubtful-tint);
+            border-left-color: var(--doubtful);
+        }
+        .sin-light-matter {
+            background: var(--venial-tint);
+            border-left-color: var(--venial);
+        }
+        .kkk-ref {
+            color: var(--ink-soft);
+            font-size: 13px;
+            white-space: nowrap;
+        }
+        .tip-badge {
+            background: var(--violet);
+            color: white;
+            border-radius: 999px;
+            padding: 1px 7px;
+            font-size: 12px;
+        }
+        .sin-root {
+            background: var(--surface-2);
+            border-left-color: var(--violet);
+        }
+        .root-tag {
+            display: inline-block;
+            background: var(--violet-tint);
+            color: var(--violet-text);
+            border-radius: 999px;
+            padding: 1px 9px;
+            font-size: 13px;
+        }
+        .item-note {
+            display: block;
+            color: var(--ink-soft);
+            margin-top: 2px;
+        }
+        .guide-box {
+            background: var(--info-tint);
+            border-left: 4px solid var(--info-line);
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            font-size: 15px;
+        }
+        /* The prayer reads like a page of a prayer book, not like a notice. */
+        .guide-box.prayer-box {
+            background: var(--paper);
+            border-left: none;
+            border-top: 1px solid var(--line-strong);
+            border-bottom: 1px solid var(--line-strong);
+            border-radius: 0;
+            text-align: center;
+            padding: 16px 20px;
+        }
+        .prayer-box p {
+            font-family: var(--serif);
+            font-style: italic;
+            font-size: 1.1rem;
+            margin: 8px 0 0 0;
+        }
+        .translation-note {
+            font-style: italic;
+            color: var(--ink-soft);
+        }
+        html[lang="pl"] .translation-note {
+            display: none;
         }
         .sin-category h5 {
             margin: 0 0 8px 0;
-            color: #2c3e50;
-            font-size: 14px;
+            font-size: 15px;
         }
         .sin-category ul {
             margin: 0;
             padding-left: 18px;
-            font-size: 13px;
+            font-size: 14px;
         }
         .sin-category li {
-            margin-bottom: 4px;
+            margin-bottom: 6px;
         }
-        
+
         /* Nowe style dla listy grzechów */
         .sin-item {
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            padding: 15px;
-            margin-bottom: 15px;
-            background: #f8f9fa;
+            border: 1px solid var(--line);
+            border-left: 4px solid var(--line-strong);
+            border-radius: var(--radius);
+            padding: 16px 18px;
+            margin-bottom: 14px;
+            background: var(--surface);
         }
         .sin-item.serious {
-            border-left: 4px solid #f44336;
-            background: #ffebee;
+            border-left-color: var(--grave);
         }
         .sin-item.venial {
-            border-left: 4px solid #ff9800;
-            background: #fff3e0;
+            border-left-color: var(--venial);
         }
+        .sin-item.doubtful {
+            border-left-color: var(--doubtful);
+        }
+        .severity-doubtful {
+            background: var(--doubtful-strong);
+            color: white;
+        }
+        /* Confessed entries step back; no transparency, so the text keeps its contrast. */
         .sin-item.confessed {
-            opacity: 0.6;
-            background: #e8f5e8;
-            border-left-color: #4caf50;
+            background: #efebe4;
+            border-left-style: dashed;
+            color: var(--ink-soft);
         }
         .sin-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 10px;
             margin-bottom: 10px;
         }
         .sin-severity {
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-size: 12px;
-            font-weight: bold;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
         }
         .severity-serious {
-            background: #f44336;
+            background: var(--grave);
             color: white;
         }
         .severity-venial {
-            background: #ff9800;
+            background: var(--venial-strong);
             color: white;
         }
         .sin-description {
             margin-bottom: 10px;
-            font-weight: bold;
+            font-weight: 600;
         }
         .sin-details {
-            font-size: 13px;
-            color: #666;
+            font-size: 14px;
+            color: var(--ink-soft);
         }
         .sin-actions {
-            margin-top: 10px;
+            margin-top: 12px;
             display: flex;
+            flex-wrap: wrap;
             gap: 10px;
         }
         .btn-small {
-            padding: 5px 10px;
-            font-size: 12px;
+            padding: 6px 14px;
+            font-size: 13px;
+        }
+        .sin-actions .btn {
+            margin-right: 0;
         }
         .confession-list {
-            background: #f8f9fa;
-            padding: 20px;
-            border-radius: 8px;
-            border: 1px solid #ddd;
+            background: var(--surface);
+            padding: 22px;
+            border-radius: var(--radius);
+            border: 1px solid var(--line);
             margin-top: 20px;
         }
-        .confession-item {
-            margin-bottom: 15px;
-            padding: 10px;
-            background: white;
-            border-radius: 5px;
-            border-left: 4px solid #3498db;
+        .confession-list h4 {
+            margin-top: 0;
         }
-        .commandment-names {
-            "1": "1. Przykazanie",
-            "2": "2. Przykazanie", 
-            "3": "3. Przykazanie",
-            "4": "4. Przykazanie",
-            "5": "5. Przykazanie",
-            "6": "6. Przykazanie",
-            "7": "7. Przykazanie",
-            "8": "8. Przykazanie",
-            "9": "9. Przykazanie",
-            "10": "10. Przykazanie"
+        .confession-item {
+            margin-bottom: 12px;
+            padding: 12px 14px;
+            background: var(--paper);
+            border-radius: 10px;
+            border-left: 4px solid var(--accent);
+        }
+
+        /* Section headers are buttons so they work with the keyboard */
+        button.guide-header {
+            width: 100%;
+            border: none;
+            font-family: var(--serif);
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--ink);
+            text-align: left;
+        }
+        .tab:focus-visible, .btn:focus-visible, button.guide-header:focus-visible, .language-btn:focus-visible {
+            outline: 3px solid var(--focus);
+            outline-offset: 2px;
         }
     </style>
 </head>
 <body>
+    <div id="unlock-screen" class="unlock-screen" hidden>
+        <form id="unlock-form" class="unlock-box">
+            <h3 data-i18n="vault.unlockTitle">🔒 Dane są zaszyfrowane</h3>
+            <label for="unlock-password" data-i18n="vault.unlockLabel">Hasło lub PIN:</label>
+            <input type="password" id="unlock-password" autocomplete="current-password">
+            <p id="unlock-error" class="unlock-error" role="alert"></p>
+            <button type="submit" class="btn" data-i18n="vault.unlock">Odblokuj</button>
+            <button type="button" class="btn btn-small btn-danger" id="forgot-password" data-i18n="vault.forgot">Nie pamiętam hasła</button>
+        </form>
+    </div>
     <div class="container">
-        <!-- App Header -->
-        <div class="app-header">
-            <h1 class="app-title">Rachunek Sumienia</h1>
+        <header class="app-header">
+            <h1 class="app-title" data-i18n="app.title">Rachunek Sumienia</h1>
             <div class="language-switcher">
-                <button class="language-btn active" onclick="setLanguage('pl')" title="Polski">
-                    🇵🇱
-                </button>
-                <button class="language-btn" onclick="setLanguage('en')" title="English">
-                    🇬🇧
-                </button>
+                <button class="language-btn active" data-language="pl" title="Polski" aria-label="Polski">🇵🇱</button>
+                <button class="language-btn" data-language="en" title="English" aria-label="English">🇬🇧</button>
             </div>
-        </div>
-    
-        <!-- TABS NAVIGATION -->
-        <div class="tabs">
-            <button class="tab active" onclick="showTab('about')">ℹ️</button>
-            <button class="tab" onclick="showTab('weryfikacja')">🔍</button>
-            <button class="tab" onclick="showTab('dodaj')">➕</button>
-            <button class="tab" onclick="showTab('lista')">📋</button>
-            <button class="tab" onclick="showTab('przewodnik')">📖</button>
-            <button class="tab" onclick="showTab('statystyki')">📊</button>
-            <button class="tab" onclick="showTab('spowiedz')">🙏</button>
-            <button class="tab" onclick="showTab('backup')">💾</button>
-        </div>
+        </header>
 
-        <!-- CONTENT AREA -->
-        <div class="content">
+        <nav class="tabs">
+            <button class="tab active" data-tab="about" data-i18n-title="tab.about" data-i18n-aria-label="tab.about">ℹ️</button>
+            <button class="tab" data-tab="weryfikacja" data-i18n-title="tab.check" data-i18n-aria-label="tab.check">🔍</button>
+            <button class="tab" data-tab="dodaj" data-i18n-title="tab.add" data-i18n-aria-label="tab.add">➕</button>
+            <button class="tab" data-tab="lista" data-i18n-title="tab.list" data-i18n-aria-label="tab.list">📋</button>
+            <button class="tab" data-tab="przewodnik" data-i18n-title="tab.guide" data-i18n-aria-label="tab.guide">📖</button>
+            <button class="tab" data-tab="statystyki" data-i18n-title="tab.stats" data-i18n-aria-label="tab.stats">🔁</button>
+            <button class="tab" data-tab="spowiedz" data-i18n-title="tab.confession" data-i18n-aria-label="tab.confession">🙏</button>
+            <button class="tab" data-tab="backup" data-i18n-title="tab.backup" data-i18n-aria-label="tab.backup">💾</button>
+        </nav>
+
+        <main class="content">
+            <div id="storage-error" class="error-box" role="alert"></div>
             <!-- ABOUT -->
-            <div id="about" class="tab-section active">
-                <h3>ℹ️ O aplikacji</h3>
-                
+            <section id="about" class="tab-section active">
+                <h3>ℹ️ <span data-i18n="about.heading">O aplikacji</span></h3>
+
                 <div class="info-box">
-                    <h4>🔒 Prywatność i bezpieczeństwo</h4>
-                    <p>Aplikacja <strong>Rachunek Sumienia</strong> została zaprojektowana z myślą o pełnej prywatności:</p>
+                    <h4>🔒 <span data-i18n="about.privacyTitle">Prywatność i bezpieczeństwo</span></h4>
+                    <p data-i18n="about.privacyIntro">Aplikacja Rachunek Sumienia została zaprojektowana z myślą o pełnej prywatności:</p>
                     <ul>
-                        <li>Wszystkie dane są przechowywane <strong>wyłącznie lokalnie</strong> w pamięci Twojej przeglądarki</li>
-                        <li>Żadne informacje nie są wysyłane na serwery ani udostępniane osobom trzecim</li>
-                        <li>Nie używamy cookies ani innych technologii śledzących</li>
-                        <li>Aplikacja działa w pełni offline po pierwszym załadowaniu</li>
+                        <li data-i18n="about.privacy1">Wszystkie dane są przechowywane wyłącznie lokalnie w pamięci Twojej przeglądarki</li>
+                        <li data-i18n="about.privacy2">Żadne informacje nie są wysyłane na serwery ani udostępniane osobom trzecim</li>
+                        <li data-i18n="about.privacy3">Nie używamy cookies ani innych technologii śledzących</li>
+                        <li data-i18n="about.privacy4">Aplikacja działa w pełni offline po pierwszym załadowaniu</li>
                     </ul>
                 </div>
-                
+
                 <div class="guide-section">
-                    <div class="guide-header" onclick="toggleGuideSection('about-usage')">
-                        <span>📝 Jak korzystać z aplikacji</span>
-                        <span>▼</span>
-                    </div>
+                    <button class="guide-header" data-toggle="about-usage" aria-expanded="false">
+                        <span>📝 <span data-i18n="about.usageTitle">Jak korzystać z aplikacji</span></span>
+                        <span class="arrow" aria-hidden="true">▼</span>
+                    </button>
                     <div id="about-usage" class="guide-content">
-                        <p>Aplikacja składa się z kilku sekcji, do których można uzyskać dostęp poprzez menu nawigacyjne:</p>
+                        <p data-i18n="about.usageIntro">Aplikacja składa się z kilku sekcji, do których można uzyskać dostęp poprzez menu nawigacyjne:</p>
                         <ol>
-                            <li><strong>🔍 Sprawdź</strong> - Narzędzie do weryfikacji czy dane działanie było grzechem</li>
-                            <li><strong>➕ Dodaj</strong> - Formularz do dodawania nowych grzechów do rejestru</li>
-                            <li><strong>📋 Lista</strong> - Przeglądanie i zarządzanie zapisanymi grzechami</li>
-                            <li><strong>📖 Przewodnik</strong> - Przewodnik po rodzajach grzechów z przykładami</li>
-                            <li><strong>📊 Statystyki</strong> - Podsumowanie statystyczne zapisanych grzechów</li>
-                            <li><strong>🙏 Spowiedź</strong> - Generowanie listy grzechów do spowiedzi</li>
-                            <li><strong>💾 Backup</strong> - Eksport i import danych</li>
-                            <li><strong>ℹ️ O aplikacji</strong> - Informacje o aplikacji i instrukcja</li>
+                            <li><strong>🔍 <span data-i18n="tab.check">Sprawdź</span></strong> – <span data-i18n="about.usageCheck">Sugestia, jak ocenić ciężar czynu: pytania o świadomość, zgodę i materię (KKK 1857). To nie wyrok. W razie wątpliwości omów sprawę z kapłanem.</span></li>
+                            <li><strong>➕ <span data-i18n="tab.add">Dodaj</span></strong> – <span data-i18n="about.usageAdd">Nowy wpis: ciężkość, przykazanie, korzeń, rodzaj, postanowienie i to, co trzeba naprawić</span></li>
+                            <li><strong>📋 <span data-i18n="tab.list">Lista</span></strong> – <span data-i18n="about.usageList">Przeglądanie i zarządzanie zapisanymi grzechami</span></li>
+                            <li><strong>📖 <span data-i18n="tab.guide">Przewodnik</span></strong> – <span data-i18n="about.usageGuide">Przewodnik: materia ciężka, zależna od okoliczności i lekka, z numerami KKK</span></li>
+                            <li><strong>🔁 <span data-i18n="tab.stats">Wzorce</span></strong> – <span data-i18n="about.usageStats">Wzorce: co powraca w ostatnich 90 dniach, bez liczb i rankingów</span></li>
+                            <li><strong>🙏 <span data-i18n="tab.confession">Spowiedź</span></strong> – <span data-i18n="about.usageConfession">Przygotowanie do spowiedzi: modlitwa, pytanie ze Słowa Bożego, lista, data ostatniej spowiedzi i pokuta</span></li>
+                            <li><strong>💾 <span data-i18n="tab.backup">Kopia zapasowa</span></strong> – <span data-i18n="about.usageBackup">Eksport i import danych oraz ustawienia prywatności</span></li>
+                            <li><strong>ℹ️ <span data-i18n="tab.about">O aplikacji</span></strong> – <span data-i18n="about.usageAbout">Informacje o aplikacji i instrukcja</span></li>
                         </ol>
-                        <p>Zalecamy rozpoczęcie od zapoznania się z sekcją <strong>Przewodnik</strong> aby lepiej zrozumieć klasyfikację grzechów.</p>
+                        <p data-i18n="about.usageOutro">Zalecamy rozpoczęcie od Przewodnika. Pozycje z etykietą „wskazówka” to praktyka lub opinia, nie nauczanie Katechizmu.</p>
                     </div>
                 </div>
-                
+
                 <div class="guide-section">
-                    <div class="guide-header" onclick="toggleGuideSection('about-security')">
-                        <span>🔐 Jak chronić swoje dane</span>
-                        <span>▼</span>
-                    </div>
+                    <button class="guide-header" data-toggle="about-security" aria-expanded="false">
+                        <span>🔐 <span data-i18n="about.securityTitle">Jak chronić swoje dane</span></span>
+                        <span class="arrow" aria-hidden="true">▼</span>
+                    </button>
                     <div id="about-security" class="guide-content">
-                        <p>Ponieważ dane są przechowywane lokalnie w przeglądarce, należy pamiętać o kilku ważnych kwestiach:</p>
+                        <p data-i18n="about.securityIntro">Ponieważ dane są przechowywane lokalnie w przeglądarce, należy pamiętać o kilku ważnych kwestiach:</p>
                         <ul>
-                            <li><strong>Czyszczenie przeglądarki</strong> - Czyszczenie danych przeglądarki może spowodować utratę wszystkich zapisanych informacji</li>
-                            <li><strong>Używanie trybu incognito</strong> - W trybie prywatnym/incognito dane nie będą zapisane po zamknięciu przeglądarki</li>
-                            <li><strong>Współdzielone urządzenia</strong> - Jeśli korzystasz z urządzenia współdzielonego z innymi, zalecamy tworzenie regularnych kopii zapasowych i czyszczenie danych po zakończeniu</li>
+                            <li><strong data-i18n="about.security1Label">Czyszczenie przeglądarki</strong> – <span data-i18n="about.security1">Czyszczenie danych przeglądarki może spowodować utratę wszystkich zapisanych informacji</span></li>
+                            <li><strong data-i18n="about.security2Label">Używanie trybu incognito</strong> – <span data-i18n="about.security2">W trybie prywatnym/incognito dane nie będą zapisane po zamknięciu przeglądarki</span></li>
+                            <li><strong data-i18n="about.security3Label">Współdzielone urządzenia</strong> – <span data-i18n="about.security3">Jeśli korzystasz z urządzenia współdzielonego z innymi, zalecamy tworzenie regularnych kopii zapasowych i czyszczenie danych po zakończeniu</span></li>
                         </ul>
-                        
-                        <h4>Zalecenia bezpieczeństwa:</h4>
+                        <h4 data-i18n="about.recommendationsTitle">Zalecenia bezpieczeństwa:</h4>
                         <ol>
-                            <li>Regularnie twórz kopie zapasowe korzystając z funkcji <strong>Backup</strong></li>
-                            <li>Przechowuj pliki kopii zapasowych w bezpiecznym miejscu</li>
-                            <li>Rozważ zabezpieczenie plików kopii zapasowych hasłem (np. w archiwum ZIP z hasłem)</li>
-                            <li>Na urządzeniach mobilnych zabezpiecz dostęp do przeglądarki</li>
+                            <li data-i18n="about.recommendation1">Regularnie twórz kopie zapasowe korzystając z zakładki Kopia zapasowa</li>
+                            <li data-i18n="about.recommendation2">Przechowuj pliki kopii zapasowych w bezpiecznym miejscu</li>
+                            <li data-i18n="about.recommendation3">Rozważ zabezpieczenie plików kopii zapasowych hasłem (np. w archiwum ZIP z hasłem)</li>
+                            <li data-i18n="about.recommendation4">Na urządzeniach mobilnych zabezpiecz dostęp do przeglądarki</li>
                         </ol>
                     </div>
                 </div>
-                
+
                 <div class="guide-section">
-                    <div class="guide-header" onclick="toggleGuideSection('about-purpose')">
-                        <span>🙏 Cel aplikacji</span>
-                        <span>▼</span>
-                    </div>
+                    <button class="guide-header" data-toggle="about-purpose" aria-expanded="false">
+                        <span>🙏 <span data-i18n="about.purposeTitle">Cel aplikacji</span></span>
+                        <span class="arrow" aria-hidden="true">▼</span>
+                    </button>
                     <div id="about-purpose" class="guide-content">
-                        <p>Aplikacja <strong>Rachunek Sumienia</strong> została stworzona jako narzędzie do osobistego rozwoju duchowego oraz przygotowania do sakramentu spowiedzi. Służy do:</p>
+                        <p data-i18n="about.purposeIntro">Aplikacja Rachunek Sumienia została stworzona jako narzędzie do osobistego rozwoju duchowego oraz przygotowania do sakramentu spowiedzi. Służy do:</p>
                         <ul>
-                            <li>Pogłębionej refleksji nad własnym postępowaniem</li>
-                            <li>Zrozumienia natury grzechów według nauki Kościoła</li>
-                            <li>Systematycznego przygotowania do spowiedzi</li>
-                            <li>Monitorowania własnego rozwoju duchowego</li>
+                            <li data-i18n="about.purpose1">Pogłębionej refleksji nad własnym postępowaniem</li>
+                            <li data-i18n="about.purpose2">Zrozumienia natury grzechów według nauki Kościoła</li>
+                            <li data-i18n="about.purpose3">Systematycznego przygotowania do spowiedzi</li>
+                            <li data-i18n="about.purpose4">Dostrzegania powracających wzorców i podejmowania konkretnych postanowień (KKK 1451)</li>
                         </ul>
-                        
-                        <p>Pamiętaj, że aplikacja jest narzędziem pomocniczym - nie zastępuje osobistej modlitwy, refleksji i rozmowy z duszpasterzem.</p>
+                        <p data-i18n="about.purposeOutro">Aplikacja jest narzędziem pomocniczym. Nie wydaje wyroków i nie udziela rozgrzeszenia. Nie zastępuje kapłana, osobistej modlitwy ani refleksji.</p>
                     </div>
                 </div>
-                
+
                 <div class="guide-section">
-                    <div class="guide-header" onclick="toggleGuideSection('about-versions')">
-                        <span>🌐 Wersje językowe</span>
-                        <span>▼</span>
-                    </div>
+                    <button class="guide-header" data-toggle="about-versions" aria-expanded="false">
+                        <span>🌐 <span data-i18n="about.versionsTitle">Wersje językowe</span></span>
+                        <span class="arrow" aria-hidden="true">▼</span>
+                    </button>
                     <div id="about-versions" class="guide-content">
-                        <p>Aplikacja dostępna jest w następujących językach:</p>
+                        <p data-i18n="about.versionsIntro">Aplikacja dostępna jest w następujących językach:</p>
                         <ul>
-                            <li>🇵🇱 Polski (wersja podstawowa)</li>
-                            <li>🇬🇧 Angielski (w trakcie tłumaczenia)</li>
+                            <li>🇵🇱 <span data-i18n="about.versionsPl">Polski (wersja podstawowa)</span></li>
+                            <li>🇬🇧 <span data-i18n="about.versionsEn">Angielski (tłumaczenie niezweryfikowane z Katechizmem)</span></li>
                         </ul>
-                        <p>Języki można przełączać za pomocą przycisków w górnym prawym rogu ekranu.</p>
+                        <p data-i18n="about.versionsOutro">Języki można przełączać za pomocą przycisków w górnym prawym rogu ekranu.</p>
                     </div>
                 </div>
-            </div>
+            </section>
 
             <!-- WERYFIKACJA -->
-            <div id="weryfikacja" class="tab-section">
-                <h3>🔍 Sprawdź - Czy to był grzech?</h3>
-                <p>Odpowiedz na pytania:</p>
-                
+            <section id="weryfikacja" class="tab-section">
+                <h3>🔍 <span data-i18n="check.heading">Sprawdź – czy to był grzech?</span></h3>
+                <p data-i18n="check.instructions">Odpowiedz na pytania:</p>
+
+                <div class="form-group">
+                    <label for="check-item" data-i18n="check.item">Pozycja z Przewodnika (opcjonalnie)</label>
+                    <select id="check-item">
+                        <option value="" data-i18n="check.itemNone">-- Nie ma na liście --</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="check-commandment-group">
+                    <label for="check-commandment" data-i18n="check.commandment">Którego przykazania to dotyczy? (opcjonalnie)</label>
+                    <select id="check-commandment">
+                        <option value="" data-i18n="add.optional">-- Opcjonalnie --</option>
+                    </select>
+                </div>
+
                 <div class="question">
-                    <div class="question-title">1. Czy działałeś świadomie?</div>
+                    <div class="question-title" data-i18n="check.q1">1. Czy działałeś świadomie?</div>
                     <div class="question-options">
-                        <label class="question-option">
-                            <input type="radio" name="consciousness" value="yes"> Tak
-                        </label>
-                        <label class="question-option">
-                            <input type="radio" name="consciousness" value="no"> Nie (sen, choroba)
-                        </label>
-                        <label class="question-option">
-                            <input type="radio" name="consciousness" value="partial"> Częściowo
-                        </label>
+                        <label class="question-option"><input type="radio" name="consciousness" value="yes"> <span data-i18n="answer.yes">Tak</span></label>
+                        <label class="question-option"><input type="radio" name="consciousness" value="no"> <span data-i18n="answer.noSleep">Nie (sen, choroba)</span></label>
+                        <label class="question-option"><input type="radio" name="consciousness" value="partial"> <span data-i18n="answer.partially">Częściowo</span></label>
                     </div>
                 </div>
-                
+
                 <div class="question">
-                    <div class="question-title">2. Czy mogłeś postąpić inaczej?</div>
+                    <div class="question-title" data-i18n="check.q2">2. Czy mogłeś postąpić inaczej?</div>
                     <div class="question-options">
-                        <label class="question-option">
-                            <input type="radio" name="freedom" value="yes"> Tak
-                        </label>
-                        <label class="question-option">
-                            <input type="radio" name="freedom" value="no"> Nie (przymus)
-                        </label>
-                        <label class="question-option">
-                            <input type="radio" name="freedom" value="limited"> Ograniczona wolność
-                        </label>
+                        <label class="question-option"><input type="radio" name="freedom" value="yes"> <span data-i18n="answer.yes">Tak</span></label>
+                        <label class="question-option"><input type="radio" name="freedom" value="no"> <span data-i18n="answer.noForced">Nie (przymus)</span></label>
+                        <label class="question-option"><input type="radio" name="freedom" value="limited"> <span data-i18n="answer.limited">Ograniczona wolność</span></label>
                     </div>
                 </div>
-                
+
                 <div class="question">
-                    <div class="question-title">3. Czy wiedziałeś że to złe?</div>
+                    <div class="question-title" data-i18n="check.q3">3. Czy wiedziałeś, że to złe?</div>
                     <div class="question-options">
-                        <label class="question-option">
-                            <input type="radio" name="knowledge" value="yes"> Tak
-                        </label>
-                        <label class="question-option">
-                            <input type="radio" name="knowledge" value="no"> Nie
-                        </label>
-                        <label class="question-option">
-                            <input type="radio" name="knowledge" value="uncertain"> Miałem wątpliwości
-                        </label>
+                        <label class="question-option"><input type="radio" name="knowledge" value="yes"> <span data-i18n="answer.yes">Tak</span></label>
+                        <label class="question-option"><input type="radio" name="knowledge" value="no"> <span data-i18n="answer.no">Nie</span></label>
+                        <label class="question-option"><input type="radio" name="knowledge" value="uncertain"> <span data-i18n="answer.hadDoubts">Miałem wątpliwości</span></label>
                     </div>
                 </div>
-                
+
                 <div class="question">
-                    <div class="question-title">4. Czy zgodziłeś się na to?</div>
+                    <div class="question-title" data-i18n="check.q4">4. Czy zgodziłeś się na to?</div>
                     <div class="question-options">
-                        <label class="question-option">
-                            <input type="radio" name="consent" value="yes"> Tak
-                        </label>
-                        <label class="question-option">
-                            <input type="radio" name="consent" value="no"> Nie, było mimowolne
-                        </label>
-                        <label class="question-option">
-                            <input type="radio" name="consent" value="partial"> Wahałem się
-                        </label>
+                        <label class="question-option"><input type="radio" name="consent" value="yes"> <span data-i18n="answer.yes">Tak</span></label>
+                        <label class="question-option"><input type="radio" name="consent" value="no"> <span data-i18n="answer.noInvoluntary">Nie, było mimowolne</span></label>
+                        <label class="question-option"><input type="radio" name="consent" value="partial"> <span data-i18n="answer.hesitated">Wahałem się</span></label>
                     </div>
                 </div>
-                
-                <button class="btn" onclick="verifyAction()">🔍 Sprawdź</button>
-                
-                <div id="verification-result"></div>
-            </div>
+
+                <div class="question" id="matter-question">
+                    <div class="question-title" data-i18n="check.q5">5. Czy sprawa była poważna (materia ciężka)?</div>
+                    <p class="question-hint" data-i18n="check.q5Hint">Materię ciężką określa Dekalog (KKK 1858). Przykłady są w Przewodniku.</p>
+                    <div class="question-options">
+                        <label class="question-option"><input type="radio" name="matter" value="yes"> <span data-i18n="answer.yes">Tak</span></label>
+                        <label class="question-option"><input type="radio" name="matter" value="no"> <span data-i18n="answer.no">Nie</span></label>
+                        <label class="question-option"><input type="radio" name="matter" value="unknown"> <span data-i18n="answer.dontKnow">Nie wiem</span></label>
+                    </div>
+                </div>
+
+                <button class="btn" id="check-button">🔍 <span data-i18n="check.button">Sprawdź</span></button>
+
+                <div id="verification-result" aria-live="polite"></div>
+            </section>
 
             <!-- DODAJ -->
-            <div id="dodaj" class="tab-section">
-                <h3>➕ Dodaj grzech</h3>
+            <section id="dodaj" class="tab-section">
+                <h3>➕ <span data-i18n="add.heading">Dodaj grzech</span></h3>
                 <form id="sin-form">
                     <div class="form-group">
-                        <label for="sin-description">Opis:</label>
-                        <textarea id="sin-description" placeholder="Co zrobiłeś, powiedziałeś lub pomyślałeś..." required></textarea>
+                        <label for="sin-description" data-i18n="add.description">Opis:</label>
+                        <textarea id="sin-description" data-i18n-placeholder="add.descriptionPlaceholder" placeholder="Co zrobiłeś, powiedziałeś lub pomyślałeś..." required></textarea>
                     </div>
-                    
+
                     <div class="form-group">
-                        <label for="sin-date">Data:</label>
+                        <label for="sin-date" data-i18n="add.date">Data:</label>
                         <input type="date" id="sin-date" required>
                     </div>
-                    
+
                     <div class="form-group">
-                        <label for="sin-severity">Ciężkość:</label>
+                        <label for="sin-severity" data-i18n="add.severity">Ciężkość:</label>
                         <select id="sin-severity" required>
-                            <option value="">-- Wybierz --</option>
-                            <option value="ciężki">🔴 Grzech ciężki (obowiązek spowiedzi)</option>
-                            <option value="powszedni">🟡 Grzech powszedni (zalecana spowiedź)</option>
+                            <option value="" data-i18n="add.choose">-- Wybierz --</option>
+                            <option value="ciężki" data-i18n="severity.graveOption">🔴 Grzech ciężki (obowiązek spowiedzi)</option>
+                            <option value="powszedni" data-i18n="severity.venialOption">🟡 Grzech powszedni (zalecana spowiedź)</option>
+                            <option value="wątpliwy" data-i18n="severity.doubtfulOption">🟠 Wątpliwy – omów z kapłanem</option>
                         </select>
                     </div>
-                    
+
                     <div class="form-group">
-                        <label for="sin-commandment">Przykazanie:</label>
+                        <label for="sin-commandment" data-i18n="add.commandment">Przykazanie:</label>
                         <select id="sin-commandment" required>
-                            <option value="">-- Wybierz --</option>
-                            <option value="1">1. Nie będziesz miał bogów cudzych przede Mną</option>
-                            <option value="2">2. Nie będziesz brał imienia Pana, Boga swego, nadaremnie</option>
-                            <option value="3">3. Pamiętaj, abyś dzień święty święcił</option>
-                            <option value="4">4. Czcij ojca swego i matkę swoją</option>
-                            <option value="5">5. Nie zabijaj</option>
-                            <option value="6">6. Nie cudzołóż</option>
-                            <option value="7">7. Nie kradnij</option>
-                            <option value="8">8. Nie mów fałszywego świadectwa przeciw bliźniemu swemu</option>
-                            <option value="9">9. Nie pożądaj żony bliźniego swego</option>
-                            <option value="10">10. Ani żadnej rzeczy, która jego jest</option>
+                            <option value="" data-i18n="add.choose">-- Wybierz --</option>
                         </select>
                     </div>
-                    
+
                     <div class="form-group">
-                        <label for="sin-cardinal">Grzech główny:</label>
+                        <label for="sin-cardinal" data-i18n="add.cardinal">Korzeń (grzech główny):</label>
                         <select id="sin-cardinal">
-                            <option value="">-- Opcjonalnie --</option>
-                            <option value="pycha">Pycha</option>
-                            <option value="chciwość">Chciwość</option>
-                            <option value="nieczystość">Nieczystość</option>
-                            <option value="zazdrość">Zazdrość</option>
-                            <option value="obżarstwo">Obżarstwo</option>
-                            <option value="gniew">Gniew</option>
-                            <option value="lenistwo">Lenistwo</option>
+                            <option value="" data-i18n="add.optional">-- Opcjonalnie --</option>
                         </select>
                     </div>
-                    
+
                     <div class="form-group">
-                        <label for="sin-context">Okoliczności:</label>
-                        <textarea id="sin-context" placeholder="Dlaczego, gdzie, skutki..."></textarea>
+                        <label for="sin-kind" data-i18n="add.kind">Rodzaj (KKK 1853):</label>
+                        <select id="sin-kind">
+                            <option value="" data-i18n="add.optional">-- Opcjonalnie --</option>
+                        </select>
                     </div>
-                    
-                    <button type="submit" class="btn">💾 Zapisz</button>
+
+                    <div class="form-group">
+                        <label for="sin-count"><span data-i18n="add.count">Ile razy (opcjonalnie):</span> <span class="tip-badge" data-i18n="guide.tip" data-i18n-title="add.countTip">wskazówka</span></label>
+                        <input type="number" id="sin-count" min="1" step="1" inputmode="numeric">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sin-context" data-i18n="add.context">Okoliczności:</label>
+                        <textarea id="sin-context" data-i18n-placeholder="add.contextPlaceholder" placeholder="Dlaczego, gdzie, skutki..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sin-resolution" data-i18n="add.resolution">Konkretne postanowienie (KKK 1451):</label>
+                        <textarea id="sin-resolution" data-i18n-placeholder="add.resolutionPlaceholder" placeholder="Co konkretnie zrobię inaczej?"></textarea>
+                    </div>
+
+                    <fieldset class="form-group repair-fieldset">
+                        <legend data-i18n="add.repair">Do naprawienia (KKK 1459, 2412, 2487)</legend>
+                        <label for="repair-whom" data-i18n="add.repairWhom">Komu:</label>
+                        <input type="text" id="repair-whom">
+                        <label for="repair-what" data-i18n="add.repairWhat">Co (np. oddać, przeprosić, sprostować):</label>
+                        <input type="text" id="repair-what">
+                    </fieldset>
+
+                    <button type="submit" class="btn">💾 <span data-i18n="add.save">Zapisz</span></button>
                 </form>
-            </div>
+            </section>
 
             <!-- LISTA -->
-            <div id="lista" class="tab-section">
-                <h3>📋 Lista grzechów</h3>
+            <section id="lista" class="tab-section">
+                <h3>📋 <span data-i18n="list.heading">Lista grzechów</span></h3>
                 <div class="form-group">
-                    <label for="filter-period">Filtruj okres:</label>
-                    <select id="filter-period" onchange="updateSinsList()">
-                        <option value="all">Wszystkie</option>
-                        <option value="7">Ostatnie 7 dni</option>
-                        <option value="30">Ostatnie 30 dni</option>
-                        <option value="90">Ostatnie 3 miesiące</option>
+                    <label for="filter-period" data-i18n="list.filterPeriod">Filtruj okres:</label>
+                    <select id="filter-period">
+                        <option value="all" data-i18n="period.all">Wszystkie</option>
+                        <option value="7" data-i18n="period.7">Ostatnie 7 dni</option>
+                        <option value="30" data-i18n="period.30">Ostatnie 30 dni</option>
+                        <option value="90" data-i18n="period.90">Ostatnie 3 miesiące</option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label for="filter-confessed">Filtruj status:</label>
-                    <select id="filter-confessed" onchange="updateSinsList()">
-                        <option value="all">Wszystkie</option>
-                        <option value="unconfessed">Niewyspowiadane</option>
-                        <option value="confessed">Wyspowiadane</option>
+                    <label for="filter-confessed" data-i18n="list.filterStatus">Filtruj status:</label>
+                    <select id="filter-confessed">
+                        <option value="all" data-i18n="period.all">Wszystkie</option>
+                        <option value="unconfessed" data-i18n="status.unconfessedPlural">Niewyspowiadane</option>
+                        <option value="confessed" data-i18n="status.confessedPlural">Wyspowiadane</option>
                     </select>
                 </div>
                 <div id="sins-list"></div>
-            </div>
+            </section>
 
             <!-- PRZEWODNIK -->
-            <div id="przewodnik" class="tab-section">
-                <h3>📖 Przewodnik po grzechach</h3>
-                <p>Kliknij na sekcje aby zobaczyć przykłady grzechów ciężkich i powszednich:</p>
-                
-                <!-- 10 PRZYKAZAŃ -->
-                <div class="guide-section">
-                    <div class="guide-header" onclick="toggleGuideSection('przykazanie1')">
-                        <span>1️⃣ Nie będziesz miał bogów cudzych przede Mną</span>
-                        <span>▼</span>
-                    </div>
-                    <div id="przykazanie1" class="guide-content">
-                        <div class="sin-type">
-                            <div class="sin-category sin-heavy">
-                                <h5>🔴 Grzechy ciężkie</h5>
-                                <ul>
-                                    <li>Bałwochwalstwo</li>
-                                    <li>Magia, wróżbiarstwo</li>
-                                    <li>Porzucenie wiary</li>
-                                    <li>Bluźnierstwo przeciw Bogu</li>
-                                    <li>Stawianie czegoś ponad Boga</li>
-                                </ul>
-                            </div>
-                            <div class="sin-category sin-light">
-                                <h5>🟡 Grzechy powszednie</h5>
-                                <ul>
-                                    <li>Przesądy</li>
-                                    <li>Lekceważenie świętości</li>
-                                    <li>Przywiązanie do dóbr</li>
-                                    <li>Stawianie hobby ponad modlitwę</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <section id="przewodnik" class="tab-section">
+                <h3>📖 <span data-i18n="guide.heading">Przewodnik po grzechach</span></h3>
+                <p data-i18n="guide.intro">Przykłady materii ciężkiej i lekkiej. Materia ciężka to grzech ciężki tylko przy pełnej świadomości i całkowitej zgodzie (KKK 1857). W razie wątpliwości omów sprawę z kapłanem.</p>
+                <p class="translation-note" data-i18n="guide.translationNote"></p>
 
-                <div class="guide-section">
-                    <div class="guide-header" onclick="toggleGuideSection('przykazanie2')">
-                        <span>2️⃣ Nie będziesz brał imienia Pana, Boga swego, nadaremnie</span>
-                        <span>▼</span>
-                    </div>
-                    <div id="przykazanie2" class="guide-content">
-                        <div class="sin-type">
-                            <div class="sin-category sin-heavy">
-                                <h5>🔴 Grzechy ciężkie</h5>
-                                <ul>
-                                    <li>Bluźnierstwo</li>
-                                    <li>Krzywoprzysięstwo</li>
-                                    <li>Łamanie ślubów zakonnych</li>
-                                    <li>Przeklinanie z nienawiścią</li>
-                                </ul>
-                            </div>
-                            <div class="sin-category sin-light">
-                                <h5>🟡 Grzechy powszednie</h5>
-                                <ul>
-                                    <li>Przeklinanie z przyzwyczajenia</li>
-                                    <li>Lekkomyślne używanie imienia Boga</li>
-                                    <li>Nieprzemyślane obietnice Bogu</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <!-- 10 PRZYKAZAŃ: treść w js/guide-data.js -->
+                <div id="guide-commandments"></div>
 
-                <div class="guide-section">
-                    <div class="guide-header" onclick="toggleGuideSection('przykazanie3')">
-                        <span>3️⃣ Pamiętaj, abyś dzień święty święcił</span>
-                        <span>▼</span>
-                    </div>
-                    <div id="przykazanie3" class="guide-content">
-                        <div class="sin-type">
-                            <div class="sin-category sin-heavy">
-                                <h5>🔴 Grzechy ciężkie</h5>
-                                <ul>
-                                    <li>Opuszczenie Mszy w niedzielę</li>
-                                    <li>Praca zarobkowa w niedzielę</li>
-                                    <li>Zmuszanie innych do pracy</li>
-                                </ul>
-                            </div>
-                            <div class="sin-category sin-light">
-                                <h5>🟡 Grzechy powszednie</h5>
-                                <ul>
-                                    <li>Spóźnienie na Mszę</li>
-                                    <li>Rozproszenie podczas nabożeństwa</li>
-                                    <li>Drobne prace domowe</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="guide-section">
-                    <div class="guide-header" onclick="toggleGuideSection('przykazanie4')">
-                        <span>4️⃣ Czcij ojca swego i matkę swoją</span>
-                        <span>▼</span>
-                    </div>
-                    <div id="przykazanie4" class="guide-content">
-                        <div class="sin-type">
-                            <div class="sin-category sin-heavy">
-                                <h5>🔴 Grzechy ciężkie</h5>
-                                <ul>
-                                    <li>Krzywdzenie rodziców</li>
-                                    <li>Porzucenie w potrzebie</li>
-                                    <li>Poważne przekleństwa</li>
-                                    <li>Całkowite zerwanie kontaktu</li>
-                                </ul>
-                            </div>
-                            <div class="sin-category sin-light">
-                                <h5>🟡 Grzechy powszednie</h5>
-                                <ul>
-                                    <li>Nieposłuszeństwo</li>
-                                    <li>Brak szacunku</li>
-                                    <li>Rzadki kontakt</li>
-                                    <li>Niecierpliwość</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="guide-section">
-                    <div class="guide-header" onclick="toggleGuideSection('przykazanie5')">
-                        <span>5️⃣ Nie zabijaj</span>
-                        <span>▼</span>
-                    </div>
-                    <div id="przykazanie5" class="guide-content">
-                        <div class="sin-type">
-                            <div class="sin-category sin-heavy">
-                                <h5>🔴 Grzechy ciężkie</h5>
-                                <ul>
-                                    <li>Zabójstwo</li>
-                                    <li>Samobójstwo</li>
-                                    <li>Aborcja</li>
-                                    <li>Poważne pobicia</li>
-                                    <li>Jazda pod wpływem</li>
-                                </ul>
-                            </div>
-                            <div class="sin-category sin-light">
-                                <h5>🟡 Grzechy powszednie</h5>
-                                <ul>
-                                    <li>Gniew i złość</li>
-                                    <li>Nienawiść</li>
-                                    <li>Życzenie źle</li>
-                                    <li>Zaniedbanie zdrowia</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="guide-section">
-                    <div class="guide-header" onclick="toggleGuideSection('przykazanie6')">
-                        <span>6️⃣ Nie cudzołóż</span>
-                        <span>▼</span>
-                    </div>
-                    <div id="przykazanie6" class="guide-content">
-                        <div class="sin-type">
-                            <div class="sin-category sin-heavy">
-                                <h5>🔴 Grzechy ciężkie</h5>
-                                <ul>
-                                    <li>Czyny nieczyste</li>
-                                    <li>Pornografia</li>
-                                    <li>Seks przed ślubem</li>
-                                    <li>Cudzołóstwo</li>
-                                </ul>
-                            </div>
-                            <div class="sin-category sin-light">
-                                <h5>🟡 Grzechy powszednie</h5>
-                                <ul>
-                                    <li>Nieczyste myśli (odrzucone)</li>
-                                    <li>Nieprzyzwoite żarty</li>
-                                    <li>Prowokacyjny strój</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="guide-section">
-                    <div class="guide-header" onclick="toggleGuideSection('przykazanie7')">
-                        <span>7️⃣ Nie kradnij</span>
-                        <span>▼</span>
-                    </div>
-                    <div id="przykazanie7" class="guide-content">
-                        <div class="sin-type">
-                            <div class="sin-category sin-heavy">
-                                <h5>🔴 Grzechy ciężkie</h5>
-                                <ul>
-                                    <li>Kradzież większej wartości</li>
-                                    <li>Oszustwa finansowe</li>
-                                    <li>Lichwa</li>
-                                    <li>Niepłacenie podatków</li>
-                                </ul>
-                            </div>
-                            <div class="sin-category sin-light">
-                                <h5>🟡 Grzechy powszednie</h5>
-                                <ul>
-                                    <li>Drobne kradzieże</li>
-                                    <li>Marnotrawstwo</li>
-                                    <li>Niewracanie pożyczek</li>
-                                    <li>Drobne oszustwa</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="guide-section">
-                    <div class="guide-header" onclick="toggleGuideSection('przykazanie8')">
-                        <span>8️⃣ Nie mów fałszywego świadectwa przeciw bliźniemu swemu</span>
-                        <span>▼</span>
-                    </div>
-                    <div id="przykazanie8" class="guide-content">
-                        <div class="sin-type">
-                            <div class="sin-category sin-heavy">
-                                <h5>🔴 Grzechy ciężkie</h5>
-                                <ul>
-                                    <li>Fałszywe świadectwo w sądzie</li>
-                                    <li>Poważne oszczerstwa</li>
-                                    <li>Kłamstwa szkodzące</li>
-                                    <li>Ujawnienie tajemnicy spowiedzi</li>
-                                </ul>
-                            </div>
-                            <div class="sin-category sin-light">
-                                <h5>🟡 Grzechy powszednie</h5>
-                                <ul>
-                                    <li>Drobne kłamstwa</li>
-                                    <li>Plotkowanie</li>
-                                    <li>Ujawnianie sekretów</li>
-                                    <li>Przesadzanie</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="guide-section">
-                    <div class="guide-header" onclick="toggleGuideSection('przykazanie9')">
-                        <span>9️⃣ Nie pożądaj żony bliźniego swego</span>
-                        <span>▼</span>
-                    </div>
-                    <div id="przykazanie9" class="guide-content">
-                        <div class="sin-type">
-                            <div class="sin-category sin-heavy">
-                                <h5>🔴 Grzechy ciężkie</h5>
-                                <ul>
-                                    <li>Świadome pożądanie nieczyste</li>
-                                    <li>Planowanie cudzołóstwa</li>
-                                    <li>Fantazjowanie o osobach</li>
-                                </ul>
-                            </div>
-                            <div class="sin-category sin-light">
-                                <h5>🟡 Grzechy powszednie</h5>
-                                <ul>
-                                    <li>Nieczyste myśli (odrzucone)</li>
-                                    <li>Mimowolne pożądanie</li>
-                                    <li>Nieczyste marzenia</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="guide-section">
-                    <div class="guide-header" onclick="toggleGuideSection('przykazanie10')">
-                        <span>🔟 Ani żadnej rzeczy, która jego jest</span>
-                        <span>▼</span>
-                    </div>
-                    <div id="przykazanie10" class="guide-content">
-                        <div class="sin-type">
-                            <div class="sin-category sin-heavy">
-                                <h5>🔴 Grzechy ciężkie</h5>
-                                <ul>
-                                    <li>Silna zawiść szkodząca</li>
-                                    <li>Planowanie kradzieży z zazdrości</li>
-                                    <li>Radość z cudzego nieszczęścia</li>
-                                </ul>
-                            </div>
-                            <div class="sin-category sin-light">
-                                <h5>🟡 Grzechy powszednie</h5>
-                                <ul>
-                                    <li>Zazdrość o cudze dobra</li>
-                                    <li>Niezadowolenie z losu</li>
-                                    <li>Porównywanie się</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 7 GRZECHÓW GŁÓWNYCH -->
-                <h3 style="margin-top: 30px;">☠️ Siedem Grzechów Głównych</h3>
-                
-                <div class="guide-section">
-                    <div class="guide-header" onclick="toggleGuideSection('pycha')">
-                        <span>👑 Pycha</span>
-                        <span>▼</span>
-                    </div>
-                    <div id="pycha" class="guide-content">
-                        <div class="sin-type">
-                            <div class="sin-category sin-heavy">
-                                <h5>🔴 Formy ciężkie</h5>
-                                <ul>
-                                    <li>Pogarda dla Boga</li>
-                                    <li>Arogancja wobec innych</li>
-                                    <li>Brak pokory</li>
-                                    <li>Przekonanie o nieomylności</li>
-                                </ul>
-                            </div>
-                            <div class="sin-category sin-light">
-                                <h5>🟡 Formy lekkie</h5>
-                                <ul>
-                                    <li>Przechwałki</li>
-                                    <li>Próżność</li>
-                                    <li>Lekceważenie rad</li>
-                                    <li>Nadmierna dbałość o wygląd</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="guide-section">
-                    <div class="guide-header" onclick="toggleGuideSection('chciwosc')">
-                        <span>💰 Chciwość</span>
-                        <span>▼</span>
-                    </div>
-                    <div id="chciwosc" class="guide-content">
-                        <div class="sin-type">
-                            <div class="sin-category sin-heavy">
-                                <h5>🔴 Formy ciężkie</h5>
-                                <ul>
-                                    <li>Skrajne skąpstwo</li>
-                                    <li>Lichwa i wyzysk</li>
-                                    <li>Kradzież z chciwości</li>
-                                    <li>Pieniądze ponad Boga</li>
-                                </ul>
-                            </div>
-                            <div class="sin-category sin-light">
-                                <h5>🟡 Formy lekkie</h5>
-                                <ul>
-                                    <li>Przywiązanie do dóbr</li>
-                                    <li>Niechęć do dzielenia</li>
-                                    <li>Zazdrość o pieniądze</li>
-                                    <li>Niepotrzebne oszczędzanie</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="guide-section">
-                    <div class="guide-header" onclick="toggleGuideSection('nieczystosc')">
-                        <span>💋 Nieczystość</span>
-                        <span>▼</span>
-                    </div>
-                    <div id="nieczystosc" class="guide-content">
-                        <div class="sin-type">
-                            <div class="sin-category sin-heavy">
-                                <h5>🔴 Formy ciężkie</h5>
-                                <ul>
-                                    <li>Wszystkie czyny nieczyste</li>
-                                    <li>Pornografia</li>
-                                    <li>Stosunki przed ślubem</li>
-                                    <li>Cudzołóstwo</li>
-                                    <li>Świadome pożądanie</li>
-                                </ul>
-                            </div>
-                            <div class="sin-category sin-light">
-                                <h5>🟡 Formy lekkie</h5>
-                                <ul>
-                                    <li>Nieczyste myśli (odrzucone)</li>
-                                    <li>Nieczyste żarty</li>
-                                    <li>Niepotrzebne patrzenie</li>
-                                    <li>Prowokacyjny strój</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="guide-section">
-                    <div class="guide-header" onclick="toggleGuideSection('zazdrosc')">
-                        <span>👁️ Zazdrość</span>
-                        <span>▼</span>
-                    </div>
-                    <div id="zazdrosc" class="guide-content">
-                        <div class="sin-type">
-                            <div class="sin-category sin-heavy">
-                                <h5>🔴 Formy ciężkie</h5>
-                                <ul>
-                                    <li>Nienawiść z zazdrości</li>
-                                    <li>Radość z cudzego nieszczęścia</li>
-                                    <li>Szkodzenie z zawiści</li>
-                                    <li>Plotki z zazdrości</li>
-                                </ul>
-                            </div>
-                            <div class="sin-category sin-light">
-                                <h5>🟡 Formy lekkie</h5>
-                                <ul>
-                                    <li>Smutek z cudzego sukcesu</li>
-                                    <li>Porównywanie się</li>
-                                    <li>Niezadowolenie z losu</li>
-                                    <li>Zazdrość o talenty</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="guide-section">
-                    <div class="guide-header" onclick="toggleGuideSection('obzarstwo')">
-                        <span>🍽️ Obżarstwo</span>
-                        <span>▼</span>
-                    </div>
-                    <div id="obzarstwo" class="guide-content">
-                        <div class="sin-type">
-                            <div class="sin-category sin-heavy">
-                                <h5>🔴 Formy ciężkie</h5>
-                                <ul>
-                                    <li>Alkoholizm</li>
-                                    <li>Upijanie do nieprzytomności</li>
-                                    <li>Objadanie do wymiotów</li>
-                                    <li>Zaniedbanie rodziny przez nałogi</li>
-                                </ul>
-                            </div>
-                            <div class="sin-category sin-light">
-                                <h5>🟡 Formy lekkie</h5>
-                                <ul>
-                                    <li>Przejadanie się</li>
-                                    <li>Nadmierne picie</li>
-                                    <li>Łakomstwo</li>
-                                    <li>Brak umiarkowania</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="guide-section">
-                    <div class="guide-header" onclick="toggleGuideSection('gniew')">
-                        <span>😡 Gniew</span>
-                        <span>▼</span>
-                    </div>
-                    <div id="gniew" class="guide-content">
-                        <div class="sin-type">
-                            <div class="sin-category sin-heavy">
-                                <h5>🔴 Formy ciężkie</h5>
-                                <ul>
-                                    <li>Złość prowadząca do przemocy</li>
-                                    <li>Planowanie zemsty</li>
-                                    <li>Nienawiść do osoby</li>
-                                    <li>Niszczenie w gniewie</li>
-                                </ul>
-                            </div>
-                            <div class="sin-category sin-light">
-                                <h5>🟡 Formy lekkie</h5>
-                                <ul>
-                                    <li>Chwilowy gniew</li>
-                                    <li>Irytacja</li>
-                                    <li>Niecierpliwość</li>
-                                    <li>Grubiaństtwo</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="guide-section">
-                    <div class="guide-header" onclick="toggleGuideSection('lenistwo')">
-                        <span>😴 Lenistwo</span>
-                        <span>▼</span>
-                    </div>
-                    <div id="lenistwo" class="guide-content">
-                        <div class="sin-type">
-                            <div class="sin-category sin-heavy">
-                                <h5>🔴 Formy ciężkie</h5>
-                                <ul>
-                                    <li>Zaniedbanie życia duchowego</li>
-                                    <li>Lenistwo szkodzące rodzinie</li>
-                                    <li>Odmowa pracy bez powodu</li>
-                                    <li>Zobojętnienie na zbawienie</li>
-                                </ul>
-                            </div>
-                            <div class="sin-category sin-light">
-                                <h5>🟡 Formy lekkie</h5>
-                                <ul>
-                                    <li>Lenistwo w modlitwie</li>
-                                    <li>Odkładanie obowiązków</li>
-                                    <li>Brak zaangażowania</li>
-                                    <li>Próżnowanie w pracy</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+                <!-- KORZENIE: treść w js/guide-data.js -->
+                <h3 style="margin-top: 30px;">🌱 <span data-i18n="guide.rootsHeading">Korzenie: siedem grzechów głównych (KKK 1866)</span></h3>
+                <p data-i18n="guide.rootsIntro">Grzechy główne to wady, z których rodzą się inne grzechy. Nazwa wady nie mówi o ciężarze. Ciężar konkretnego czynu ocenia się według przykazania i trzech warunków (KKK 1857, 1858).</p>
+                <div id="guide-roots"></div>
+            </section>
 
             <!-- STATYSTYKI -->
-            <div id="statystyki" class="tab-section">
-                <h3>📊 Statystyki</h3>
-                <div class="stat-grid" id="stats-grid"></div>
-            </div>
+            <section id="statystyki" class="tab-section">
+                <h3>🔁 <span data-i18n="patterns.heading">Wzorce</span></h3>
+                <p data-i18n="patterns.intro">Co powraca w ostatnich 90 dniach. Bez liczb i rankingów: wzorzec ma podpowiedzieć konkretne postanowienie (KKK 1451).</p>
+                <div id="patterns"></div>
+            </section>
 
             <!-- SPOWIEDŹ -->
-            <div id="spowiedz" class="tab-section">
-                <h3>🙏 Przygotowanie do spowiedzi</h3>
+            <section id="spowiedz" class="tab-section">
+                <h3>🙏 <span data-i18n="confession.heading">Przygotowanie do spowiedzi</span></h3>
+                <div id="confession-status"></div>
                 <div class="form-group">
-                    <label for="confession-period">Okres:</label>
-                    <select id="confession-period">
-                        <option value="7">Ostatnie 7 dni</option>
-                        <option value="30">Ostatnie 30 dni</option>
-                        <option value="90">Ostatnie 3 miesiące</option>
-                        <option value="all">Wszystkie niewyspowiadane</option>
-                    </select>
+                    <label for="manual-confession-date" data-i18n="confession.manualDate">Data spowiedzi (jeśli nie zapisała się w aplikacji):</label>
+                    <input type="date" id="manual-confession-date">
+                    <button type="button" class="btn btn-small" id="save-confession-date" data-i18n="confession.saveDate">Zapisz datę</button>
                 </div>
-                <button class="btn" onclick="generateConfession()">📋 Wygeneruj listę</button>
-                <button class="btn" onclick="markAsConfessed()">✅ Oznacz jako wyspowiadane</button>
+                <div class="form-group">
+                    <label for="confession-period" data-i18n="confession.period">Okres:</label>
+                    <select id="confession-period">
+                        <option value="all" data-i18n="period.allUnconfessed" selected>Wszystkie niewyspowiadane</option>
+                        <option value="7" data-i18n="period.7">Ostatnie 7 dni</option>
+                        <option value="30" data-i18n="period.30">Ostatnie 30 dni</option>
+                        <option value="90" data-i18n="period.90">Ostatnie 3 miesiące</option>
+                    </select>
+                    <p class="question-hint" data-i18n="confession.alwaysListed">Grzechy ciężkie i wątpliwe są na liście zawsze, niezależnie od okresu (KKK 1456).</p>
+                </div>
+                <div class="guide-box prayer-box">
+                    <strong data-i18n="prayer.label">Propozycja modlitwy</strong>
+                    <p data-i18n="prayer.text">Duchu Święty, oświeć mój umysł i pokaż mi moje grzechy. Poruszaj moje serce do szczerego żalu i do poprawy. Amen.</p>
+                </div>
+                <div class="guide-box scripture-box">
+                    <strong data-i18n="scripture.label">Pytanie ze Słowa Bożego (KKK 1454)</strong>
+                    <span class="tip-badge" data-i18n="guide.tip">wskazówka</span>
+                    <p id="scripture-question"></p>
+                    <button type="button" class="btn btn-small" id="next-scripture" data-i18n="scripture.next">Inne pytanie</button>
+                </div>
+                <button class="btn" id="generate-confession">📋 <span data-i18n="confession.generate">Wygeneruj listę</span></button>
+                <button class="btn" id="mark-confessed">✅ <span data-i18n="confession.markConfessed">Oznacz jako wyspowiadane</span></button>
+                <div id="penance-reminders" aria-live="polite"></div>
                 <div id="confession-list"></div>
-            </div>
+
+                <dialog id="penance-dialog" aria-labelledby="penance-question">
+                    <p id="penance-question" data-i18n="penance.question">Czy pokuta jest już wykonana? (KKK 1459–1460)</p>
+                    <button type="button" class="btn" data-penance="done" data-i18n="penance.done">Tak, wykonana</button>
+                    <button type="button" class="btn" data-penance="not-yet" data-i18n="penance.notYet">Jeszcze nie</button>
+                </dialog>
+            </section>
 
             <!-- BACKUP -->
-            <div id="backup" class="tab-section">
-                <h3>💾 Backup danych</h3>
-                
+            <section id="backup" class="tab-section">
+                <h3>💾 <span data-i18n="backup.heading">Kopia zapasowa danych</span></h3>
+
                 <div class="info-box">
-                    <h4>📋 Informacje</h4>
-                    <p id="data-info">Ładowanie...</p>
+                    <h4>📋 <span data-i18n="backup.infoTitle">Informacje</span></h4>
+                    <p id="data-info"></p>
                 </div>
-                
+
+                <div class="info-box" id="privacy-settings">
+                    <h4>🔒 <span data-i18n="privacy.title">Prywatność na tym urządzeniu</span></h4>
+                    <label class="question-option">
+                        <input type="checkbox" id="setting-hide-content">
+                        <span data-i18n="privacy.hideContent">Ukryj treść wpisów (opis, okoliczności, postanowienie, naprawa). Przycisk „Pokaż” odsłania jeden wpis.</span>
+                    </label>
+
+                    <label class="question-option">
+                        <input type="checkbox" id="setting-erase-after-confession">
+                        <span data-i18n="privacy.eraseAfterConfession">Po „Oznacz jako wyspowiadane” usuń opisy, okoliczności i postanowienia. Zostaną data, przykazanie, korzeń, rodzaj, liczba i ciężkość. Naprawa do zrobienia zostaje (KKK 1459).</span>
+                    </label>
+
+                    <div id="encryption-settings" hidden>
+                        <h5 data-i18n="vault.title">Szyfrowanie hasłem (opcjonalne)</h5>
+                        <ul>
+                            <li data-i18n="vault.warnForget">Zapomniane hasło oznacza utratę danych. Najpierw zrób eksport kopii zapasowej.</li>
+                            <li data-i18n="vault.warnPin">Krótki PIN chroni przed przypadkowym podejrzeniem. Nie chroni przed kimś, kto skopiuje dane przeglądarki.</li>
+                            <li data-i18n="vault.warnExport">Plik kopii zapasowej nie jest szyfrowany.</li>
+                        </ul>
+                        <form id="enable-encryption-form">
+                            <label for="vault-password" data-i18n="vault.password">Hasło lub PIN (co najmniej 4 znaki):</label>
+                            <input type="password" id="vault-password" autocomplete="new-password">
+                            <label for="vault-repeat" data-i18n="vault.repeat">Powtórz hasło:</label>
+                            <input type="password" id="vault-repeat" autocomplete="new-password">
+                            <label class="question-option"><input type="checkbox" id="vault-exported"> <span data-i18n="vault.exported">Mam aktualną kopię zapasową</span></label>
+                            <button type="submit" class="btn btn-small" data-i18n="vault.enable">Włącz szyfrowanie</button>
+                        </form>
+                        <div id="encryption-on">
+                            <p data-i18n="vault.isOn">Szyfrowanie jest włączone.</p>
+                            <button type="button" class="btn btn-small" id="disable-encryption" data-i18n="vault.disable">Wyłącz szyfrowanie</button>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="warning-box">
-                    <h4>⚠️ Bezpieczeństwo</h4>
+                    <h4>⚠️ <span data-i18n="backup.securityTitle">Bezpieczeństwo</span></h4>
                     <ul>
-                        <li>Pliki zawierają wrażliwe dane</li>
-                        <li>Nie udostępniaj nikomu</li>
-                        <li>Zapisuj w bezpiecznym miejscu</li>
+                        <li data-i18n="backup.security1">Pliki zawierają wrażliwe dane</li>
+                        <li data-i18n="backup.security2">Nie udostępniaj nikomu</li>
+                        <li data-i18n="backup.security3">Zapisuj w bezpiecznym miejscu</li>
                     </ul>
                 </div>
-                
+
                 <div class="backup-actions">
                     <div class="backup-card">
-                        <h4>📤 Eksport</h4>
-                        <p>Zapisz wszystkie dane do pliku</p>
-                        <button class="btn" onclick="exportData()">💾 Pobierz backup</button>
+                        <h4>📤 <span data-i18n="backup.exportTitle">Eksport</span></h4>
+                        <p data-i18n="backup.exportDescription">Zapisz wszystkie dane do pliku</p>
+                        <button class="btn" id="export-data">💾 <span data-i18n="backup.exportButton">Pobierz kopię</span></button>
                     </div>
-                    
+
                     <div class="backup-card">
-                        <h4>📥 Import</h4>
-                        <p>Przywróć dane z pliku backup</p>
-                        <label for="import-file" class="file-input-label">📁 Wybierz plik</label>
-                        <input type="file" id="import-file" class="file-input" accept=".json,.txt" onchange="importData(event)">
+                        <h4>📥 <span data-i18n="backup.importTitle">Import</span></h4>
+                        <p data-i18n="backup.importDescription">Przywróć dane z pliku kopii</p>
+                        <label for="import-file" class="file-input-label">📁 <span data-i18n="backup.chooseFile">Wybierz plik</span></label>
+                        <input type="file" id="import-file" class="file-input" accept=".json,.txt">
                     </div>
-                    
+
                     <div class="backup-card">
-                        <h4>🙏 Lista spowiedzi</h4>
-                        <p>Pobierz listę do spowiedzi</p>
-                        <button class="btn" onclick="exportForConfession()">📄 Pobierz listę</button>
+                        <h4>🙏 <span data-i18n="backup.confessionTitle">Lista spowiedzi</span></h4>
+                        <p data-i18n="backup.confessionDescription">Pobierz listę do spowiedzi</p>
+                        <button class="btn" id="export-confession">📄 <span data-i18n="backup.confessionButton">Pobierz listę</span></button>
                     </div>
-                    
+
                     <div class="backup-card">
-                        <h4>🗑️ Wyczyść</h4>
-                        <p>Usuń wszystkie dane</p>
-                        <button class="btn btn-danger" onclick="clearConfirmation()">🗑️ Usuń wszystko</button>
+                        <h4>🗑️ <span data-i18n="backup.clearTitle">Wyczyść</span></h4>
+                        <p data-i18n="backup.clearDescription">Usuń wszystkie dane</p>
+                        <button class="btn btn-danger" id="clear-data">🗑️ <span data-i18n="backup.clearButton">Usuń wszystko</span></button>
                     </div>
                 </div>
-                
-                <div id="backup-success" class="success-box">
-                    <strong>✅ Sukces!</strong> <span id="success-message"></span>
+
+                <div id="backup-success" class="success-box" role="status">
+                    <strong data-i18n="backup.success">✅ Sukces!</strong> <span id="success-message"></span>
                 </div>
-                
-                <div id="backup-error" class="error-box">
-                    <strong>❌ Błąd!</strong> <span id="error-message"></span>
+
+                <div id="backup-error" class="error-box" role="alert">
+                    <strong data-i18n="backup.error">❌ Błąd!</strong> <span id="error-message"></span>
                 </div>
-            </div>
-        </div>
+            </section>
+        </main>
     </div>
 
-    <script>
-        // Language settings
-        let currentLanguage = 'pl';
-        const translations = {
-            'pl': {
-                'appTitle': 'Rachunek Sumienia',
-                'aboutTab': 'O aplikacji',
-                'privacyTitle': 'Prywatność i bezpieczeństwo',
-                'privacyText': 'Aplikacja <strong>Rachunek Sumienia</strong> została zaprojektowana z myślą o pełnej prywatności:',
-                'howToUseTitle': 'Jak korzystać z aplikacji',
-                'securityTitle': 'Jak chronić swoje dane',
-                'purposeTitle': 'Cel aplikacji',
-                'versionsTitle': 'Wersje językowe',
-                // Tab names
-                'checkTab': 'Sprawdź - Czy to był grzech?',
-                'addTab': 'Dodaj grzech',
-                'listTab': 'Lista grzechów',
-                'guideTab': 'Przewodnik po grzechach',
-                'statsTab': 'Statystyki',
-                'confessionTab': 'Przygotowanie do spowiedzi',
-                'backupTab': 'Backup danych',
-                // Check tab
-                'checkInstructions': 'Odpowiedz na pytania:',
-                'questionConsciousness': '1. Czy działałeś świadomie?',
-                'answerYes': 'Tak',
-                'answerNo': 'Nie (sen, choroba)',
-                'answerPartial': 'Częściowo',
-                'questionFreedom': '2. Czy mogłeś postąpić inaczej?',
-                'answerNoForced': 'Nie (przymus)',
-                'answerLimited': 'Ograniczona wolność',
-                'questionKnowledge': '3. Czy wiedziałeś że to złe?',
-                'answerUncertain': 'Miałem wątpliwości',
-                'questionConsent': '4. Czy zgodziłeś się na to?',
-                'answerInvoluntary': 'Nie, było mimowolne',
-                'answerHesitated': 'Wahałem się',
-                'checkButton': '🔍 Sprawdź',
-                // Verification results
-                'resultNoSin': '✅ TO NIE BYŁ GRZECH',
-                'resultNoSinDetails': 'Brak jednego z wymaganych elementów.',
-                'resultPossibleSin': '⚠️ MOŻLIWY GRZECH POWSZEDNI',
-                'resultPossibleSinDetails': 'Ograniczona świadomość lub zgoda.',
-                'resultSin': '❌ TO BYŁ GRZECH',
-                'resultSinDetails': 'Przejdź do zakładki "Dodaj".',
-                // Other translations
-                'commandments': {
-                    "1": "1. Nie będziesz miał bogów cudzych przede Mną",
-                    "2": "2. Nie będziesz brał imienia Pana, Boga swego, nadaremnie", 
-                    "3": "3. Pamiętaj, abyś dzień święty święcił",
-                    "4": "4. Czcij ojca swego i matkę swoją",
-                    "5": "5. Nie zabijaj",
-                    "6": "6. Nie cudzołóż",
-                    "7": "7. Nie kradnij",
-                    "8": "8. Nie mów fałszywego świadectwa przeciw bliźniego swemu",
-                    "9": "9. Nie pożądaj żony bliźniego swego",
-                    "10": "10. Ani żadnej rzeczy, która jego jest"
-                }
-            },
-            'en': {
-                'appTitle': 'Examination of Conscience',
-                'aboutTab': 'About',
-                'privacyTitle': 'Privacy & Security',
-                'privacyText': 'The <strong>Examination of Conscience</strong> app has been designed with complete privacy in mind:',
-                'howToUseTitle': 'How to use the app',
-                'securityTitle': 'How to protect your data',
-                'purposeTitle': 'App purpose',
-                'versionsTitle': 'Language versions',
-                // Tab names
-                'checkTab': 'Check - Was it a sin?',
-                'addTab': 'Add sin',
-                'listTab': 'Sin list',
-                'guideTab': 'Sin guide',
-                'statsTab': 'Statistics',
-                'confessionTab': 'Confession preparation',
-                'backupTab': 'Data backup',
-                // Check tab
-                'checkInstructions': 'Answer the questions:',
-                'questionConsciousness': '1. Were you conscious of your action?',
-                'answerYes': 'Yes',
-                'answerNo': 'No (sleep, illness)',
-                'answerPartial': 'Partially',
-                'questionFreedom': '2. Could you have acted differently?',
-                'answerNoForced': 'No (forced)',
-                'answerLimited': 'Limited freedom',
-                'questionKnowledge': '3. Did you know it was wrong?',
-                'answerUncertain': 'I had doubts',
-                'questionConsent': '4. Did you consent to it?',
-                'answerInvoluntary': 'No, it was involuntary',
-                'answerHesitated': 'I hesitated',
-                'checkButton': '🔍 Check',
-                // Verification results
-                'resultNoSin': '✅ THIS WAS NOT A SIN',
-                'resultNoSinDetails': 'Missing one of the required elements.',
-                'resultPossibleSin': '⚠️ POSSIBLE VENIAL SIN',
-                'resultPossibleSinDetails': 'Limited consciousness or consent.',
-                'resultSin': '❌ THIS WAS A SIN',
-                'resultSinDetails': 'Go to the "Add" tab.',
-                // Other translations
-                'commandments': {
-                    "1": "1. You shall have no other gods before me",
-                    "2": "2. You shall not take the name of the Lord your God in vain", 
-                    "3": "3. Remember to keep holy the Sabbath day",
-                    "4": "4. Honor your father and mother",
-                    "5": "5. You shall not kill",
-                    "6": "6. You shall not commit adultery",
-                    "7": "7. You shall not steal",
-                    "8": "8. You shall not bear false witness against your neighbor",
-                    "9": "9. You shall not covet your neighbor's wife",
-                    "10": "10. You shall not covet your neighbor's goods"
-                }
-            }
-        };
-        
-        function setLanguage(lang) {
-            currentLanguage = lang;
-            
-            // Update title and metadata
-            document.querySelector('.app-title').textContent = translations[lang].appTitle;
-            document.title = translations[lang].appTitle;
-            
-            // Update language buttons
-            document.querySelectorAll('.language-btn').forEach(btn => {
-                btn.classList.remove('active');
-            });
-            document.querySelector(`.language-btn[onclick*="${lang}"]`).classList.add('active');
-            
-            // Update tab headers
-            document.querySelector('#about h3').innerHTML = `ℹ️ ${translations[lang].aboutTab}`;
-            document.querySelector('#weryfikacja h3').innerHTML = `🔍 ${translations[lang].checkTab}`;
-            document.querySelector('#dodaj h3').innerHTML = `➕ ${translations[lang].addTab}`;
-            document.querySelector('#lista h3').innerHTML = `📋 ${translations[lang].listTab}`;
-            document.querySelector('#przewodnik h3').innerHTML = `📖 ${translations[lang].guideTab}`;
-            document.querySelector('#statystyki h3').innerHTML = `📊 ${translations[lang].statsTab}`;
-            document.querySelector('#spowiedz h3').innerHTML = `🙏 ${translations[lang].confessionTab}`;
-            document.querySelector('#backup h3').innerHTML = `💾 ${translations[lang].backupTab}`;
-            
-            // Update About section
-            document.querySelector('#about .info-box h4').innerHTML = `🔒 ${translations[lang].privacyTitle}`;
-            document.querySelector('#about .info-box p').innerHTML = translations[lang].privacyText;
-            document.querySelector('#about-usage').previousElementSibling.querySelector('span:first-child').textContent = translations[lang].howToUseTitle;
-            document.querySelector('#about-security').previousElementSibling.querySelector('span:first-child').textContent = translations[lang].securityTitle;
-            document.querySelector('#about-purpose').previousElementSibling.querySelector('span:first-child').textContent = translations[lang].purposeTitle;
-            document.querySelector('#about-versions').previousElementSibling.querySelector('span:first-child').textContent = translations[lang].versionsTitle;
-            
-            // Update Verification section
-            document.querySelector('#weryfikacja > p').textContent = translations[lang].checkInstructions;
-            document.querySelector('.question:nth-of-type(1) .question-title').textContent = translations[lang].questionConsciousness;
-            document.querySelector('.question:nth-of-type(2) .question-title').textContent = translations[lang].questionFreedom;
-            document.querySelector('.question:nth-of-type(3) .question-title').textContent = translations[lang].questionKnowledge;
-            document.querySelector('.question:nth-of-type(4) .question-title').textContent = translations[lang].questionConsent;
-            document.querySelector('#verification-result').innerHTML = ''; // Clear result on language change
-            
-            // Update other sections as needed...
-            
-            // Save language preference
-            localStorage.setItem('preferredLanguage', lang);
-        }
-        
-        // Initialize language preference
-        document.addEventListener('DOMContentLoaded', function() {
-            const savedLanguage = localStorage.getItem('preferredLanguage') || 'pl';
-            setLanguage(savedLanguage);
-            
-            // Existing initialization
-            document.getElementById('sin-date').valueAsDate = new Date();
-            updateDisplay();
-            updateDataInfo();
-        });
-        
-        let sins = JSON.parse(localStorage.getItem('sins')) || [];
-
-        // Słownik nazw przykazań
-        const commandmentNames = {
-            "1": "1. Nie będziesz miał bogów cudzych przede Mną",
-            "2": "2. Nie będziesz brał imienia Pana, Boga swego, nadaremnie", 
-            "3": "3. Pamiętaj, abyś dzień święty święcił",
-            "4": "4. Czcij ojca swego i matkę swoją",
-            "5": "5. Nie zabijaj",
-            "6": "6. Nie cudzołóż",
-            "7": "7. Nie kradnij",
-            "8": "8. Nie mów fałszywego świadectwa przeciw bliźniego swemu",
-            "9": "9. Nie pożądaj żony bliźniego swego",
-            "10": "10. Ani żadnej rzeczy, która jego jest"
-        };
-
-        // Inicjalizacja
-        document.addEventListener('DOMContentLoaded', function() {
-            document.getElementById('sin-date').valueAsDate = new Date();
-            updateDisplay();
-            updateDataInfo();
-        });
-
-        // Przełączanie zakładek
-        function showTab(tabName) {
-            // Ukryj wszystkie sekcje
-            document.querySelectorAll('.tab-section').forEach(section => {
-                section.classList.remove('active');
-            });
-            
-            // Usuń aktywny stan z przycisków
-            document.querySelectorAll('.tab').forEach(tab => {
-                tab.classList.remove('active');
-            });
-            
-            // Pokaż wybraną sekcję
-            document.getElementById(tabName).classList.add('active');
-            
-            // Aktywuj przycisk
-            event.target.classList.add('active');
-            
-            // Aktualizuj dane dla specjalnych zakładek
-            if (tabName === 'statystyki') {
-                updateStatistics();
-            } else if (tabName === 'backup') {
-                updateDataInfo();
-            } else if (tabName === 'lista') {
-                updateSinsList();
-            }
-        }
-
-        // Formularz grzechów
-        document.getElementById('sin-form').addEventListener('submit', function(e) {
-            e.preventDefault();
-            
-            const sin = {
-                id: Date.now(),
-                description: document.getElementById('sin-description').value,
-                date: document.getElementById('sin-date').value,
-                severity: document.getElementById('sin-severity').value,
-                commandment: document.getElementById('sin-commandment').value,
-                cardinal: document.getElementById('sin-cardinal').value,
-                context: document.getElementById('sin-context').value,
-                confessed: false,
-                createdAt: new Date().toISOString()
-            };
-            
-            sins.push(sin);
-            localStorage.setItem('sins', JSON.stringify(sins));
-            
-            document.getElementById('sin-form').reset();
-            document.getElementById('sin-date').valueAsDate = new Date();
-            
-            updateDisplay();
-            alert('Grzech zapisany!');
-        });
-
-        // Weryfikacja grzechu
-        function verifyAction() {
-            const consciousness = document.querySelector('input[name="consciousness"]:checked')?.value;
-            const freedom = document.querySelector('input[name="freedom"]:checked')?.value;
-            const knowledge = document.querySelector('input[name="knowledge"]:checked')?.value;
-            const consent = document.querySelector('input[name="consent"]:checked')?.value;
-            
-            const resultContainer = document.getElementById('verification-result');
-            
-            if (!consciousness || !freedom || !knowledge || !consent) {
-                resultContainer.innerHTML = '<div class="result result-uncertain">Odpowiedz na wszystkie pytania</div>';
-                return;
-            }
-            
-            if (consciousness === 'no' || freedom === 'no' || knowledge === 'no' || consent === 'no') {
-                resultContainer.innerHTML = `
-                    <div class="result result-no-sin">
-                        ✅ TO NIE BYŁ GRZECH<br>
-                        Brak jednego z wymaganych elementów.
-                    </div>`;
-            } else if (consciousness === 'partial' || freedom === 'limited' || knowledge === 'uncertain' || consent === 'partial') {
-                resultContainer.innerHTML = `
-                    <div class="result result-uncertain">
-                        ⚠️ MOŻLIWY GRZECH POWSZEDNI<br>
-                        Ograniczona świadomość lub zgoda.
-                    </div>`;
-            } else {
-                resultContainer.innerHTML = `
-                    <div class="result result-sin">
-                        ❌ TO BYŁ GRZECH<br>
-                        Przejdź do zakładki "Dodaj".
-                    </div>`;
-            }
-        }
-
-        // Aktualizacja listy grzechów
-        function updateSinsList() {
-            const container = document.getElementById('sins-list');
-            const periodFilter = document.getElementById('filter-period').value;
-            const confessedFilter = document.getElementById('filter-confessed').value;
-            
-            let filteredSins = [...sins];
-            
-            // Filtruj po okresie
-            if (periodFilter !== 'all') {
-                const days = parseInt(periodFilter);
-                const cutoffDate = new Date();
-                cutoffDate.setDate(cutoffDate.getDate() - days);
-                
-                filteredSins = filteredSins.filter(sin => {
-                    const sinDate = new Date(sin.date);
-                    return sinDate >= cutoffDate;
-                });
-            }
-            
-            // Filtruj po statusie spowiedzi
-            if (confessedFilter === 'confessed') {
-                filteredSins = filteredSins.filter(sin => sin.confessed);
-            } else if (confessedFilter === 'unconfessed') {
-                filteredSins = filteredSins.filter(sin => !sin.confessed);
-            }
-            
-            // Sortuj po dacie (najnowsze pierwsze)
-            filteredSins.sort((a, b) => new Date(b.date) - new Date(a.date));
-            
-            if (filteredSins.length === 0) {
-                container.innerHTML = '<p>Brak grzechów do wyświetlenia.</p>';
-                return;
-            }
-            
-            let html = '';
-            filteredSins.forEach(sin => {
-                const sinClass = sin.severity === 'ciężki' ? 'serious' : 'venial';
-                const confessedClass = sin.confessed ? 'confessed' : '';
-                const severityClass = sin.severity === 'ciężki' ? 'severity-serious' : 'severity-venial';
-                const commandmentName = commandmentNames[sin.commandment] || `${sin.commandment}. Przykazanie`;
-                
-                html += `
-                    <div class="sin-item ${sinClass} ${confessedClass}">
-                        <div class="sin-header">
-                            <span class="sin-severity ${severityClass}">
-                                ${sin.severity === 'ciężki' ? '🔴 Ciężki' : '🟡 Powszedni'}
-                            </span>
-                            <span>${formatDate(sin.date)}</span>
-                        </div>
-                        <div class="sin-description">${sin.description}</div>
-                        <div class="sin-details">
-                            <strong>Przykazanie:</strong> ${commandmentName}<br>
-                            ${sin.cardinal ? `<strong>Grzech główny:</strong> ${sin.cardinal}<br>` : ''}
-                            ${sin.context ? `<strong>Okoliczności:</strong> ${sin.context}<br>` : ''}
-                            <strong>Status:</strong> ${sin.confessed ? '✅ Wyspowiadany' : '❌ Niewyspowiadany'}
-                        </div>
-                        <div class="sin-actions">
-                            ${!sin.confessed ? 
-                                `<button class="btn btn-small" onclick="toggleConfessed(${sin.id})">✅ Oznacz jako wyspowiadane</button>` :
-                                `<button class="btn btn-small" onclick="toggleConfessed(${sin.id})">↩️ Cofnij spowiedź</button>`
-                            }
-                            <button class="btn btn-small btn-danger" onclick="deleteSin(${sin.id})">🗑️ Usuń</button>
-                        </div>
-                    </div>
-                `;
-            });
-            
-            container.innerHTML = html;
-        }
-
-        // Formatowanie daty
-        function formatDate(dateString) {
-            const date = new Date(dateString);
-            return date.toLocaleDateString('pl-PL');
-        }
-
-        // Oznaczanie jako wyspowiadany
-        function toggleConfessed(sinId) {
-            const sinIndex = sins.findIndex(sin => sin.id === sinId);
-            if (sinIndex !== -1) {
-                sins[sinIndex].confessed = !sins[sinIndex].confessed;
-                localStorage.setItem('sins', JSON.stringify(sins));
-                updateDisplay();
-            }
-        }
-
-        // Usuwanie grzechu
-        function deleteSin(sinId) {
-            if (confirm('Czy na pewno chcesz usunąć ten grzech?')) {
-                sins = sins.filter(sin => sin.id !== sinId);
-                localStorage.setItem('sins', JSON.stringify(sins));
-                updateDisplay();
-            }
-        }
-
-        // Przewodnik - rozwijanie sekcji
-        function toggleGuideSection(sectionId) {
-            const content = document.getElementById(sectionId);
-            const header = content.previousElementSibling;
-            const arrow = header.querySelector('span:last-child');
-            
-            if (content.classList.contains('active')) {
-                content.classList.remove('active');
-                arrow.textContent = '▼';
-            } else {
-                // Zamknij wszystkie inne sekcje
-                document.querySelectorAll('.guide-content').forEach(section => {
-                    section.classList.remove('active');
-                });
-                document.querySelectorAll('.guide-header span:last-child').forEach(arrow => {
-                    arrow.textContent = '▼';
-                });
-                
-                // Otwórz wybraną sekcję
-                content.classList.add('active');
-                arrow.textContent = '▲';
-            }
-        }
-
-        // Statystyki
-        function updateStatistics() {
-            const container = document.getElementById('stats-grid');
-            const totalSins = sins.length;
-            const seriousSins = sins.filter(sin => sin.severity === 'ciężki').length;
-            const venialSins = sins.filter(sin => sin.severity === 'powszedni').length;
-            const unconfessed = sins.filter(sin => !sin.confessed).length;
-            const confessed = sins.filter(sin => sin.confessed).length;
-            
-            // Statystyki według przykazań
-            const commandmentStats = {};
-            sins.forEach(sin => {
-                commandmentStats[sin.commandment] = (commandmentStats[sin.commandment] || 0) + 1;
-            });
-            const mostBrokenCommandment = Object.keys(commandmentStats).reduce((a, b) => 
-                commandmentStats[a] > commandmentStats[b] ? a : b, '1');
-            
-            container.innerHTML = `
-                <div class="stat-card">
-                    <div class="stat-number">${totalSins}</div>
-                    <div class="stat-label">Łącznie grzechów</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-number">${seriousSins}</div>
-                    <div class="stat-label">Grzechy ciężkie</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-number">${venialSins}</div>
-                    <div class="stat-label">Grzechy powszednie</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-number">${unconfessed}</div>
-                    <div class="stat-label">Niewyspowiadane</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-number">${confessed}</div>
-                    <div class="stat-label">Wyspowiadane</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-number">${mostBrokenCommandment}.</div>
-                    <div class="stat-label">Najczęściej łamane przykazanie</div>
-                </div>
-            `;
-        }
-
-        // Generowanie listy do spowiedzi
-        function generateConfession() {
-            const period = document.getElementById('confession-period').value;
-            const container = document.getElementById('confession-list');
-            
-            let filteredSins = sins.filter(sin => !sin.confessed);
-            
-            if (period !== 'all') {
-                const days = parseInt(period);
-                const cutoffDate = new Date();
-                cutoffDate.setDate(cutoffDate.getDate() - days);
-                
-                filteredSins = filteredSins.filter(sin => {
-                    const sinDate = new Date(sin.date);
-                    return sinDate >= cutoffDate;
-                });
-            }
-            
-            if (filteredSins.length === 0) {
-                container.innerHTML = '<div class="confession-list"><p>Brak grzechów do wyspowiadania w wybranym okresie! 🎉</p></div>';
-                return;
-            }
-            
-            // Sortuj po ciężkości i dacie
-            filteredSins.sort((a, b) => {
-                if (a.severity === 'ciężki' && b.severity === 'powszedni') return -1;
-                if (a.severity === 'powszedni' && b.severity === 'ciężki') return 1;
-                return new Date(b.date) - new Date(a.date);
-            });
-            
-            let html = '<div class="confession-list">';
-            html += '<h4>📋 Lista do spowiedzi</h4>';
-            html += '<p><em>Grzechy ciężkie są pokazane jako pierwsze:</em></p>';
-            
-            filteredSins.forEach((sin, index) => {
-                const severityIcon = sin.severity === 'ciężki' ? '🔴' : '🟡';
-                const commandmentName = commandmentNames[sin.commandment] || `${sin.commandment}. Przykazanie`;
-                
-                html += `
-                    <div class="confession-item">
-                        <strong>${index + 1}. ${severityIcon} ${sin.description}</strong><br>
-                        <small>
-                            ${commandmentName} • ${formatDate(sin.date)}
-                            ${sin.cardinal ? ` • ${sin.cardinal}` : ''}
-                            ${sin.context ? `<br>Okoliczności: ${sin.context}` : ''}
-                        </small>
-                    </div>
-                `;
-            });
-            
-            html += '</div>';
-            container.innerHTML = html;
-        }
-
-        // Oznaczanie jako wyspowiadane (z listy do spowiedzi)
-        function markAsConfessed() {
-            const period = document.getElementById('confession-period').value;
-            let filteredSins = sins.filter(sin => !sin.confessed);
-            
-            if (period !== 'all') {
-                const days = parseInt(period);
-                const cutoffDate = new Date();
-                cutoffDate.setDate(cutoffDate.getDate() - days);
-                
-                filteredSins = filteredSins.filter(sin => {
-                    const sinDate = new Date(sin.date);
-                    return sinDate >= cutoffDate;
-                });
-            }
-            
-            if (filteredSins.length === 0) {
-                alert('Brak grzechów do oznaczenia jako wyspowiadane!');
-                return;
-            }
-            
-            if (confirm(`Czy na pewno chcesz oznaczyć ${filteredSins.length} grzechów jako wyspowiadane?`)) {
-                filteredSins.forEach(sin => {
-                    const sinIndex = sins.findIndex(s => s.id === sin.id);
-                    if (sinIndex !== -1) {
-                        sins[sinIndex].confessed = true;
-                    }
-                });
-                
-                localStorage.setItem('sins', JSON.stringify(sins));
-                updateDisplay();
-                generateConfession(); // Odśwież listę
-                alert('Grzechy oznaczone jako wyspowiadane! 🙏');
-            }
-        }
-
-        // Backup functions
-        function updateDataInfo() {
-            const totalSins = sins.length;
-            const unconfessed = sins.filter(sin => !sin.confessed).length;
-            
-            document.getElementById('data-info').innerHTML = `
-                <strong>Łącznie grzechów:</strong> ${totalSins}<br>
-                <strong>Niewyspowiadanych:</strong> ${unconfessed}
-            `;
-        }
-
-        function exportData() {
-            try {
-                const data = {
-                    sins: sins,
-                    exportDate: new Date().toISOString(),
-                    version: '1.0'
-                };
-                
-                const jsonData = JSON.stringify(data, null, 2);
-                const blob = new Blob([jsonData], { type: 'application/json' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `backup-${new Date().toISOString().split('T')[0]}.json`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-                
-                showSuccess('Backup pobrany!');
-            } catch (error) {
-                showError('Błąd eksportu: ' + error.message);
-            }
-        }
-
-        function importData(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const data = JSON.parse(e.target.result);
-                    
-                    if (!data.sins || !Array.isArray(data.sins)) {
-                        throw new Error('Nieprawidłowy format pliku');
-                    }
-                    
-                    if (confirm(`Przywrócić ${data.sins.length} grzechów?\nObecne dane zostaną zastąpione!`)) {
-                        sins = data.sins;
-                        localStorage.setItem('sins', JSON.stringify(sins));
-                        updateDisplay();
-                        updateDataInfo();
-                        showSuccess(`Przywrócono ${data.sins.length} grzechów!`);
-                    }
-                } catch (error) {
-                    showError('Błąd importu: ' + error.message);
-                }
-            };
-            reader.readAsText(file);
-        }
-
-        function exportForConfession() {
-            const unconfessedSins = sins.filter(sin => !sin.confessed);
-            
-            if (unconfessedSins.length === 0) {
-                alert('Brak grzechów do wyspowiadania!');
-                return;
-                       }
-            
-            let text = 'LISTA DO SPOWIEDZI\n';
-            text += '==================\n\n';
-            text += `Data wygenerowania: ${new Date().toLocaleDateString('pl-PL')}\n`;
-            text += `Łącznie grzechów: ${unconfessedSins.length}\n\n`;
-            
-            // Sortuj po ciężkości
-            const sortedSins = unconfessedSins.sort((a, b) => {
-                if (a.severity === 'ciężki' && b.severity === 'powszedni') return -1;
-                if (a.severity === 'powszedni' && b.severity === 'ciężki') return 1;
-                return new Date(b.date) - new Date(a.date);
-            });
-            
-            sortedSins.forEach((sin, index) => {
-                const severityText = sin.severity === 'ciężki' ? 'CIĘŻKI' : 'powszedni';
-                const commandmentName = commandmentNames[sin.commandment] || `${sin.commandment}. Przykazanie`;
-                
-                text += `${index + 1}. [${severityText}] ${sin.description}\n`;
-                text += `   ${commandmentName} - ${formatDate(sin.date)}\n`;
-                if (sin.cardinal) text += `   Grzech główny: ${sin.cardinal}\n`;
-                if (sin.context) text += `   Okoliczności: ${sin.context}\n`;
-                text += '\n';
-            });
-            
-            const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `lista-do-spowiedzi-${new Date().toISOString().split('T')[0]}.txt`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            
-            showSuccess('Lista do spowiedzi pobrana!');
-        }
-
-        function clearConfirmation() {
-            const confirmation = prompt('Wpisz "USUŃ WSZYSTKO" żeby potwierdzić:');
-            if (confirmation === 'USUŃ WSZYSTKO') {
-                sins = [];
-                localStorage.removeItem('sins');
-                updateDisplay();
-                updateDataInfo();
-                showSuccess('Wszystkie dane usunięte!');
-            }
-        }
-
-        function showSuccess(message) {
-            document.getElementById('success-message').textContent = message;
-            document.getElementById('backup-success').style.display = 'block';
-            setTimeout(() => {
-                document.getElementById('backup-success').style.display = 'none';
-            }, 3000);
-        }
-
-        function showError(message) {
-            document.getElementById('error-message').textContent = message;
-            document.getElementById('backup-error').style.display = 'block';
-            setTimeout(() => {
-                document.getElementById('backup-error').style.display = 'none';
-            }, 3000);
-        }
-
-        function updateDisplay() {
-            updateStatistics();
-            updateSinsList();
-            updateDataInfo();
-        }
-    </script>
+    <script src="js/i18n.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/decision.js"></script>
+    <script src="js/guide-data.js"></script>
+    <script src="js/patterns.js"></script>
+    <script src="js/crypto.js"></script>
+    <script src="js/app.js"></script>
 </body>
 </html>

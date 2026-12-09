@@ -1,0 +1,50 @@
+{
+  "sins": [
+    {
+      "id": 1796799856376,
+      "description": "Skłamałem w pracy o terminie",
+      "date": "2026-11-02",
+      "severity": "powszedni",
+      "commandment": "8",
+      "cardinal": "",
+      "context": "Żeby uniknąć \"rozmowy\" z szefem",
+      "confessed": false,
+      "createdAt": "2026-12-09T07:04:16.376Z"
+    },
+    {
+      "id": 1796799856409,
+      "description": "Opuściłem Mszę w niedzielę bez powodu",
+      "date": "2026-10-11",
+      "severity": "ciężki",
+      "commandment": "3",
+      "cardinal": "lenistwo",
+      "context": "",
+      "confessed": false,
+      "createdAt": "2026-12-09T07:04:16.409Z"
+    },
+    {
+      "id": 1796799856429,
+      "description": "Gniew na dzieci przy kolacji",
+      "date": "2026-11-20",
+      "severity": "powszedni",
+      "commandment": "5",
+      "cardinal": "gniew",
+      "context": "Zmęczenie & pośpiech <wieczór>",
+      "confessed": false,
+      "createdAt": "2026-12-09T07:04:16.429Z"
+    },
+    {
+      "id": 1796799856449,
+      "description": "Obżarstwo na imieninach",
+      "date": "2026-09-05",
+      "severity": "powszedni",
+      "commandment": "5",
+      "cardinal": "obżarstwo",
+      "context": "Łakomstwo, zażółć gęślą jaźń",
+      "confessed": true,
+      "createdAt": "2026-12-09T07:04:16.449Z"
+    }
+  ],
+  "exportDate": "2026-12-09T07:04:16.469Z",
+  "version": "1.0"
+}
