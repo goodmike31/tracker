@@ -11,6 +11,35 @@ const loaded = DataStore.loadEntries(localStorage);
 let sins = loaded.entries;
 // Confession log: [{date: 'YYYY-MM-DD', penanceDone: true | false | null}].
 let confessions = DataStore.loadConfessions(localStorage);
+let settings = DataStore.loadSettings(localStorage);
+// Entries the user revealed while content is hidden; kept only until the page closes.
+const revealedIds = new Set();
+
+function saveSettings() {
+    DataStore.saveSettings(localStorage, settings);
+}
+
+function isContentHidden(sin) {
+    return settings.hideContent && !revealedIds.has(String(sin.id));
+}
+
+function hiddenContentHtml(sin) {
+    return `<em>${t('privacy.hidden')}</em> <button type="button" class="btn btn-small" data-action="reveal" data-id="${escapeHtml(sin.id)}">${t('privacy.show')}</button>`;
+}
+
+function revealEntry(sinId) {
+    revealedIds.add(String(sinId));
+    updateSinsList();
+    if (generatedConfessionIds !== null) generateConfession();
+}
+
+function setHideContent(hide) {
+    settings.hideContent = hide;
+    revealedIds.clear();
+    saveSettings();
+    updateSinsList();
+    if (generatedConfessionIds !== null) generateConfession();
+}
 
 function saveSins() {
     DataStore.saveEntries(localStorage, sins);
@@ -375,15 +404,15 @@ function updateSinsList() {
                     <span class="sin-severity ${view.badgeClass}">${t(view.badge)}</span>
                     <span>${escapeHtml(formatDate(sin.date))}</span>
                 </div>
-                <div class="sin-description">${escapeHtml(sin.description)}</div>
+                <div class="sin-description">${isContentHidden(sin) ? hiddenContentHtml(sin) : escapeHtml(sin.description)}</div>
                 <div class="sin-details">
                     <strong>${t('list.commandmentLabel')}</strong> ${escapeHtml(commandmentName(sin.commandment))}<br>
                     ${sin.cardinal ? `<strong>${t('list.cardinalLabel')}</strong> <span class="root-tag">${escapeHtml(cardinalName(sin.cardinal))}</span><br>` : ''}
                     ${sin.kind ? `<strong>${t('list.kindLabel')}</strong> ${escapeHtml(t(`kind.${sin.kind}`))}<br>` : ''}
                     ${sin.count ? `<strong>${t('list.countLabel')}</strong> ${escapeHtml(sin.count)}<br>` : ''}
-                    ${sin.context ? `<strong>${t('list.contextLabel')}</strong> ${escapeHtml(sin.context)}<br>` : ''}
-                    ${sin.resolution ? `<strong>${t('list.resolutionLabel')}</strong> ${escapeHtml(sin.resolution)}<br>` : ''}
-                    ${sin.repair ? `<strong>${t('list.repairLabel')}</strong> ${escapeHtml(repairText(sin.repair))} (${t(sin.repair.status === 'done' ? 'list.repairDone' : 'list.repairTodo')})<br>` : ''}
+                    ${sin.context && !isContentHidden(sin) ? `<strong>${t('list.contextLabel')}</strong> ${escapeHtml(sin.context)}<br>` : ''}
+                    ${sin.resolution && !isContentHidden(sin) ? `<strong>${t('list.resolutionLabel')}</strong> ${escapeHtml(sin.resolution)}<br>` : ''}
+                    ${sin.repair ? `<strong>${t('list.repairLabel')}</strong> ${isContentHidden(sin) ? '' : escapeHtml(repairText(sin.repair))} (${t(sin.repair.status === 'done' ? 'list.repairDone' : 'list.repairTodo')})<br>` : ''}
                     <strong>${t('list.statusLabel')}</strong> ${sin.confessed ? t('list.confessedOne') : t('list.unconfessedOne')}
                 </div>
                 <div class="sin-actions">
@@ -404,6 +433,7 @@ function handleListClick(event) {
     if (button.dataset.action === 'toggle-confessed') toggleConfessed(button.dataset.id);
     if (button.dataset.action === 'delete') deleteSin(button.dataset.id);
     if (button.dataset.action === 'toggle-repair') toggleRepair(button.dataset.id);
+    if (button.dataset.action === 'reveal') revealEntry(button.dataset.id);
 }
 
 function repairText(repair) {
@@ -509,13 +539,13 @@ function generateConfession() {
         const severityIcon = severityView(sin.severity).icon;
         html += `
             <div class="confession-item">
-                <strong>${index + 1}. ${severityIcon} ${escapeHtml(sin.description)}</strong><br>
+                <strong>${index + 1}. ${severityIcon} ${isContentHidden(sin) ? hiddenContentHtml(sin) : escapeHtml(sin.description)}</strong><br>
                 <small>
                     ${escapeHtml(commandmentName(sin.commandment))} • ${escapeHtml(formatDate(sin.date))}
                     ${kindAndCount(sin) ? ` • ${escapeHtml(kindAndCount(sin))}` : ''}
                     ${sin.cardinal ? ` <span class="root-tag">${escapeHtml(cardinalName(sin.cardinal))}</span>` : ''}
-                    ${sin.context ? `<br>${t('confession.contextLabel')} ${escapeHtml(sin.context)}` : ''}
-                    ${privateNote(sin) ? `<br><em>${t('confession.privateNote')} ${escapeHtml(privateNote(sin))}</em>` : ''}
+                    ${sin.context && !isContentHidden(sin) ? `<br>${t('confession.contextLabel')} ${escapeHtml(sin.context)}` : ''}
+                    ${privateNote(sin) && !isContentHidden(sin) ? `<br><em>${t('confession.privateNote')} ${escapeHtml(privateNote(sin))}</em>` : ''}
                 </small>
             </div>
         `;
@@ -810,6 +840,10 @@ function bindEvents() {
     document.getElementById('filter-period').addEventListener('change', updateSinsList);
     document.getElementById('filter-confessed').addEventListener('change', updateSinsList);
     document.getElementById('sins-list').addEventListener('click', handleListClick);
+    document.getElementById('confession-list').addEventListener('click', handleListClick);
+    const hideContentBox = document.getElementById('setting-hide-content');
+    hideContentBox.checked = settings.hideContent;
+    hideContentBox.addEventListener('change', () => setHideContent(hideContentBox.checked));
     document.getElementById('generate-confession').addEventListener('click', generateConfession);
     document.getElementById('mark-confessed').addEventListener('click', markAsConfessed);
     document.querySelectorAll('[data-penance]').forEach(button => {
