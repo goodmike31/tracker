@@ -1,4 +1,4 @@
-// Run: node --test tests/
+// Run all tests: node --test tests/*.test.js
 // Optional check with your own backup (prints only counts, never content):
 //   REAL_BACKUP=/path/to/backup.json node --test tests/storage.test.js
 const test = require('node:test');
