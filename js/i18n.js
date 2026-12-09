@@ -6,7 +6,7 @@ const I18N = (() => {
             'app.title': 'Rachunek Sumienia',
 
             'tab.guide': 'Przewodnik',
-            'patterns.heading': 'Wzorce',
+            'patterns.heading': 'Co powraca',
             'patterns.intro': 'Co powraca w ostatnich 90 dniach. Bez liczb i rankingów: wzorzec ma podpowiedzieć konkretne postanowienie (KKK 1451).',
             'patterns.notEnough': 'Za mało wpisów, by pokazać wzorzec.',
             'patterns.commandment': 'Najczęściej powraca przykazanie:',
@@ -296,7 +296,7 @@ const I18N = (() => {
             'app.title': 'Examination of Conscience',
 
             'tab.guide': 'Guide',
-            'patterns.heading': 'Patterns',
+            'patterns.heading': 'What keeps coming back',
             'patterns.intro': 'What keeps coming back in the last 90 days. No numbers or rankings: a pattern should point to a concrete resolution (CCC 1451).',
             'patterns.notEnough': 'Not enough entries to show a pattern.',
             'patterns.commandment': 'Most often recurring commandment:',
