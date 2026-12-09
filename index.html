@@ -385,7 +385,6 @@
             border-radius: 10px;
             border-left: 4px solid var(--venial);
             margin: 15px 0;
-            display: none;
         }
         .error-box {
             background: var(--grave-tint);
@@ -393,7 +392,23 @@
             border-radius: 10px;
             border-left: 4px solid var(--grave);
             margin: 15px 0;
-            display: none;
+        }
+        /* Fixed to the bottom of the window, so a message is seen however far the page is scrolled. */
+        .message-area {
+            position: fixed;
+            left: 50%;
+            bottom: 12px;
+            transform: translateX(-50%);
+            width: min(92vw, 640px);
+            z-index: 900;
+        }
+        .message-area .success-box, .message-area .error-box {
+            margin: 8px 0 0;
+            box-shadow: 0 6px 20px rgba(34, 40, 58, 0.15);
+        }
+        .message-area .error-box .btn {
+            margin: 8px 0 0;
+            display: block;
         }
         .question {
             margin-bottom: 18px;
@@ -712,6 +727,14 @@
             <button type="button" class="btn btn-small btn-danger" id="forgot-password" data-i18n="vault.forgot">Nie pamiętam hasła</button>
         </form>
     </div>
+    <!-- Messages sit on the screen itself, not in a section, so they are seen on every screen. -->
+    <div class="message-area">
+        <div id="app-message" class="success-box" role="status" aria-live="polite" hidden></div>
+        <div id="app-error" class="error-box" role="alert" hidden>
+            <span id="app-error-text"></span>
+            <button type="button" class="btn btn-small" id="app-error-close" data-i18n="message.close">Zamknij</button>
+        </div>
+    </div>
     <div class="container">
         <header class="app-header">
             <h1 class="app-title" data-i18n="app.title">Rachunek Sumienia</h1>
@@ -733,7 +756,7 @@
         </nav>
 
         <main class="content">
-            <div id="storage-error" class="error-box" role="alert"></div>
+            <div id="storage-error" class="error-box" role="alert" hidden></div>
             <!-- ABOUT -->
             <section id="about" class="tab-section active">
                 <h3>ℹ️ <span data-i18n="about.heading">O aplikacji</span></h3>
@@ -1130,14 +1153,6 @@
                         <p data-i18n="backup.clearDescription">Usuń wszystkie dane</p>
                         <button class="btn btn-danger" id="clear-data">🗑️ <span data-i18n="backup.clearButton">Usuń wszystko</span></button>
                     </div>
-                </div>
-
-                <div id="backup-success" class="success-box" role="status">
-                    <strong data-i18n="backup.success">✅ Sukces!</strong> <span id="success-message"></span>
-                </div>
-
-                <div id="backup-error" class="error-box" role="alert">
-                    <strong data-i18n="backup.error">❌ Błąd!</strong> <span id="error-message"></span>
                 </div>
             </section>
         </main>

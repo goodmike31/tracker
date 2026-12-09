@@ -281,8 +281,6 @@ const I18N = (() => {
             'backup.clearTitle': 'Wyczyść',
             'backup.clearDescription': 'Usuń wszystkie dane',
             'backup.clearButton': 'Usuń wszystko',
-            'backup.success': '✅ Sukces!',
-            'backup.error': '❌ Błąd!',
             'backup.exported': 'Kopia pobrana!',
             'backup.exportFailed': 'Błąd eksportu: {message}',
             'backup.invalidFormat': 'Nieprawidłowy format pliku',
@@ -298,6 +296,7 @@ const I18N = (() => {
             'backup.clearPrompt': 'Wpisz „{word}”, żeby potwierdzić:',
             'backup.clearWord': 'USUŃ WSZYSTKO',
             'backup.cleared': 'Wszystkie dane usunięte!',
+            'message.close': 'Zamknij',
 
             'export.title': 'LISTA DO SPOWIEDZI',
             'export.generatedOn': 'Data wygenerowania:',
@@ -588,8 +587,6 @@ const I18N = (() => {
             'backup.clearTitle': 'Clear',
             'backup.clearDescription': 'Delete all data',
             'backup.clearButton': 'Delete everything',
-            'backup.success': '✅ Success!',
-            'backup.error': '❌ Error!',
             'backup.exported': 'Backup downloaded!',
             'backup.exportFailed': 'Export error: {message}',
             'backup.invalidFormat': 'Invalid file format',
@@ -605,6 +602,7 @@ const I18N = (() => {
             'backup.clearPrompt': 'Type “{word}” to confirm:',
             'backup.clearWord': 'DELETE ALL',
             'backup.cleared': 'All data deleted!',
+            'message.close': 'Close',
 
             'export.title': 'CONFESSION LIST',
             'export.generatedOn': 'Generated on:',

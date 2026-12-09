@@ -213,7 +213,7 @@ function showStorageError() {
     if (!loaded.error) return;
     const box = document.getElementById('storage-error');
     box.textContent = t('storage.unreadable', { key: loaded.backupKey });
-    box.style.display = 'block';
+    box.hidden = false;
 }
 
 function commandmentName(number) {
@@ -948,21 +948,24 @@ function clearConfirmation() {
     }
 }
 
-function showMessage(boxId, messageId, message) {
-    document.getElementById(messageId).textContent = message;
-    const box = document.getElementById(boxId);
-    box.style.display = 'block';
-    setTimeout(() => {
-        box.style.display = 'none';
-    }, 3000);
-}
+let successTimer = null;
 
 function showSuccess(message) {
-    showMessage('backup-success', 'success-message', message);
+    const box = document.getElementById('app-message');
+    box.textContent = message;
+    box.hidden = false;
+    clearTimeout(successTimer);
+    successTimer = setTimeout(() => { box.hidden = true; }, 6000);
 }
 
+// An error stays until the user closes it, so a failed save is never missed.
 function showError(message) {
-    showMessage('backup-error', 'error-message', message);
+    document.getElementById('app-error-text').textContent = message;
+    document.getElementById('app-error').hidden = false;
+}
+
+function closeError() {
+    document.getElementById('app-error').hidden = true;
 }
 
 function updateDisplay() {
@@ -1044,6 +1047,7 @@ function bindEvents() {
     document.getElementById('import-file').addEventListener('change', importData);
     document.getElementById('export-confession').addEventListener('click', exportForConfession);
     document.getElementById('clear-data').addEventListener('click', clearConfirmation);
+    document.getElementById('app-error-close').addEventListener('click', closeError);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
