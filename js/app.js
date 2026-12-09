@@ -487,7 +487,6 @@ function verifyAction() {
         <div class="result ${SUGGESTION_STYLE[result.suggestion]}">
             ${t(`suggestion.${result.suggestion}.title`)}
             <p class="result-disclaimer">${t(`suggestion.${result.suggestion}.details`)}</p>
-            <p class="result-disclaimer"><em>${t('check.disclaimer')}</em></p>
             <button type="button" class="btn" id="add-from-suggestion">${t('check.addFromSuggestion')}</button>
         </div>
     `;
