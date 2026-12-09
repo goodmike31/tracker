@@ -65,3 +65,28 @@ test('findItem returns the commandment number and null for unknown ids', () => {
     assert.equal(GuideData.findItem('c5-hatred').matter, 'grave');
     assert.equal(GuideData.findItem('no-such-item'), null);
 });
+
+test('roots follow KKK 1866 order and keep the stored values of old data', () => {
+    assert.deepEqual(GuideData.ROOTS.map(root => root.value),
+        ['pycha', 'chciwość', 'zazdrość', 'gniew', 'nieczystość', 'obżarstwo', 'lenistwo']);
+});
+
+test('root signs: only hints go without a KKK number, cited numbers were audited', () => {
+    const verified = new Set(kkkNumbers(AUDIT));
+    GuideData.ROOTS.forEach(root => {
+        [root, ...root.signs].forEach(entry => {
+            assert.ok(entry.pl && entry.en, root.value);
+            if (!entry.kkk) assert.equal(entry.tip, true, `${root.value}: ${entry.pl}`);
+            kkkNumbers(`${citedText(entry)} ${entry.pl} ${entry.en}`).forEach(number => {
+                assert.ok(verified.has(number), `${root.value} cites KKK ${number}, which the audit does not cover`);
+            });
+        });
+    });
+});
+
+test('root hints on guide items name an existing root', () => {
+    const rootValues = GuideData.ROOTS.map(root => root.value);
+    GuideData.allItems().filter(item => item.root).forEach(item => {
+        assert.ok(rootValues.includes(item.root), item.id);
+    });
+});

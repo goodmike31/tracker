@@ -1,5 +1,6 @@
 // Guide content as data, following docs/audyt-tresci.md.
 // matter: 'grave' = grave matter (KKK 1858), 'depends' = depends on circumstances, 'light' = light matter (KKK 1862).
+// root: optional hint for the capital sin field (KKK 1866).
 // tip: true marks pious opinion or author advice; the UI shows it as a hint, not as doctrine.
 // Item ids are stored in entries (guideItemId): never change or reuse an id.
 // English text is a working translation, not checked against the official CCC.
@@ -145,13 +146,13 @@ const GuideData = (() => {
                     en: 'Abortion, including formal cooperation in it',
                     notePl: 'Kościół nie ogranicza przez to zakresu miłosierdzia (KKK 2272).',
                     noteEn: 'The Church does not thereby limit the scope of mercy (CCC 2272).' },
-                { id: 'c5-wrath', matter: 'grave', kkk: '2302',
+                { id: 'c5-wrath', root: 'gniew', matter: 'grave', kkk: '2302',
                     pl: 'Gniew z dobrowolnym pragnieniem zabicia lub ciężkiego zranienia',
                     en: 'Anger with a deliberate desire to kill or seriously wound' },
                 { id: 'c5-hatred', matter: 'grave', kkk: '2303',
                     pl: 'Nienawiść: dobrowolne życzenie bliźniemu poważnej szkody',
                     en: 'Hatred: deliberately wishing grave harm to your neighbour' },
-                { id: 'c5-injury', matter: 'grave', kkk: '2302',
+                { id: 'c5-injury', root: 'gniew', matter: 'grave', kkk: '2302',
                     pl: 'Zadanie komuś poważnej krzywdy fizycznej',
                     en: 'Causing someone serious bodily harm' },
                 { id: 'c5-drunk-driving', matter: 'grave', kkk: '2290',
@@ -163,7 +164,7 @@ const GuideData = (() => {
                 { id: 'c5-drugs', matter: 'grave', kkk: '2291',
                     pl: 'Używanie narkotyków poza ścisłymi wskazaniami lekarskimi',
                     en: 'Using drugs except on strictly medical grounds' },
-                { id: 'c5-revenge', matter: 'depends', kkk: '2302',
+                { id: 'c5-revenge', root: 'gniew', matter: 'depends', kkk: '2302',
                     pl: 'Pragnienie odwetu',
                     en: 'Desire for revenge' },
                 { id: 'c5-wishing-evil', matter: 'depends', kkk: '2303',
@@ -180,24 +181,24 @@ const GuideData = (() => {
             number: '6',
             temptationNote: true,
             items: [
-                { id: 'c6-impure-acts', matter: 'grave', kkk: '2351–2356',
+                { id: 'c6-impure-acts', root: 'nieczystość', matter: 'grave', kkk: '2351–2356',
                     pl: 'Dobrowolne czyny przeciw czystości',
                     en: 'Deliberate acts against chastity',
                     notePl: 'Przy masturbacji niedojrzałość uczuciowa, nawyki lub lęk mogą zmniejszyć, a nawet zredukować do minimum winę (KKK 2352).',
                     noteEn: 'In masturbation, emotional immaturity, habit or anxiety can lessen or even reduce guilt to a minimum (CCC 2352).' },
-                { id: 'c6-pornography', matter: 'grave', kkk: '2354',
+                { id: 'c6-pornography', root: 'nieczystość', matter: 'grave', kkk: '2354',
                     pl: 'Pornografia',
                     en: 'Pornography' },
-                { id: 'c6-fornication', matter: 'grave', kkk: '2353',
+                { id: 'c6-fornication', root: 'nieczystość', matter: 'grave', kkk: '2353',
                     pl: 'Nierząd: współżycie poza małżeństwem',
                     en: 'Fornication: sexual union outside marriage' },
-                { id: 'c6-adultery', matter: 'grave', kkk: '2380–2381',
+                { id: 'c6-adultery', root: 'nieczystość', matter: 'grave', kkk: '2380–2381',
                     pl: 'Cudzołóstwo',
                     en: 'Adultery' },
-                { id: 'c6-jokes', matter: 'light', kkk: '2521–2523', tip: true,
+                { id: 'c6-jokes', root: 'nieczystość', matter: 'light', kkk: '2521–2523', tip: true,
                     pl: 'Nieprzyzwoite żarty',
                     en: 'Indecent jokes' },
-                { id: 'c6-clothing', matter: 'light', kkk: '2522', tip: true,
+                { id: 'c6-clothing', root: 'nieczystość', matter: 'light', kkk: '2522', tip: true,
                     pl: 'Prowokacyjny strój',
                     en: 'Provocative clothing' },
             ],
@@ -205,7 +206,7 @@ const GuideData = (() => {
         {
             number: '7',
             items: [
-                { id: 'c7-theft', matter: 'grave', kkk: '1858, 2408, 2412',
+                { id: 'c7-theft', root: 'chciwość', matter: 'grave', kkk: '1858, 2408, 2412',
                     pl: 'Kradzież rzeczy znacznej wartości',
                     en: 'Stealing something of considerable value',
                     notePl: 'KKK nie podaje progu wartości. Wzięcie rzeczy w nagłej i oczywistej konieczności nie jest kradzieżą (KKK 2408). Rzecz skradzioną trzeba zwrócić (KKK 2412).',
@@ -213,7 +214,7 @@ const GuideData = (() => {
                 { id: 'c7-fraud', matter: 'grave', kkk: '2409',
                     pl: 'Oszustwa finansowe',
                     en: 'Financial fraud' },
-                { id: 'c7-usury', matter: 'grave', kkk: '2269',
+                { id: 'c7-usury', root: 'chciwość', matter: 'grave', kkk: '2269',
                     pl: 'Lichwa, która powoduje głód i śmierć innych',
                     en: 'Usury that causes hunger and death of others' },
                 { id: 'c7-taxes', matter: 'depends', kkk: '2240, 2409',
@@ -224,7 +225,7 @@ const GuideData = (() => {
                     en: 'Deliberately keeping borrowed things',
                     notePl: 'Rzecz trzeba oddać (KKK 2412).',
                     noteEn: 'The thing must be returned (CCC 2412).' },
-                { id: 'c7-petty-theft', matter: 'light', kkk: '1862, 2408, 2412',
+                { id: 'c7-petty-theft', root: 'chciwość', matter: 'light', kkk: '1862, 2408, 2412',
                     pl: 'Drobne kradzieże',
                     en: 'Petty theft',
                     notePl: 'Rzecz trzeba zwrócić (KKK 2412).',
@@ -281,10 +282,10 @@ const GuideData = (() => {
             number: '9',
             temptationNote: true,
             items: [
-                { id: 'c9-lustful-thoughts', matter: 'grave', kkk: '2520, 2528, 2380',
+                { id: 'c9-lustful-thoughts', root: 'nieczystość', matter: 'grave', kkk: '2520, 2528, 2380',
                     pl: 'Dobrowolne upodobanie w myślach nieczystych o drugiej osobie',
                     en: 'Deliberately taking pleasure in impure thoughts about another person' },
-                { id: 'c9-planning-adultery', matter: 'grave', kkk: '2380',
+                { id: 'c9-planning-adultery', root: 'nieczystość', matter: 'grave', kkk: '2380',
                     pl: 'Planowanie cudzołóstwa',
                     en: 'Planning adultery' },
             ],
@@ -292,29 +293,128 @@ const GuideData = (() => {
         {
             number: '10',
             items: [
-                { id: 'c10-envy-grave', matter: 'grave', kkk: '2539',
+                { id: 'c10-envy-grave', root: 'zazdrość', matter: 'grave', kkk: '2539',
                     pl: 'Zazdrość, która życzy bliźniemu poważnego zła',
                     en: 'Envy that wishes grave harm to your neighbour' },
-                { id: 'c10-plan-theft', matter: 'grave', kkk: '2534, 2536',
+                { id: 'c10-plan-theft', root: 'zazdrość', matter: 'grave', kkk: '2534, 2536',
                     pl: 'Planowanie kradzieży z zazdrości',
                     en: 'Planning theft out of envy' },
-                { id: 'c10-schadenfreude', matter: 'depends', kkk: '2539',
+                { id: 'c10-schadenfreude', root: 'zazdrość', matter: 'depends', kkk: '2539',
                     pl: 'Radość z cudzego nieszczęścia',
                     en: 'Joy at another’s misfortune' },
-                { id: 'c10-envy', matter: 'light', kkk: '2537, 2539',
+                { id: 'c10-envy', root: 'zazdrość', matter: 'light', kkk: '2537, 2539',
                     pl: 'Zazdrość o cudze dobra',
                     en: 'Envying others’ goods',
                     notePl: 'Pragnienie, by zdobyć coś w sprawiedliwy sposób, nie jest wykroczeniem (KKK 2537).',
                     noteEn: 'Wanting to obtain something by just means is not an offence (CCC 2537).' },
-                { id: 'c10-attachment', matter: 'light', kkk: '1863, 2536',
+                { id: 'c10-attachment', root: 'chciwość', matter: 'light', kkk: '1863, 2536',
                     pl: 'Nieuporządkowane przywiązanie do dóbr',
                     en: 'Disordered attachment to possessions' },
-                { id: 'c10-discontent', matter: 'light', kkk: null, tip: true,
+                { id: 'c10-discontent', root: 'zazdrość', matter: 'light', kkk: null, tip: true,
                     pl: 'Niezadowolenie z losu',
                     en: 'Discontent with your lot' },
-                { id: 'c10-comparing', matter: 'light', kkk: null, tip: true,
+                { id: 'c10-comparing', root: 'zazdrość', matter: 'light', kkk: null, tip: true,
                     pl: 'Porównywanie się z innymi',
                     en: 'Comparing yourself with others' },
+            ],
+        },
+    ];
+
+    // Capital sins as roots (KKK 1865–1866): vices that cause other sins, not a measure of gravity.
+    // value: stored in entries (field cardinal); old values stay for compatibility.
+    // commandment: where the gravity of a sign is judged (KKK 1858).
+    const ROOTS = [
+        {
+            value: 'pycha', sectionId: 'pycha', kkk: '1866, 1850, 2094',
+            pl: 'Nieuporządkowana miłość siebie. W skrajnej postaci prowadzi aż do pogardy Boga (KKK 1850, 2094).',
+            en: 'Disordered love of self. At its extreme it goes as far as contempt of God (CCC 1850, 2094).',
+            signs: [
+                { pl: 'Pogarda dla Boga', en: 'Contempt of God', kkk: '2094', commandment: '1' },
+                { pl: 'Arogancja wobec innych', en: 'Arrogance towards others', kkk: null, tip: true },
+                { pl: 'Przekonanie o własnej nieomylności', en: 'Believing you are never wrong', kkk: null, tip: true },
+                { pl: 'Przechwałki i próżność', en: 'Boasting and vanity', kkk: null, tip: true },
+                { pl: 'Lekceważenie dobrych rad', en: 'Ignoring good advice', kkk: null, tip: true },
+                { pl: 'Nadmierna dbałość o wygląd', en: 'Excessive concern with appearance', kkk: null, tip: true },
+            ],
+        },
+        {
+            value: 'chciwość', sectionId: 'chciwosc', kkk: '1866, 2536',
+            pl: 'Pozbawiona miary żądza bogactw i władzy, jaką dają (KKK 2536).',
+            en: 'Unbridled desire for riches and the power they bring (CCC 2536).',
+            signs: [
+                { pl: 'Lichwa i wyzysk', en: 'Usury and exploitation', kkk: '2269, 2409', commandment: '7' },
+                { pl: 'Kradzież z chciwości', en: 'Stealing out of greed', kkk: '2408', commandment: '7' },
+                { pl: 'Pieniądze ponad Boga', en: 'Putting money before God', kkk: '2113', commandment: '1' },
+                { pl: 'Nieuporządkowane przywiązanie do dóbr', en: 'Disordered attachment to possessions', kkk: '1863, 2536', commandment: '10' },
+                { pl: 'Skrajne skąpstwo', en: 'Extreme stinginess', kkk: null, tip: true },
+                { pl: 'Niechęć do dzielenia się', en: 'Unwillingness to share', kkk: null, tip: true },
+            ],
+        },
+        {
+            value: 'zazdrość', sectionId: 'zazdrosc', kkk: '1866, 2538–2540',
+            pl: 'Smutek z powodu cudzego dobra i nadmierne pragnienie, by je sobie przywłaszczyć (KKK 2539).',
+            en: 'Sadness at another’s good and an excessive desire to take it for yourself (CCC 2539).',
+            signs: [
+                { pl: 'Nienawiść z zazdrości', en: 'Hatred out of envy', kkk: '2539, 2303', commandment: '5' },
+                { pl: 'Radość z cudzego nieszczęścia', en: 'Joy at another’s misfortune', kkk: '2539', commandment: '10' },
+                { pl: 'Szkodzenie komuś z zawiści', en: 'Harming someone out of envy', kkk: '2539', commandment: '10' },
+                { pl: 'Plotki z zazdrości', en: 'Gossip out of envy', kkk: '2539, 2477', commandment: '8' },
+                { pl: 'Smutek z cudzego sukcesu', en: 'Sadness at another’s success', kkk: '2539', commandment: '10',
+                    notePl: 'Samo uczucie, bez zgody woli, nie jest grzechem (KKK 1767).',
+                    noteEn: 'The feeling in itself, without consent of the will, is not a sin (CCC 1767).' },
+                { pl: 'Zazdrość o cudze talenty lub pieniądze', en: 'Envying others’ talents or money', kkk: '2539', commandment: '10' },
+                { pl: 'Porównywanie się, niezadowolenie z losu', en: 'Comparing yourself, discontent with your lot', kkk: null, tip: true },
+            ],
+        },
+        {
+            value: 'gniew', sectionId: 'gniew', kkk: '1866, 2302',
+            pl: 'Pragnienie odwetu (KKK 2302). Samo uczucie gniewu, bez zgody woli, nie jest grzechem (KKK 1767).',
+            en: 'A desire for revenge (CCC 2302). The feeling of anger in itself, without consent of the will, is not a sin (CCC 1767).',
+            signs: [
+                { pl: 'Złość prowadząca do przemocy', en: 'Anger that leads to violence', kkk: '2302', commandment: '5' },
+                { pl: 'Planowanie zemsty', en: 'Planning revenge', kkk: '2302', commandment: '5' },
+                { pl: 'Niszczenie rzeczy w gniewie', en: 'Destroying things in anger', kkk: '2409', commandment: '7',
+                    notePl: 'Szkodę trzeba naprawić (KKK 2409).',
+                    noteEn: 'The damage must be repaired (CCC 2409).' },
+                { pl: 'Dobrowolne podsycanie gniewu', en: 'Deliberately feeding your anger', kkk: null, tip: true },
+                { pl: 'Niecierpliwość, grubiaństwo', en: 'Impatience, rudeness', kkk: null, tip: true },
+            ],
+        },
+        {
+            value: 'nieczystość', sectionId: 'nieczystosc', kkk: '1866, 2351',
+            pl: 'Nieuporządkowane pożądanie lub nieumiarkowane korzystanie z przyjemności cielesnych (KKK 2351).',
+            en: 'Disordered desire for or inordinate enjoyment of sexual pleasure (CCC 2351).',
+            signs: [
+                { pl: 'Czyny nieczyste, pornografia, współżycie poza małżeństwem, cudzołóstwo', en: 'Impure acts, pornography, sex outside marriage, adultery', kkk: '2352–2354, 2380', commandment: '6' },
+                { pl: 'Dobrowolne upodobanie w nieczystych myślach', en: 'Deliberately taking pleasure in impure thoughts', kkk: '2520', commandment: '9' },
+                { pl: 'Nieprzyzwoite żarty, niepotrzebne patrzenie, prowokacyjny strój', en: 'Indecent jokes, needless looking, provocative clothing', kkk: '2520–2522', tip: true },
+            ],
+        },
+        {
+            value: 'obżarstwo', sectionId: 'obzarstwo', kkk: '1866, 2290',
+            pl: 'Brak umiarkowania w jedzeniu, piciu i używkach. Cnota umiarkowania chroni przed nadużyciami pożywienia, alkoholu, tytoniu i leków (KKK 2290).',
+            en: 'Lack of moderation in food, drink and stimulants. Temperance avoids every kind of excess in food, alcohol, tobacco and medicine (CCC 2290).',
+            notePl: 'Nałóg i zaburzenia odżywiania zmniejszają winę (KKK 1735, 1860). Omów to z kapłanem i szukaj też pomocy lekarza lub terapeuty.',
+            noteEn: 'Addiction and eating disorders reduce guilt (CCC 1735, 1860). Talk it over with a priest and also seek help from a doctor or therapist.',
+            signs: [
+                { pl: 'Dobrowolne upicie się', en: 'Deliberately getting drunk', kkk: '2290', commandment: '5' },
+                { pl: 'Przejadanie się, nadmierne picie, brak umiarkowania', en: 'Overeating, drinking too much, lack of moderation', kkk: '2290' },
+                { pl: 'Zaniedbanie rodziny przez nałogi', en: 'Neglecting your family because of addictions', kkk: '2290, 2218', tip: true },
+            ],
+        },
+        {
+            value: 'lenistwo', sectionId: 'lenistwo', kkk: '1866, 2094, 2733',
+            pl: 'Znużenie duchowe: odrzucenie radości, która pochodzi od Boga, aż do niechęci wobec dobra Bożego (KKK 2094).',
+            en: 'Spiritual sloth (acedia): refusing the joy that comes from God, up to repugnance for divine goodness (CCC 2094).',
+            signs: [
+                { pl: 'Obojętność wobec Boga i zbawienia', en: 'Indifference towards God and salvation', kkk: '2094', commandment: '1' },
+                { pl: 'Oziębłość w życiu duchowym', en: 'Lukewarmness in spiritual life', kkk: '2094', commandment: '1' },
+                { pl: 'Znużenie w modlitwie', en: 'Weariness in prayer', kkk: '2733',
+                    notePl: 'Zniechęcenie to nie to samo co grzech. Omów je z kapłanem, a przy depresji szukaj też pomocy lekarza.',
+                    noteEn: 'Discouragement is not the same as sin. Talk it over with a priest, and with depression also seek help from a doctor.' },
+                { pl: 'Źle wykonana praca, próżnowanie w pracy', en: 'Poorly done work, idling at work', kkk: '2409', commandment: '7' },
+                { pl: 'Odmowa pracy bez powodu', en: 'Refusing to work without a reason', kkk: '2427', tip: true },
+                { pl: 'Lenistwo szkodzące rodzinie, odkładanie obowiązków', en: 'Laziness that harms your family, putting off duties', kkk: null, tip: true },
             ],
         },
     ];
@@ -333,7 +433,7 @@ const GuideData = (() => {
         return [...ITEMS_BY_ID.values()];
     }
 
-    return { MATTERS, COMMANDMENTS, findItem, allItems };
+    return { MATTERS, COMMANDMENTS, ROOTS, findItem, allItems };
 })();
 
 if (typeof module !== 'undefined') module.exports = GuideData;

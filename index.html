@@ -386,6 +386,18 @@
             padding: 0 4px;
             font-size: 11px;
         }
+        .sin-root {
+            background: #f3f6f9;
+            border-left-color: #607d8b;
+        }
+        .root-tag {
+            display: inline-block;
+            background: #e8eaf6;
+            color: #283593;
+            border-radius: 10px;
+            padding: 1px 8px;
+            font-size: 12px;
+        }
         .item-note {
             display: block;
             color: #444;
@@ -778,212 +790,10 @@
                 <!-- 10 PRZYKAZAŃ: treść w js/guide-data.js -->
                 <div id="guide-commandments"></div>
 
-                <!-- 7 GRZECHÓW GŁÓWNYCH -->
-                <h3 style="margin-top: 30px;">☠️ Siedem Grzechów Głównych</h3>
-                
-                <div class="guide-section">
-                    <button class="guide-header" data-toggle="pycha" aria-expanded="false">
-                        <span>👑 Pycha</span>
-                        <span class="arrow" aria-hidden="true">▼</span>
-                    </button>
-                    <div id="pycha" class="guide-content">
-                        <div class="sin-type">
-                            <div class="sin-category sin-heavy">
-                                <h5>🔴 Formy ciężkie</h5>
-                                <ul>
-                                    <li>Pogarda dla Boga</li>
-                                    <li>Arogancja wobec innych</li>
-                                    <li>Brak pokory</li>
-                                    <li>Przekonanie o nieomylności</li>
-                                </ul>
-                            </div>
-                            <div class="sin-category sin-light">
-                                <h5>🟡 Formy lekkie</h5>
-                                <ul>
-                                    <li>Przechwałki</li>
-                                    <li>Próżność</li>
-                                    <li>Lekceważenie rad</li>
-                                    <li>Nadmierna dbałość o wygląd</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="guide-section">
-                    <button class="guide-header" data-toggle="chciwosc" aria-expanded="false">
-                        <span>💰 Chciwość</span>
-                        <span class="arrow" aria-hidden="true">▼</span>
-                    </button>
-                    <div id="chciwosc" class="guide-content">
-                        <div class="sin-type">
-                            <div class="sin-category sin-heavy">
-                                <h5>🔴 Formy ciężkie</h5>
-                                <ul>
-                                    <li>Skrajne skąpstwo</li>
-                                    <li>Lichwa i wyzysk</li>
-                                    <li>Kradzież z chciwości</li>
-                                    <li>Pieniądze ponad Boga</li>
-                                </ul>
-                            </div>
-                            <div class="sin-category sin-light">
-                                <h5>🟡 Formy lekkie</h5>
-                                <ul>
-                                    <li>Przywiązanie do dóbr</li>
-                                    <li>Niechęć do dzielenia</li>
-                                    <li>Zazdrość o pieniądze</li>
-                                    <li>Niepotrzebne oszczędzanie</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="guide-section">
-                    <button class="guide-header" data-toggle="nieczystosc" aria-expanded="false">
-                        <span>💋 Nieczystość</span>
-                        <span class="arrow" aria-hidden="true">▼</span>
-                    </button>
-                    <div id="nieczystosc" class="guide-content">
-                        <div class="sin-type">
-                            <div class="sin-category sin-heavy">
-                                <h5>🔴 Formy ciężkie</h5>
-                                <ul>
-                                    <li>Wszystkie czyny nieczyste</li>
-                                    <li>Pornografia</li>
-                                    <li>Stosunki przed ślubem</li>
-                                    <li>Cudzołóstwo</li>
-                                    <li>Świadome pożądanie</li>
-                                </ul>
-                            </div>
-                            <div class="sin-category sin-light">
-                                <h5>🟡 Formy lekkie</h5>
-                                <ul>
-                                    <li>Nieczyste myśli (odrzucone)</li>
-                                    <li>Nieczyste żarty</li>
-                                    <li>Niepotrzebne patrzenie</li>
-                                    <li>Prowokacyjny strój</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="guide-section">
-                    <button class="guide-header" data-toggle="zazdrosc" aria-expanded="false">
-                        <span>👁️ Zazdrość</span>
-                        <span class="arrow" aria-hidden="true">▼</span>
-                    </button>
-                    <div id="zazdrosc" class="guide-content">
-                        <div class="sin-type">
-                            <div class="sin-category sin-heavy">
-                                <h5>🔴 Formy ciężkie</h5>
-                                <ul>
-                                    <li>Nienawiść z zazdrości</li>
-                                    <li>Radość z cudzego nieszczęścia</li>
-                                    <li>Szkodzenie z zawiści</li>
-                                    <li>Plotki z zazdrości</li>
-                                </ul>
-                            </div>
-                            <div class="sin-category sin-light">
-                                <h5>🟡 Formy lekkie</h5>
-                                <ul>
-                                    <li>Smutek z cudzego sukcesu</li>
-                                    <li>Porównywanie się</li>
-                                    <li>Niezadowolenie z losu</li>
-                                    <li>Zazdrość o talenty</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="guide-section">
-                    <button class="guide-header" data-toggle="obzarstwo" aria-expanded="false">
-                        <span>🍽️ Obżarstwo</span>
-                        <span class="arrow" aria-hidden="true">▼</span>
-                    </button>
-                    <div id="obzarstwo" class="guide-content">
-                        <div class="sin-type">
-                            <div class="sin-category sin-heavy">
-                                <h5>🔴 Formy ciężkie</h5>
-                                <ul>
-                                    <li>Alkoholizm</li>
-                                    <li>Upijanie do nieprzytomności</li>
-                                    <li>Objadanie do wymiotów</li>
-                                    <li>Zaniedbanie rodziny przez nałogi</li>
-                                </ul>
-                            </div>
-                            <div class="sin-category sin-light">
-                                <h5>🟡 Formy lekkie</h5>
-                                <ul>
-                                    <li>Przejadanie się</li>
-                                    <li>Nadmierne picie</li>
-                                    <li>Łakomstwo</li>
-                                    <li>Brak umiarkowania</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="guide-section">
-                    <button class="guide-header" data-toggle="gniew" aria-expanded="false">
-                        <span>😡 Gniew</span>
-                        <span class="arrow" aria-hidden="true">▼</span>
-                    </button>
-                    <div id="gniew" class="guide-content">
-                        <div class="sin-type">
-                            <div class="sin-category sin-heavy">
-                                <h5>🔴 Formy ciężkie</h5>
-                                <ul>
-                                    <li>Złość prowadząca do przemocy</li>
-                                    <li>Planowanie zemsty</li>
-                                    <li>Nienawiść do osoby</li>
-                                    <li>Niszczenie w gniewie</li>
-                                </ul>
-                            </div>
-                            <div class="sin-category sin-light">
-                                <h5>🟡 Formy lekkie</h5>
-                                <ul>
-                                    <li>Chwilowy gniew</li>
-                                    <li>Irytacja</li>
-                                    <li>Niecierpliwość</li>
-                                    <li>Grubiaństtwo</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="guide-section">
-                    <button class="guide-header" data-toggle="lenistwo" aria-expanded="false">
-                        <span>😴 Lenistwo</span>
-                        <span class="arrow" aria-hidden="true">▼</span>
-                    </button>
-                    <div id="lenistwo" class="guide-content">
-                        <div class="sin-type">
-                            <div class="sin-category sin-heavy">
-                                <h5>🔴 Formy ciężkie</h5>
-                                <ul>
-                                    <li>Zaniedbanie życia duchowego</li>
-                                    <li>Lenistwo szkodzące rodzinie</li>
-                                    <li>Odmowa pracy bez powodu</li>
-                                    <li>Zobojętnienie na zbawienie</li>
-                                </ul>
-                            </div>
-                            <div class="sin-category sin-light">
-                                <h5>🟡 Formy lekkie</h5>
-                                <ul>
-                                    <li>Lenistwo w modlitwie</li>
-                                    <li>Odkładanie obowiązków</li>
-                                    <li>Brak zaangażowania</li>
-                                    <li>Próżnowanie w pracy</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <!-- KORZENIE: treść w js/guide-data.js -->
+                <h3 style="margin-top: 30px;">🌱 <span data-i18n="guide.rootsHeading">Korzenie: siedem grzechów głównych (KKK 1866)</span></h3>
+                <p data-i18n="guide.rootsIntro">Grzechy główne to wady, z których rodzą się inne grzechy. Nazwa wady nie mówi o ciężarze. Ciężar konkretnego czynu ocenia się według przykazania i trzech warunków (KKK 1857, 1858).</p>
+                <div id="guide-roots"></div>
             </section>
 
             <!-- STATYSTYKI -->

@@ -3,8 +3,9 @@ const t = I18N.t;
 const escapeHtml = DataStore.escapeHtml;
 
 const COMMANDMENT_NUMBERS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
-// Stored values of the capital sin field. They stay in Polish for compatibility with old data.
-const CARDINAL_VALUES = ['pycha', 'chciwość', 'nieczystość', 'zazdrość', 'obżarstwo', 'gniew', 'lenistwo'];
+// Stored values of the capital sin field, in the order of KKK 1866.
+// They stay in Polish for compatibility with old data; only the labels changed.
+const CARDINAL_VALUES = GuideData.ROOTS.map(root => root.value);
 
 const loaded = DataStore.loadEntries(localStorage);
 let sins = loaded.entries;
@@ -122,6 +123,35 @@ function guideColumnsHtml(items) {
             <div class="sin-category ${MATTER_COLUMN_CLASS[matter]}">
                 <h5>${t(`guide.column.${matter}`)}</h5>
                 <ul>${itemsOfMatter.map(guideItemHtml).join('')}</ul>
+            </div>`;
+    }).join('');
+}
+
+function rootSignHtml(sign) {
+    const reference = sign.kkk ? ` <span class="kkk-ref">${t('guide.kkk')} ${escapeHtml(sign.kkk)}</span>` : '';
+    const judgedAt = sign.commandment ? ` <span class="kkk-ref">(${t('guide.judgedAt', { number: sign.commandment })})</span>` : '';
+    const tip = sign.tip ? ` <span class="tip-badge" title="${escapeHtml(t('guide.tipTitle'))}">${t('guide.tip')}</span>` : '';
+    const note = itemNote(sign) ? `<small class="item-note">${escapeHtml(itemNote(sign))}</small>` : '';
+    return `<li>${escapeHtml(itemText(sign))}${reference}${judgedAt}${tip}${note}</li>`;
+}
+
+function renderRoots() {
+    document.getElementById('guide-roots').innerHTML = GuideData.ROOTS.map(root => {
+        const note = itemNote(root) ? `<div class="guide-box">${escapeHtml(itemNote(root))}</div>` : '';
+        return `
+            <div class="guide-section">
+                <button class="guide-header" data-toggle="${root.sectionId}" aria-expanded="false">
+                    <span>🌱 ${escapeHtml(cardinalName(root.value))}</span>
+                    <span class="arrow" aria-hidden="true">▼</span>
+                </button>
+                <div id="${root.sectionId}" class="guide-content">
+                    <div class="guide-box">${escapeHtml(itemText(root))}</div>
+                    ${note}
+                    <div class="sin-category sin-root">
+                        <h5>${t('guide.signs')}</h5>
+                        <ul>${root.signs.map(rootSignHtml).join('')}</ul>
+                    </div>
+                </div>
             </div>`;
     }).join('');
 }
@@ -257,6 +287,9 @@ function addFromSuggestion() {
     if (pendingCheck.commandment) {
         document.getElementById('sin-commandment').value = pendingCheck.commandment;
     }
+    const item = GuideData.findItem(pendingCheck.guideItemId);
+    const cardinalSelect = document.getElementById('sin-cardinal');
+    if (item && item.root && !cardinalSelect.value) cardinalSelect.value = item.root;
     showTab('dodaj');
     document.getElementById('sin-description').focus();
 }
@@ -316,7 +349,7 @@ function updateSinsList() {
                 <div class="sin-description">${escapeHtml(sin.description)}</div>
                 <div class="sin-details">
                     <strong>${t('list.commandmentLabel')}</strong> ${escapeHtml(commandmentName(sin.commandment))}<br>
-                    ${sin.cardinal ? `<strong>${t('list.cardinalLabel')}</strong> ${escapeHtml(cardinalName(sin.cardinal))}<br>` : ''}
+                    ${sin.cardinal ? `<strong>${t('list.cardinalLabel')}</strong> <span class="root-tag">${escapeHtml(cardinalName(sin.cardinal))}</span><br>` : ''}
                     ${sin.context ? `<strong>${t('list.contextLabel')}</strong> ${escapeHtml(sin.context)}<br>` : ''}
                     <strong>${t('list.statusLabel')}</strong> ${sin.confessed ? t('list.confessedOne') : t('list.unconfessedOne')}
                 </div>
@@ -410,7 +443,7 @@ function generateConfession() {
                 <strong>${index + 1}. ${severityIcon} ${escapeHtml(sin.description)}</strong><br>
                 <small>
                     ${escapeHtml(commandmentName(sin.commandment))} • ${escapeHtml(formatDate(sin.date))}
-                    ${sin.cardinal ? ` • ${escapeHtml(cardinalName(sin.cardinal))}` : ''}
+                    ${sin.cardinal ? ` <span class="root-tag">${escapeHtml(cardinalName(sin.cardinal))}</span>` : ''}
                     ${sin.context ? `<br>${t('confession.contextLabel')} ${escapeHtml(sin.context)}` : ''}
                 </small>
             </div>
@@ -570,6 +603,7 @@ function setLanguage(language) {
     fillFormOptions();
     fillCheckItems();
     renderGuide();
+    renderRoots();
     document.getElementById('verification-result').innerHTML = '';
     pendingCheck = null;
     updateDisplay();
