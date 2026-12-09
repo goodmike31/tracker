@@ -852,14 +852,14 @@ function updateConfessionStatus() {
 function saveManualConfessionDate() {
     const input = document.getElementById('manual-confession-date');
     if (!input.value || input.value > localDateString()) {
-        alert(t('confession.invalidDate'));
+        showError(t('confession.invalidDate'));
         return;
     }
     confessions.push({ date: input.value, penanceDone: null });
     saveConfessions();
     input.value = '';
     updateConfessionStatus();
-    alert(t('confession.dateSaved'));
+    showSuccess(t('confession.dateSaved'));
 }
 
 function updatePenanceReminders() {
