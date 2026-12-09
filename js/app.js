@@ -178,7 +178,7 @@ async function enableEncryption(event) {
         localStorage.removeItem(DataStore.KEYS.confessions);
         document.getElementById('enable-encryption-form').reset();
         updateEncryptionSettings();
-        showSuccess(t('vault.enabled'));
+        showNotice(t('vault.enabled'));
     } catch (enableError) {
         showError(t('vault.enableFailed'));
     }
@@ -194,7 +194,7 @@ async function disableEncryption() {
     localStorage.removeItem(ENCRYPTED_KEY);
     vaultKey = null;
     updateEncryptionSettings();
-    showSuccess(t('vault.disabled'));
+    showNotice(t('vault.disabled'));
 }
 
 // The calendar day of the user, like the date field of an entry.
@@ -406,23 +406,35 @@ function openEntryForm() {
 }
 
 // Closing the form forgets everything in it, also the suggestion it would have saved.
+// True once an entry is saved, until the examination ends; the finish button must then not say "without an entry".
+let savedDuringExamination = false;
+
+function updateFinishButton() {
+    const button = document.getElementById('finish-without-entry');
+    button.dataset.i18n = savedDuringExamination ? 'exam.finishAfterSave' : 'exam.finish';
+    button.textContent = t(button.dataset.i18n);
+}
+
 function closeEntryForm() {
     const form = document.getElementById('sin-form');
     form.reset();
     form.hidden = true;
     form.querySelectorAll('details').forEach(details => { details.open = false; });
     document.getElementById('exam-start').hidden = false;
-    document.getElementById('verification-result').innerHTML = '';
-    lastSuggestion = null;
-    pendingCheck = null;
+    forgetSuggestion();
     autoFilled = { commandment: null, cardinal: null };
     updateCheckQuestions();
     updateCountVisibility();
+    updateFinishButton();
+    // The button that had focus is now hidden; without this, keyboard focus falls back to the page start.
+    document.getElementById('open-entry-form').focus();
 }
 
-function finishWithoutEntry() {
+function finishExamination() {
+    const message = savedDuringExamination ? t('exam.finishedAfterSave') : t('exam.finished');
+    savedDuringExamination = false;
     closeEntryForm();
-    showSuccess(t('exam.finished'));
+    showNotice(message);
 }
 
 function handleSinFormSubmit(event) {
@@ -449,10 +461,11 @@ function handleSinFormSubmit(event) {
         guideItemId: item ? item.id : null,
     });
     saveSins();
+    savedDuringExamination = true;
     closeEntryForm();
     updateDisplay();
     // KKK 1385, 1415, 1457: said once, quietly, right where a grave sin is recorded.
-    showSuccess(severity === 'ciężki' ? `${t('add.saved')} ${t('confession.graveWarning')}` : t('add.saved'));
+    showNotice(severity === 'ciężki' ? `${t('add.saved')} ${t('confession.graveWarning')}` : t('add.saved'));
 }
 
 // Check
@@ -498,7 +511,15 @@ function fillFromGuideItem(item) {
     fillIfNotChosen('sin-cardinal', 'cardinal', item && item.root ? item.root : '');
 }
 
+// A suggestion was made for the previous item, so it must not stay on screen or go into the entry.
+function forgetSuggestion() {
+    document.getElementById('verification-result').innerHTML = '';
+    lastSuggestion = null;
+    pendingCheck = null;
+}
+
 function handleGuideItemChange() {
+    forgetSuggestion();
     updateCheckQuestions();
     fillFromGuideItem(selectedGuideItem());
 }
@@ -554,7 +575,8 @@ function useSuggestion() {
     document.querySelector(`input[name="severity"][value="${pendingCheck.severity}"]`).checked = true;
     updateCountVisibility();
     document.getElementById('check-panel').open = false;
-    document.querySelector('.severity-choice').scrollIntoView({ block: 'center' });
+    // Focus on the chosen assessment, so a screen reader says which one was set.
+    document.querySelector('input[name="severity"]:checked').focus();
 }
 
 // Stored with the entry. "overridden" says the user chose another severity than suggested.
@@ -571,9 +593,9 @@ function checkResultFor(chosen) {
 
 // Severity values: 'ciężki' and 'powszedni' from v1, 'wątpliwy' from v2.
 const SEVERITY_VIEW = {
-    'ciężki': { itemClass: 'serious', badgeClass: 'severity-serious', badge: 'severity.graveBadge', icon: '🔴', exportKey: 'export.grave', order: 0 },
-    'wątpliwy': { itemClass: 'doubtful', badgeClass: 'severity-doubtful', badge: 'severity.doubtfulBadge', icon: '🟠', exportKey: 'export.doubtful', order: 1 },
-    powszedni: { itemClass: 'venial', badgeClass: 'severity-venial', badge: 'severity.venialBadge', icon: '🟡', exportKey: 'export.venial', order: 2 },
+    'ciężki': { itemClass: 'serious', badgeClass: 'severity-serious', badge: 'severity.graveBadge', exportKey: 'export.grave', order: 0 },
+    'wątpliwy': { itemClass: 'doubtful', badgeClass: 'severity-doubtful', badge: 'severity.doubtfulBadge', exportKey: 'export.doubtful', order: 1 },
+    powszedni: { itemClass: 'venial', badgeClass: 'severity-venial', badge: 'severity.venialBadge', exportKey: 'export.venial', order: 2 },
 };
 
 function severityView(severity) {
@@ -610,15 +632,21 @@ function entryCardHtml(sin, number = null) {
 }
 
 // Resolution and amends: a note for the penitent, not part of what is said in confession.
-function privateNoteHtml(sin, hidden) {
+// The screen and the .txt file use the same parts, so they say the same thing.
+function privateNoteParts(sin, hidden = false) {
     const parts = [];
-    if (sin.resolution && !hidden) parts.push(`${t('list.resolutionLabel')} ${escapeHtml(sin.resolution)}`);
+    if (sin.resolution && !hidden) parts.push(`${t('list.resolutionLabel')} ${sin.resolution}`);
     if (sin.repair) {
         const status = t(sin.repair.status === 'done' ? 'list.repairDone' : 'list.repairTodo');
-        const text = hidden ? '' : `${escapeHtml(repairText(sin.repair))} `;
+        const text = hidden ? '' : `${repairText(sin.repair)} `;
         parts.push(`${t('list.repairLabel')} ${text}(${status})`);
     }
-    return parts.length ? `<br><em>${t('confession.privateNote')} ${parts.join('; ')}</em>` : '';
+    return parts;
+}
+
+function privateNoteHtml(sin, hidden) {
+    const parts = privateNoteParts(sin, hidden);
+    return parts.length ? `<br><em>${t('confession.privateNote')} ${escapeHtml(parts.join('; '))}</em>` : '';
 }
 
 function handleEntryClick(event) {
@@ -656,12 +684,8 @@ function kindAndCount(sin) {
     ].filter(Boolean).join(', ');
 }
 
-// Resolution and repair: a private note, not part of what is said in confession.
 function privateNote(sin) {
-    return [
-        sin.resolution ? `${t('list.resolutionLabel')} ${sin.resolution}` : '',
-        sin.repair ? `${t('list.repairLabel')} ${repairText(sin.repair)}` : '',
-    ].filter(Boolean).join('; ');
+    return privateNoteParts(sin).join('; ');
 }
 
 function toggleConfessed(sinId) {
@@ -859,7 +883,7 @@ function saveManualConfessionDate() {
     saveConfessions();
     input.value = '';
     updateConfessionStatus();
-    showSuccess(t('confession.dateSaved'));
+    showNotice(t('confession.dateSaved'));
 }
 
 function updatePenanceReminders() {
@@ -915,7 +939,7 @@ function exportData() {
     try {
         const data = DataStore.buildBackup(sins, confessions);
         downloadFile(JSON.stringify(data, null, 2), 'application/json', `backup-${todayStamp()}.json`);
-        showSuccess(t('backup.exported'));
+        showNotice(t('backup.exported'));
     } catch (error) {
         showError(t('backup.exportFailed', { message: error.message }));
     }
@@ -944,7 +968,7 @@ function importData(event) {
             }
             updateDisplay();
             const skippedNote = backup.skipped > 0 ? ` ${t('backup.skipped', { count: backup.skipped })}` : '';
-            showSuccess(t('backup.imported', { count: backup.entries.length }) + skippedNote);
+            showNotice(t('backup.imported', { count: backup.entries.length }) + skippedNote);
         }
     };
     reader.readAsText(file);
@@ -955,7 +979,7 @@ function importData(event) {
 function exportForConfession() {
     const listed = confessionCandidates(selectedPeriod());
     if (listed.length === 0) {
-        showSuccess(t('confession.empty'));
+        showNotice(t('confession.empty'));
         return;
     }
 
@@ -974,7 +998,7 @@ function exportForConfession() {
     });
 
     downloadFile(text, 'text/plain;charset=utf-8', `${t('export.fileName')}-${todayStamp()}.txt`);
-    showSuccess(t('backup.confessionDownloaded'));
+    showNotice(t('backup.confessionDownloaded'));
 }
 
 function clearConfirmation() {
@@ -985,19 +1009,20 @@ function clearConfirmation() {
         saveSins();
         saveConfessions();
         updateDisplay();
-        showSuccess(t('backup.cleared'));
+        showNotice(t('backup.cleared'));
     }
 }
 
-let successTimer = null;
+let noticeTimer = null;
 
-function showSuccess(message) {
+// A short notice that hides itself; errors use showError and stay.
+function showNotice(message) {
     const box = document.getElementById('app-message');
     box.textContent = message;
     box.hidden = false;
-    clearTimeout(successTimer);
+    clearTimeout(noticeTimer);
     // About 60 ms per character, so a long message stays long enough to read.
-    successTimer = setTimeout(() => { box.hidden = true; }, Math.max(6000, message.length * 60));
+    noticeTimer = setTimeout(() => { box.hidden = true; }, Math.max(6000, message.length * 60));
 }
 
 // An error stays until the user closes it, so a failed save is never missed.
@@ -1058,7 +1083,7 @@ function bindEvents() {
     });
     document.getElementById('open-entry-form').addEventListener('click', openEntryForm);
     document.getElementById('cancel-entry').addEventListener('click', closeEntryForm);
-    document.getElementById('finish-without-entry').addEventListener('click', finishWithoutEntry);
+    document.getElementById('finish-without-entry').addEventListener('click', finishExamination);
     document.getElementById('check-button').addEventListener('click', verifyAction);
     ['confession-list', 'confessed-list', 'repairs-after-confession'].forEach(id => {
         document.getElementById(id).addEventListener('click', handleEntryClick);
