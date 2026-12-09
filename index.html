@@ -700,6 +700,88 @@
             border-left: 4px solid var(--accent);
         }
 
+        /* Examination: two equal ways forward, writing an entry or finishing without one. */
+        .exam-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 18px 0;
+        }
+        .exam-actions .btn {
+            margin-right: 0;
+        }
+        /* A second action next to the main one: outlined, never louder than the main action. */
+        .btn-quiet {
+            background: transparent;
+            color: var(--accent);
+            box-shadow: inset 0 0 0 1px var(--accent);
+        }
+        .btn-quiet:hover {
+            background: var(--surface-2);
+        }
+        /* The three assessments look alike, so none of them seems the expected answer. */
+        .severity-choice {
+            border: none;
+            padding: 0;
+            margin: 0 0 15px 0;
+        }
+        .severity-choice legend {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .choices {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .choice {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+            padding: 8px 14px;
+            border: 1px solid var(--line-strong);
+            border-radius: 999px;
+            background: var(--surface);
+            font-weight: normal;
+            cursor: pointer;
+        }
+        .choice:has(input:checked) {
+            background: var(--surface-2);
+            box-shadow: inset 0 0 0 2px var(--accent);
+        }
+        /* Folded parts of a screen: depth is one tap away, not in the way. */
+        details.more {
+            margin: 0 0 15px 0;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--surface);
+        }
+        details.more > summary {
+            cursor: pointer;
+            padding: 12px 16px;
+            font-weight: 600;
+            color: var(--accent);
+        }
+        details.more[open] > summary {
+            border-bottom: 1px solid var(--line);
+        }
+        details.more > :not(summary) {
+            margin-left: 16px;
+            margin-right: 16px;
+        }
+        details.more > summary + * {
+            margin-top: 14px;
+        }
+        details.more > :last-child {
+            margin-bottom: 16px;
+        }
+        details.more > summary:focus-visible {
+            outline: 3px solid var(--focus);
+            outline-offset: 2px;
+        }
+
         /* Section headers are buttons so they work with the keyboard */
         button.guide-header {
             width: 100%;
@@ -746,8 +828,7 @@
 
         <nav class="tabs">
             <button class="tab active" data-tab="about" data-i18n-title="tab.about" data-i18n-aria-label="tab.about">ℹ️</button>
-            <button class="tab" data-tab="weryfikacja" data-i18n-title="tab.check" data-i18n-aria-label="tab.check">🔍</button>
-            <button class="tab" data-tab="dodaj" data-i18n-title="tab.add" data-i18n-aria-label="tab.add">➕</button>
+            <button class="tab" data-tab="rachunek" data-i18n-title="tab.exam" data-i18n-aria-label="tab.exam">✍️</button>
             <button class="tab" data-tab="lista" data-i18n-title="tab.list" data-i18n-aria-label="tab.list">📋</button>
             <button class="tab" data-tab="przewodnik" data-i18n-title="tab.guide" data-i18n-aria-label="tab.guide">📖</button>
             <button class="tab" data-tab="statystyki" data-i18n-title="tab.stats" data-i18n-aria-label="tab.stats">🔁</button>
@@ -848,145 +929,151 @@
                 </div>
             </section>
 
-            <!-- WERYFIKACJA -->
-            <section id="weryfikacja" class="tab-section">
-                <h3>🔍 <span data-i18n="check.heading">Sprawdź – czy to był grzech?</span></h3>
-                <p data-i18n="check.instructions">Odpowiedz na pytania:</p>
-
-                <div class="form-group">
-                    <label for="check-item" data-i18n="check.item">Pozycja z Przewodnika (opcjonalnie)</label>
-                    <select id="check-item">
-                        <option value="" data-i18n="check.itemNone">-- Nie ma na liście --</option>
-                    </select>
+            <!-- RACHUNEK: modlitwa, pytanie ze Słowa, zapis wpisu. Ocena czynu nie blokuje zapisu. -->
+            <section id="rachunek" class="tab-section">
+                <h3 data-i18n="exam.heading">Rachunek sumienia</h3>
+                <div class="guide-box prayer-box">
+                    <strong data-i18n="prayer.label">Propozycja modlitwy</strong>
+                    <p data-i18n="prayer.text">Duchu Święty, oświeć mój umysł i pokaż mi moje grzechy. Poruszaj moje serce do szczerego żalu i do poprawy. Amen.</p>
+                </div>
+                <div class="guide-box scripture-box">
+                    <strong data-i18n="scripture.label">Pytanie ze Słowa Bożego (KKK 1454)</strong>
+                    <span class="tip-badge" data-i18n="guide.tip">wskazówka</span>
+                    <p id="scripture-question"></p>
+                    <button type="button" class="btn btn-small" id="next-scripture" data-i18n="scripture.next">Inne pytanie</button>
                 </div>
 
-                <div class="form-group" id="check-commandment-group">
-                    <label for="check-commandment" data-i18n="check.commandment">Którego przykazania to dotyczy? (opcjonalnie)</label>
-                    <select id="check-commandment">
-                        <option value="" data-i18n="add.optional">-- Opcjonalnie --</option>
-                    </select>
+                <div id="exam-start" class="exam-actions">
+                    <button type="button" class="btn" id="open-entry-form" data-i18n="exam.write">Chcę coś zapisać</button>
+                    <button type="button" class="btn btn-quiet" id="finish-without-entry" data-i18n="exam.finish">Zakończ bez wpisu</button>
                 </div>
 
-                <div class="question">
-                    <div class="question-title" data-i18n="check.q1">1. Czy działałeś świadomie?</div>
-                    <div class="question-options">
-                        <label class="question-option"><input type="radio" name="consciousness" value="yes"> <span data-i18n="answer.yes">Tak</span></label>
-                        <label class="question-option"><input type="radio" name="consciousness" value="no"> <span data-i18n="answer.noSleep">Nie (sen, choroba)</span></label>
-                        <label class="question-option"><input type="radio" name="consciousness" value="partial"> <span data-i18n="answer.partially">Częściowo</span></label>
-                    </div>
-                </div>
-
-                <div class="question">
-                    <div class="question-title" data-i18n="check.q2">2. Czy mogłeś postąpić inaczej?</div>
-                    <div class="question-options">
-                        <label class="question-option"><input type="radio" name="freedom" value="yes"> <span data-i18n="answer.yes">Tak</span></label>
-                        <label class="question-option"><input type="radio" name="freedom" value="no"> <span data-i18n="answer.noForced">Nie (przymus)</span></label>
-                        <label class="question-option"><input type="radio" name="freedom" value="limited"> <span data-i18n="answer.limited">Ograniczona wolność</span></label>
-                    </div>
-                </div>
-
-                <div class="question">
-                    <div class="question-title" data-i18n="check.q3">3. Czy wiedziałeś, że to złe?</div>
-                    <div class="question-options">
-                        <label class="question-option"><input type="radio" name="knowledge" value="yes"> <span data-i18n="answer.yes">Tak</span></label>
-                        <label class="question-option"><input type="radio" name="knowledge" value="no"> <span data-i18n="answer.no">Nie</span></label>
-                        <label class="question-option"><input type="radio" name="knowledge" value="uncertain"> <span data-i18n="answer.hadDoubts">Miałem wątpliwości</span></label>
-                    </div>
-                </div>
-
-                <div class="question">
-                    <div class="question-title" data-i18n="check.q4">4. Czy zgodziłeś się na to?</div>
-                    <div class="question-options">
-                        <label class="question-option"><input type="radio" name="consent" value="yes"> <span data-i18n="answer.yes">Tak</span></label>
-                        <label class="question-option"><input type="radio" name="consent" value="no"> <span data-i18n="answer.noInvoluntary">Nie, było mimowolne</span></label>
-                        <label class="question-option"><input type="radio" name="consent" value="partial"> <span data-i18n="answer.hesitated">Wahałem się</span></label>
-                    </div>
-                </div>
-
-                <div class="question" id="matter-question">
-                    <div class="question-title" data-i18n="check.q5">5. Czy sprawa była poważna (materia ciężka)?</div>
-                    <p class="question-hint" data-i18n="check.q5Hint">Materię ciężką określa Dekalog (KKK 1858). Przykłady są w Przewodniku.</p>
-                    <div class="question-options">
-                        <label class="question-option"><input type="radio" name="matter" value="yes"> <span data-i18n="answer.yes">Tak</span></label>
-                        <label class="question-option"><input type="radio" name="matter" value="no"> <span data-i18n="answer.no">Nie</span></label>
-                        <label class="question-option"><input type="radio" name="matter" value="unknown"> <span data-i18n="answer.dontKnow">Nie wiem</span></label>
-                    </div>
-                </div>
-
-                <button class="btn" id="check-button">🔍 <span data-i18n="check.button">Sprawdź</span></button>
-
-                <div id="verification-result" aria-live="polite"></div>
-            </section>
-
-            <!-- DODAJ -->
-            <section id="dodaj" class="tab-section">
-                <h3>➕ <span data-i18n="add.heading">Dodaj grzech</span></h3>
-                <form id="sin-form">
+                <form id="sin-form" hidden>
                     <div class="form-group">
                         <label for="sin-description" data-i18n="add.description">Opis:</label>
                         <textarea id="sin-description" data-i18n-placeholder="add.descriptionPlaceholder" placeholder="Co zrobiłeś, powiedziałeś lub pomyślałeś..." required></textarea>
                     </div>
 
-                    <div class="form-group">
-                        <label for="sin-date" data-i18n="add.date">Data:</label>
-                        <input type="date" id="sin-date" required>
-                    </div>
+                    <fieldset class="form-group severity-choice">
+                        <legend data-i18n="add.severity">Ocena:</legend>
+                        <div class="choices">
+                            <label class="choice"><input type="radio" name="severity" value="ciężki" required> <span data-i18n="severity.graveChoice">🔴 Ciężki</span></label>
+                            <label class="choice"><input type="radio" name="severity" value="powszedni"> <span data-i18n="severity.venialChoice">🟡 Powszedni</span></label>
+                            <label class="choice"><input type="radio" name="severity" value="wątpliwy"> <span data-i18n="severity.doubtfulChoice">🟠 Nie wiem – omówię z kapłanem</span></label>
+                        </div>
+                        <p class="question-hint" data-i18n="add.severityHint">Ciężki: obowiązek spowiedzi (KKK 1457). Powszedni: spowiedź nie jest konieczna, ale Kościół gorąco ją zaleca (KKK 1458).</p>
+                    </fieldset>
 
-                    <div class="form-group">
-                        <label for="sin-severity" data-i18n="add.severity">Ciężkość:</label>
-                        <select id="sin-severity" required>
-                            <option value="" data-i18n="add.choose">-- Wybierz --</option>
-                            <option value="ciężki" data-i18n="severity.graveOption">🔴 Grzech ciężki (obowiązek spowiedzi)</option>
-                            <option value="powszedni" data-i18n="severity.venialOption">🟡 Grzech powszedni (zalecana spowiedź)</option>
-                            <option value="wątpliwy" data-i18n="severity.doubtfulOption">🟠 Wątpliwy – omów z kapłanem</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="sin-commandment" data-i18n="add.commandment">Przykazanie:</label>
-                        <select id="sin-commandment" required>
-                            <option value="" data-i18n="add.choose">-- Wybierz --</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="sin-cardinal" data-i18n="add.cardinal">Korzeń (grzech główny):</label>
-                        <select id="sin-cardinal">
-                            <option value="" data-i18n="add.optional">-- Opcjonalnie --</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="sin-kind" data-i18n="add.kind">Rodzaj (KKK 1853):</label>
-                        <select id="sin-kind">
-                            <option value="" data-i18n="add.optional">-- Opcjonalnie --</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
+                    <div class="form-group" id="count-group" hidden>
                         <label for="sin-count"><span data-i18n="add.count">Ile razy (opcjonalnie):</span> <span class="tip-badge" data-i18n="guide.tip" data-i18n-title="add.countTip">wskazówka</span></label>
                         <input type="number" id="sin-count" min="1" step="1" inputmode="numeric">
                     </div>
 
-                    <div class="form-group">
-                        <label for="sin-context" data-i18n="add.context">Okoliczności:</label>
-                        <textarea id="sin-context" data-i18n-placeholder="add.contextPlaceholder" placeholder="Dlaczego, gdzie, skutki..."></textarea>
+                    <details class="more" id="check-panel">
+                        <summary data-i18n="check.open">Pomóż mi ocenić (KKK 1857)</summary>
+                        <p data-i18n="check.instructions">Odpowiedz na pytania:</p>
+                        <div class="form-group">
+                            <label for="check-item" data-i18n="check.item">Pozycja z Przewodnika (opcjonalnie)</label>
+                            <select id="check-item">
+                                <option value="" data-i18n="check.itemNone">-- Nie ma na liście --</option>
+                            </select>
+                        </div>
+
+                        <div class="question">
+                            <div class="question-title" data-i18n="check.q1">1. Czy działałeś świadomie?</div>
+                            <div class="question-options">
+                                <label class="question-option"><input type="radio" name="consciousness" value="yes"> <span data-i18n="answer.yes">Tak</span></label>
+                                <label class="question-option"><input type="radio" name="consciousness" value="no"> <span data-i18n="answer.noSleep">Nie (sen, choroba)</span></label>
+                                <label class="question-option"><input type="radio" name="consciousness" value="partial"> <span data-i18n="answer.partially">Częściowo</span></label>
+                            </div>
+                        </div>
+
+                        <div class="question">
+                            <div class="question-title" data-i18n="check.q2">2. Czy mogłeś postąpić inaczej?</div>
+                            <div class="question-options">
+                                <label class="question-option"><input type="radio" name="freedom" value="yes"> <span data-i18n="answer.yes">Tak</span></label>
+                                <label class="question-option"><input type="radio" name="freedom" value="no"> <span data-i18n="answer.noForced">Nie (przymus)</span></label>
+                                <label class="question-option"><input type="radio" name="freedom" value="limited"> <span data-i18n="answer.limited">Ograniczona wolność</span></label>
+                            </div>
+                        </div>
+
+                        <div class="question">
+                            <div class="question-title" data-i18n="check.q3">3. Czy wiedziałeś, że to złe?</div>
+                            <div class="question-options">
+                                <label class="question-option"><input type="radio" name="knowledge" value="yes"> <span data-i18n="answer.yes">Tak</span></label>
+                                <label class="question-option"><input type="radio" name="knowledge" value="no"> <span data-i18n="answer.no">Nie</span></label>
+                                <label class="question-option"><input type="radio" name="knowledge" value="uncertain"> <span data-i18n="answer.hadDoubts">Miałem wątpliwości</span></label>
+                            </div>
+                        </div>
+
+                        <div class="question">
+                            <div class="question-title" data-i18n="check.q4">4. Czy zgodziłeś się na to?</div>
+                            <div class="question-options">
+                                <label class="question-option"><input type="radio" name="consent" value="yes"> <span data-i18n="answer.yes">Tak</span></label>
+                                <label class="question-option"><input type="radio" name="consent" value="no"> <span data-i18n="answer.noInvoluntary">Nie, było mimowolne</span></label>
+                                <label class="question-option"><input type="radio" name="consent" value="partial"> <span data-i18n="answer.hesitated">Wahałem się</span></label>
+                            </div>
+                        </div>
+
+                        <div class="question" id="matter-question">
+                            <div class="question-title" data-i18n="check.q5">5. Czy sprawa była poważna (materia ciężka)?</div>
+                            <p class="question-hint" data-i18n="check.q5Hint">Materię ciężką określa Dekalog (KKK 1858). Przykłady są w Przewodniku.</p>
+                            <div class="question-options">
+                                <label class="question-option"><input type="radio" name="matter" value="yes"> <span data-i18n="answer.yes">Tak</span></label>
+                                <label class="question-option"><input type="radio" name="matter" value="no"> <span data-i18n="answer.no">Nie</span></label>
+                                <label class="question-option"><input type="radio" name="matter" value="unknown"> <span data-i18n="answer.dontKnow">Nie wiem</span></label>
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn btn-small" id="check-button" data-i18n="check.button">Pokaż sugestię</button>
+                        <div id="verification-result" aria-live="polite"></div>
+                    </details>
+
+                    <details class="more" id="entry-details">
+                        <summary data-i18n="add.more">Więcej szczegółów</summary>
+                        <div class="form-group">
+                            <label for="sin-date" data-i18n="add.date">Data:</label>
+                            <input type="date" id="sin-date">
+                        </div>
+                        <div class="form-group">
+                            <label for="sin-commandment" data-i18n="add.commandment">Przykazanie:</label>
+                            <select id="sin-commandment">
+                                <option value="" data-i18n="add.optional">-- Opcjonalnie --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="sin-cardinal" data-i18n="add.cardinal">Korzeń (grzech główny):</label>
+                            <select id="sin-cardinal">
+                                <option value="" data-i18n="add.optional">-- Opcjonalnie --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="sin-kind" data-i18n="add.kind">Rodzaj (KKK 1853):</label>
+                            <select id="sin-kind">
+                                <option value="" data-i18n="add.optional">-- Opcjonalnie --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="sin-context" data-i18n="add.context">Okoliczności:</label>
+                            <textarea id="sin-context" data-i18n-placeholder="add.contextPlaceholder" placeholder="Dlaczego, gdzie, skutki..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="sin-resolution" data-i18n="add.resolution">Konkretne postanowienie (KKK 1451):</label>
+                            <textarea id="sin-resolution" data-i18n-placeholder="add.resolutionPlaceholder" placeholder="Co konkretnie zrobię inaczej?"></textarea>
+                        </div>
+                        <fieldset class="form-group repair-fieldset">
+                            <legend data-i18n="add.repair">Do naprawienia (KKK 1459, 2412, 2487)</legend>
+                            <label for="repair-whom" data-i18n="add.repairWhom">Komu:</label>
+                            <input type="text" id="repair-whom">
+                            <label for="repair-what" data-i18n="add.repairWhat">Co (np. oddać, przeprosić, sprostować):</label>
+                            <input type="text" id="repair-what">
+                        </fieldset>
+                    </details>
+
+                    <div class="exam-actions">
+                        <button type="submit" class="btn" data-i18n="add.save">Zapisz</button>
+                        <button type="button" class="btn btn-quiet" id="cancel-entry" data-i18n="add.cancel">Anuluj</button>
                     </div>
-
-                    <div class="form-group">
-                        <label for="sin-resolution" data-i18n="add.resolution">Konkretne postanowienie (KKK 1451):</label>
-                        <textarea id="sin-resolution" data-i18n-placeholder="add.resolutionPlaceholder" placeholder="Co konkretnie zrobię inaczej?"></textarea>
-                    </div>
-
-                    <fieldset class="form-group repair-fieldset">
-                        <legend data-i18n="add.repair">Do naprawienia (KKK 1459, 2412, 2487)</legend>
-                        <label for="repair-whom" data-i18n="add.repairWhom">Komu:</label>
-                        <input type="text" id="repair-whom">
-                        <label for="repair-what" data-i18n="add.repairWhat">Co (np. oddać, przeprosić, sprostować):</label>
-                        <input type="text" id="repair-what">
-                    </fieldset>
-
-                    <button type="submit" class="btn">💾 <span data-i18n="add.save">Zapisz</span></button>
                 </form>
             </section>
 
@@ -1053,16 +1140,6 @@
                         <option value="90" data-i18n="period.90">Ostatnie 3 miesiące</option>
                     </select>
                     <p class="question-hint" data-i18n="confession.alwaysListed">Grzechy ciężkie i wątpliwe są na liście zawsze, niezależnie od okresu (KKK 1456).</p>
-                </div>
-                <div class="guide-box prayer-box">
-                    <strong data-i18n="prayer.label">Propozycja modlitwy</strong>
-                    <p data-i18n="prayer.text">Duchu Święty, oświeć mój umysł i pokaż mi moje grzechy. Poruszaj moje serce do szczerego żalu i do poprawy. Amen.</p>
-                </div>
-                <div class="guide-box scripture-box">
-                    <strong data-i18n="scripture.label">Pytanie ze Słowa Bożego (KKK 1454)</strong>
-                    <span class="tip-badge" data-i18n="guide.tip">wskazówka</span>
-                    <p id="scripture-question"></p>
-                    <button type="button" class="btn btn-small" id="next-scripture" data-i18n="scripture.next">Inne pytanie</button>
                 </div>
                 <button class="btn" id="generate-confession">📋 <span data-i18n="confession.generate">Wygeneruj listę</span></button>
                 <button class="btn" id="mark-confessed">✅ <span data-i18n="confession.markConfessed">Oznacz jako wyspowiadane</span></button>

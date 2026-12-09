@@ -217,6 +217,7 @@ function showStorageError() {
 }
 
 function commandmentName(number) {
+    if (!number) return '';
     const key = `commandment.${number}`;
     const name = t(key);
     return name === key ? t('commandment.fallback', { number }) : name;
@@ -241,9 +242,7 @@ function filterByPeriod(list, period) {
 
 // Fills the commandment and capital sin selects; keeps the current choice across language changes.
 function fillFormOptions() {
-    ['sin-commandment', 'check-commandment'].forEach(id => {
-        fillSelect(document.getElementById(id), COMMANDMENT_NUMBERS, commandmentName);
-    });
+    fillSelect(document.getElementById('sin-commandment'), COMMANDMENT_NUMBERS, commandmentName);
     fillSelect(document.getElementById('sin-cardinal'), CARDINAL_VALUES, cardinalName);
     fillSelect(document.getElementById('sin-kind'), DataStore.KINDS, kind => t(`kind.${kind}`));
 }
@@ -368,7 +367,9 @@ function renderGuide() {
     }).join('');
 }
 
-// Add form
+// Examination: the entry form opens on request, so finishing without an entry is as easy as writing one.
+const SEVERITIES_WITH_COUNT = ['ciężki', 'wątpliwy'];
+
 function positiveIntegerOrNull(text) {
     const number = Number(text);
     return Number.isInteger(number) && number > 0 ? number : null;
@@ -381,15 +382,52 @@ function repairFromForm() {
     return whom || what ? { whom, what, status: 'todo' } : null;
 }
 
+function chosenSeverity() {
+    return checkedAnswer('severity') || '';
+}
+
+// The count is a hint for the confessor about grave sins, so it shows only for grave or doubtful entries.
+function updateCountVisibility() {
+    document.getElementById('count-group').hidden = !SEVERITIES_WITH_COUNT.includes(chosenSeverity());
+}
+
+function openEntryForm() {
+    document.getElementById('exam-start').hidden = true;
+    document.getElementById('sin-form').hidden = false;
+    document.getElementById('sin-date').value = localDateString();
+    document.getElementById('sin-description').focus();
+}
+
+// Closing the form forgets everything in it, also the suggestion it would have saved.
+function closeEntryForm() {
+    const form = document.getElementById('sin-form');
+    form.reset();
+    form.hidden = true;
+    form.querySelectorAll('details').forEach(details => { details.open = false; });
+    document.getElementById('exam-start').hidden = false;
+    document.getElementById('verification-result').innerHTML = '';
+    lastSuggestion = null;
+    pendingCheck = null;
+    autoFilled = { commandment: null, cardinal: null };
+    updateCheckQuestions();
+    updateCountVisibility();
+}
+
+function finishWithoutEntry() {
+    closeEntryForm();
+    showSuccess(t('exam.finished'));
+}
+
 function handleSinFormSubmit(event) {
     event.preventDefault();
 
-    const severity = document.getElementById('sin-severity').value;
+    const severity = chosenSeverity();
+    const item = selectedGuideItem();
     sins.push({
         ...DataStore.V2_DEFAULTS,
         id: Date.now(),
         description: document.getElementById('sin-description').value,
-        date: document.getElementById('sin-date').value,
+        date: document.getElementById('sin-date').value || localDateString(),
         severity,
         commandment: document.getElementById('sin-commandment').value,
         cardinal: document.getElementById('sin-cardinal').value,
@@ -398,30 +436,25 @@ function handleSinFormSubmit(event) {
         createdAt: new Date().toISOString(),
         checkResult: checkResultFor(severity),
         kind: document.getElementById('sin-kind').value || null,
-        count: positiveIntegerOrNull(document.getElementById('sin-count').value),
+        count: SEVERITIES_WITH_COUNT.includes(severity) ? positiveIntegerOrNull(document.getElementById('sin-count').value) : null,
         resolution: document.getElementById('sin-resolution').value.trim() || null,
         repair: repairFromForm(),
-        guideItemId: pendingCheck ? pendingCheck.guideItemId : null,
+        guideItemId: item ? item.id : null,
     });
     saveSins();
-    pendingCheck = null;
-    autoFilledRoot = null;
-
-    document.getElementById('sin-form').reset();
-    document.getElementById('sin-date').valueAsDate = new Date();
-
+    closeEntryForm();
     updateDisplay();
-    alert(t('add.saved'));
+    // KKK 1385, 1415, 1457: said once, quietly, right where a grave sin is recorded.
+    showSuccess(severity === 'ciężki' ? `${t('add.saved')} ${t('confession.graveWarning')}` : t('add.saved'));
 }
 
 // Check
-// The latest result of "Check", or null. It goes to "Add" only through the "Add with this suggestion" button.
+// The latest result of "Help me assess", or null. It goes into the entry only through "Use this suggestion".
 let lastSuggestion = null;
-// The suggestion that the next saved entry will carry, or null. Set only by that button.
+// The suggestion that the entry being written will carry, or null.
 let pendingCheck = null;
-// The root that the last suggestion put into "Add". A later suggestion may replace it,
-// but never a root that the user chose.
-let autoFilledRoot = null;
+// Values that a guide item filled in. A later item may replace them, but never a value that the user chose.
+let autoFilled = { commandment: null, cardinal: null };
 
 const SUGGESTION_STYLE = {
     grave: 'result-sin',
@@ -438,11 +471,29 @@ function selectedGuideItem() {
     return GuideData.findItem(document.getElementById('check-item').value);
 }
 
-// A guide item gives the matter and the commandment. Question 5 stays only for "depends" items.
+// A guide item gives the matter. Question 5 stays only for "depends" items.
 function updateCheckQuestions() {
     const item = selectedGuideItem();
-    document.getElementById('check-commandment-group').hidden = Boolean(item);
     document.getElementById('matter-question').hidden = Boolean(item) && item.matter !== 'depends';
+}
+
+function fillIfNotChosen(selectId, field, value) {
+    const select = document.getElementById(selectId);
+    const chosenByUser = select.value !== '' && select.value !== autoFilled[field];
+    if (chosenByUser) return;
+    select.value = value;
+    autoFilled[field] = select.value || null;
+}
+
+// The guide item says which commandment and root the entry is about.
+function fillFromGuideItem(item) {
+    fillIfNotChosen('sin-commandment', 'commandment', item ? item.commandment : '');
+    fillIfNotChosen('sin-cardinal', 'cardinal', item && item.root ? item.root : '');
+}
+
+function handleGuideItemChange() {
+    updateCheckQuestions();
+    fillFromGuideItem(selectedGuideItem());
 }
 
 function fillCheckItems() {
@@ -478,51 +529,36 @@ function verifyAction() {
         return;
     }
 
-    lastSuggestion = {
-        ...result,
-        guideItemId: item ? item.id : null,
-        commandment: item ? item.commandment : document.getElementById('check-commandment').value,
-    };
+    lastSuggestion = result;
     resultContainer.innerHTML = `
         <div class="result ${SUGGESTION_STYLE[result.suggestion]}">
             ${t(`suggestion.${result.suggestion}.title`)}
             <p class="result-disclaimer">${t(`suggestion.${result.suggestion}.details`)}</p>
-            <button type="button" class="btn" id="add-from-suggestion">${t('check.addFromSuggestion')}</button>
+            <button type="button" class="btn" id="use-suggestion">${t('check.useSuggestion')}</button>
         </div>
     `;
-    document.getElementById('add-from-suggestion').addEventListener('click', addFromSuggestion);
+    document.getElementById('use-suggestion').addEventListener('click', useSuggestion);
 }
 
-// Opens "Add" with the suggested severity and the chosen commandment filled in.
-function addFromSuggestion() {
+// Puts the suggested severity into the form; the user may still choose another one.
+function useSuggestion() {
     if (!lastSuggestion) return;
     pendingCheck = lastSuggestion;
-    document.getElementById('sin-severity').value = pendingCheck.severity;
-    if (pendingCheck.commandment) {
-        document.getElementById('sin-commandment').value = pendingCheck.commandment;
-    }
-    fillRootFromSuggestion(GuideData.findItem(pendingCheck.guideItemId));
-    showTab('dodaj');
-    document.getElementById('sin-description').focus();
-}
-
-function fillRootFromSuggestion(item) {
-    const cardinalSelect = document.getElementById('sin-cardinal');
-    const chosenByUser = cardinalSelect.value !== '' && cardinalSelect.value !== autoFilledRoot;
-    if (chosenByUser) return;
-    cardinalSelect.value = item && item.root ? item.root : '';
-    autoFilledRoot = cardinalSelect.value || null;
+    document.querySelector(`input[name="severity"][value="${pendingCheck.severity}"]`).checked = true;
+    updateCountVisibility();
+    document.getElementById('check-panel').open = false;
+    document.querySelector('.severity-choice').scrollIntoView({ block: 'center' });
 }
 
 // Stored with the entry. "overridden" says the user chose another severity than suggested.
-function checkResultFor(chosenSeverity) {
+function checkResultFor(chosen) {
     if (!pendingCheck) return null;
     return {
         suggestion: pendingCheck.suggestion,
         matter: pendingCheck.matter,
         knowledge: pendingCheck.knowledge,
         consent: pendingCheck.consent,
-        overridden: chosenSeverity !== pendingCheck.severity,
+        overridden: chosen !== pendingCheck.severity,
     };
 }
 
@@ -568,7 +604,7 @@ function updateSinsList() {
                 </div>
                 <div class="sin-description">${descriptionHtml(sin)}</div>
                 <div class="sin-details">
-                    <strong>${t('list.commandmentLabel')}</strong> ${escapeHtml(commandmentName(sin.commandment))}<br>
+                    ${sin.commandment ? `<strong>${t('list.commandmentLabel')}</strong> ${escapeHtml(commandmentName(sin.commandment))}<br>` : ''}
                     ${sin.cardinal ? `<strong>${t('list.cardinalLabel')}</strong> <span class="root-tag">${escapeHtml(cardinalName(sin.cardinal))}</span><br>` : ''}
                     ${sin.kind ? `<strong>${t('list.kindLabel')}</strong> ${escapeHtml(t(`kind.${sin.kind}`))}<br>` : ''}
                     ${sin.count ? `<strong>${t('list.countLabel')}</strong> ${escapeHtml(sin.count)}<br>` : ''}
@@ -609,6 +645,11 @@ function toggleRepair(sinId) {
         saveSins();
         updateDisplay();
     }
+}
+
+// The commandment is optional, so an entry may have only a date.
+function commandmentAndDate(sin) {
+    return [commandmentName(sin.commandment), formatDate(sin.date)].filter(Boolean).join(' • ');
 }
 
 // Kind and count, shown next to the commandment in the confession list and the .txt file.
@@ -652,7 +693,9 @@ function updatePatterns() {
         container.innerHTML = `<p>${t('patterns.notEnough')}</p>`;
         return;
     }
-    const commandments = result.commandments.map(number => escapeHtml(commandmentName(number))).join('<br>');
+    const commandments = result.commandments.length
+        ? result.commandments.map(number => escapeHtml(commandmentName(number))).join('<br>')
+        : t('patterns.noCommandment');
     const roots = result.roots.length
         ? result.roots.map(value => `<span class="root-tag">${escapeHtml(cardinalName(value))}</span>`).join(' ')
         : t('patterns.noRoot');
@@ -703,7 +746,7 @@ function generateConfession() {
             <div class="confession-item">
                 <strong>${index + 1}. ${severityIcon} ${descriptionHtml(sin)}</strong><br>
                 <small>
-                    ${escapeHtml(commandmentName(sin.commandment))} • ${escapeHtml(formatDate(sin.date))}
+                    ${escapeHtml(commandmentAndDate(sin))}
                     ${kindAndCount(sin) ? ` • ${escapeHtml(kindAndCount(sin))}` : ''}
                     ${sin.cardinal ? ` <span class="root-tag">${escapeHtml(cardinalName(sin.cardinal))}</span>` : ''}
                     ${sin.context && !isContentHidden(sin) ? `<br>${t('confession.contextLabel')} ${escapeHtml(sin.context)}` : ''}
@@ -925,7 +968,7 @@ function exportForConfession() {
     sortGraveFirst(unconfessedSins).forEach((sin, index) => {
         const severityText = t(severityView(sin.severity).exportKey);
         text += `${index + 1}. [${severityText}] ${sin.description}\n`;
-        text += `   ${commandmentName(sin.commandment)} - ${formatDate(sin.date)}${kindAndCount(sin) ? ` - ${kindAndCount(sin)}` : ''}\n`;
+        text += `   ${[commandmentAndDate(sin), kindAndCount(sin)].filter(Boolean).join(' • ')}\n`;
         if (sin.cardinal) text += `   ${t('export.cardinal')} ${cardinalName(sin.cardinal)}\n`;
         if (sin.context) text += `   ${t('export.context')} ${sin.context}\n`;
         if (privateNote(sin)) text += `   ${t('confession.privateNote')} ${privateNote(sin)}\n`;
@@ -955,7 +998,8 @@ function showSuccess(message) {
     box.textContent = message;
     box.hidden = false;
     clearTimeout(successTimer);
-    successTimer = setTimeout(() => { box.hidden = true; }, 6000);
+    // About 60 ms per character, so a long message stays long enough to read.
+    successTimer = setTimeout(() => { box.hidden = true; }, Math.max(6000, message.length * 60));
 }
 
 // An error stays until the user closes it, so a failed save is never missed.
@@ -994,7 +1038,7 @@ function setLanguage(language) {
     renderGuide();
     renderRoots();
     showScriptureQuestion();
-    // The shown result is in the old language, so it goes; a suggestion already in "Add" stays.
+    // The shown result is in the old language, so it goes; a suggestion already in the form stays.
     document.getElementById('verification-result').innerHTML = '';
     lastSuggestion = null;
     updateDisplay();
@@ -1012,8 +1056,14 @@ function bindEvents() {
         const button = event.target.closest('[data-toggle]');
         if (button) toggleGuideSection(button.dataset.toggle);
     });
-    document.getElementById('check-item').addEventListener('change', updateCheckQuestions);
+    document.getElementById('check-item').addEventListener('change', handleGuideItemChange);
     document.getElementById('sin-form').addEventListener('submit', handleSinFormSubmit);
+    document.getElementById('sin-form').addEventListener('change', event => {
+        if (event.target.name === 'severity') updateCountVisibility();
+    });
+    document.getElementById('open-entry-form').addEventListener('click', openEntryForm);
+    document.getElementById('cancel-entry').addEventListener('click', closeEntryForm);
+    document.getElementById('finish-without-entry').addEventListener('click', finishWithoutEntry);
     document.getElementById('check-button').addEventListener('click', verifyAction);
     document.getElementById('filter-period').addEventListener('change', updateSinsList);
     document.getElementById('filter-confessed').addEventListener('change', updateSinsList);
@@ -1052,7 +1102,6 @@ function bindEvents() {
 
 document.addEventListener('DOMContentLoaded', () => {
     bindEvents();
-    document.getElementById('sin-date').valueAsDate = new Date();
     setLanguage(localStorage.getItem('preferredLanguage') || 'pl');
     showStorageError();
     updateEncryptionSettings();
