@@ -93,6 +93,8 @@ const DataStore = (() => {
             description: '',
             context: '',
             resolution: null,
+            // The guide item names the sin, so it goes with the description (owner decision 4A).
+            guideItemId: null,
             repair: entry.repair && entry.repair.status === 'todo' ? entry.repair : null,
             redacted: true,
         };

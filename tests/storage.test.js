@@ -171,9 +171,11 @@ test('redactEntry erases what the user wrote, keeps the facts and a repair still
         severity: 'ciężki', commandment: '7', cardinal: 'chciwość', kind: 'deed', count: 2,
         confessed: true, confessedAt: '2026-12-09T10:00:00.000Z',
         repair: { whom: 'Sąsiad', what: 'oddać wiertarkę', status: 'todo' },
+        guideItemId: 'c7-theft',
     });
     const redacted = DataStore.redactEntry(entry);
     assert.equal(redacted.description, '');
+    assert.equal(redacted.guideItemId, null, 'the guide item would tell what the entry was about');
     assert.equal(redacted.context, '');
     assert.equal(redacted.resolution, null);
     assert.equal(redacted.redacted, true);
