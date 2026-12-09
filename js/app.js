@@ -258,7 +258,7 @@ function showTab(tabName) {
     document.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab.dataset.tab === tabName));
     document.getElementById(tabName).classList.add('active');
 
-    if (tabName === 'backup') updateDataInfo();
+    if (tabName === 'wiecej') updateDataInfo();
 }
 
 // Collapsible sections in the guide and in "About"; only one is open at a time.

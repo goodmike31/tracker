@@ -135,23 +135,31 @@
             padding: 0 12px;
         }
         .tab {
-            padding: 14px 10px 12px;
+            padding: 14px 8px 12px;
             cursor: pointer;
             background: transparent;
             border: none;
             border-bottom: 3px solid transparent;
             flex: 1;
-            min-width: 50px;
             text-align: center;
-            font-size: 20px;
+            font-family: var(--serif);
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--ink);
+        }
+        /* "More" holds settings and information, so it steps back from the three main screens. */
+        .tab.tab-more {
+            flex: 0 0 auto;
+            padding-left: 16px;
+            padding-right: 16px;
+            font-weight: normal;
+            color: var(--ink-soft);
         }
 
-        /* Mobile styles for tabs */
         @media (max-width: 600px) {
             .tab {
-                padding: 12px 5px 10px;
-                font-size: 18px;
-                min-width: 40px;
+                padding: 12px 4px 10px;
+                font-size: 15px;
             }
             body {
                 margin: 10px;
@@ -164,16 +172,6 @@
             }
             .content {
                 padding: 22px 18px;
-            }
-        }
-
-        /* For very small screens */
-        @media (max-width: 380px) {
-            .tabs {
-                flex-wrap: wrap;
-            }
-            .tab {
-                flex-basis: 25%;
             }
         }
 
@@ -332,6 +330,9 @@
             border-radius: 10px;
             border-left: 4px solid var(--info-line);
             margin-bottom: 20px;
+        }
+        .section-gap {
+            margin-top: 36px;
         }
         .warning-box {
             background: var(--doubtful-tint);
@@ -848,108 +849,16 @@
         </header>
 
         <nav class="tabs">
-            <button class="tab active" data-tab="about" data-i18n-title="tab.about" data-i18n-aria-label="tab.about">ℹ️</button>
-            <button class="tab" data-tab="rachunek" data-i18n-title="tab.exam" data-i18n-aria-label="tab.exam">✍️</button>
-            <button class="tab" data-tab="przewodnik" data-i18n-title="tab.guide" data-i18n-aria-label="tab.guide">📖</button>
-            <button class="tab" data-tab="spowiedz" data-i18n-title="tab.confession" data-i18n-aria-label="tab.confession">🙏</button>
-            <button class="tab" data-tab="backup" data-i18n-title="tab.backup" data-i18n-aria-label="tab.backup">💾</button>
+            <button class="tab active" data-tab="rachunek" data-i18n="tab.exam">Rachunek</button>
+            <button class="tab" data-tab="spowiedz" data-i18n="tab.confession">Spowiedź</button>
+            <button class="tab" data-tab="przewodnik" data-i18n="tab.guide">Przewodnik</button>
+            <button class="tab tab-more" data-tab="wiecej" data-i18n="tab.more">Więcej</button>
         </nav>
 
         <main class="content">
             <div id="storage-error" class="error-box" role="alert" hidden></div>
-            <!-- ABOUT -->
-            <section id="about" class="tab-section active">
-                <h3>ℹ️ <span data-i18n="about.heading">O aplikacji</span></h3>
-
-                <div class="info-box">
-                    <h4>🔒 <span data-i18n="about.privacyTitle">Prywatność i bezpieczeństwo</span></h4>
-                    <p data-i18n="about.privacyIntro">Aplikacja Rachunek Sumienia została zaprojektowana z myślą o pełnej prywatności:</p>
-                    <ul>
-                        <li data-i18n="about.privacy1">Wszystkie dane są przechowywane wyłącznie lokalnie w pamięci Twojej przeglądarki</li>
-                        <li data-i18n="about.privacy2">Żadne informacje nie są wysyłane na serwery ani udostępniane osobom trzecim</li>
-                        <li data-i18n="about.privacy3">Nie używamy cookies ani innych technologii śledzących</li>
-                        <li data-i18n="about.privacy4">Aplikacja działa w pełni offline po pierwszym załadowaniu</li>
-                    </ul>
-                </div>
-
-                <div class="guide-section">
-                    <button class="guide-header" data-toggle="about-usage" aria-expanded="false">
-                        <span>📝 <span data-i18n="about.usageTitle">Jak korzystać z aplikacji</span></span>
-                        <span class="arrow" aria-hidden="true">▼</span>
-                    </button>
-                    <div id="about-usage" class="guide-content">
-                        <p data-i18n="about.usageIntro">Aplikacja składa się z kilku sekcji, do których można uzyskać dostęp poprzez menu nawigacyjne:</p>
-                        <ol>
-                            <li><strong>🔍 <span data-i18n="tab.check">Sprawdź</span></strong> – <span data-i18n="about.usageCheck">Sugestia, jak ocenić ciężar czynu: pytania o świadomość, zgodę i materię (KKK 1857). W razie wątpliwości omów sprawę z kapłanem.</span></li>
-                            <li><strong>➕ <span data-i18n="tab.add">Dodaj</span></strong> – <span data-i18n="about.usageAdd">Nowy wpis: ciężkość, przykazanie, korzeń, rodzaj, postanowienie i to, co trzeba naprawić</span></li>
-                            <li><strong>📋 <span data-i18n="tab.list">Lista</span></strong> – <span data-i18n="about.usageList">Przeglądanie i zarządzanie zapisanymi grzechami</span></li>
-                            <li><strong>📖 <span data-i18n="tab.guide">Przewodnik</span></strong> – <span data-i18n="about.usageGuide">Przewodnik: materia ciężka, zależna od okoliczności i lekka, z numerami KKK</span></li>
-                            <li><strong>🔁 <span data-i18n="tab.stats">Wzorce</span></strong> – <span data-i18n="about.usageStats">Wzorce: co powraca w ostatnich 90 dniach, bez liczb i rankingów</span></li>
-                            <li><strong>🙏 <span data-i18n="tab.confession">Spowiedź</span></strong> – <span data-i18n="about.usageConfession">Przygotowanie do spowiedzi: modlitwa, pytanie ze Słowa Bożego, lista, data ostatniej spowiedzi i pokuta</span></li>
-                            <li><strong>💾 <span data-i18n="tab.backup">Kopia zapasowa</span></strong> – <span data-i18n="about.usageBackup">Eksport i import danych oraz ustawienia prywatności</span></li>
-                            <li><strong>ℹ️ <span data-i18n="tab.about">O aplikacji</span></strong> – <span data-i18n="about.usageAbout">Informacje o aplikacji i instrukcja</span></li>
-                        </ol>
-                        <p data-i18n="about.usageOutro">Zalecamy rozpoczęcie od Przewodnika. Pozycje z etykietą „wskazówka” to praktyka lub opinia, nie nauczanie Katechizmu.</p>
-                    </div>
-                </div>
-
-                <div class="guide-section">
-                    <button class="guide-header" data-toggle="about-security" aria-expanded="false">
-                        <span>🔐 <span data-i18n="about.securityTitle">Jak chronić swoje dane</span></span>
-                        <span class="arrow" aria-hidden="true">▼</span>
-                    </button>
-                    <div id="about-security" class="guide-content">
-                        <p data-i18n="about.securityIntro">Ponieważ dane są przechowywane lokalnie w przeglądarce, należy pamiętać o kilku ważnych kwestiach:</p>
-                        <ul>
-                            <li><strong data-i18n="about.security1Label">Czyszczenie przeglądarki</strong> – <span data-i18n="about.security1">Czyszczenie danych przeglądarki może spowodować utratę wszystkich zapisanych informacji</span></li>
-                            <li><strong data-i18n="about.security2Label">Używanie trybu incognito</strong> – <span data-i18n="about.security2">W trybie prywatnym/incognito dane nie będą zapisane po zamknięciu przeglądarki</span></li>
-                            <li><strong data-i18n="about.security3Label">Współdzielone urządzenia</strong> – <span data-i18n="about.security3">Jeśli korzystasz z urządzenia współdzielonego z innymi, zalecamy tworzenie regularnych kopii zapasowych i czyszczenie danych po zakończeniu</span></li>
-                        </ul>
-                        <h4 data-i18n="about.recommendationsTitle">Zalecenia bezpieczeństwa:</h4>
-                        <ol>
-                            <li data-i18n="about.recommendation1">Regularnie twórz kopie zapasowe korzystając z zakładki Kopia zapasowa</li>
-                            <li data-i18n="about.recommendation2">Przechowuj pliki kopii zapasowych w bezpiecznym miejscu</li>
-                            <li data-i18n="about.recommendation3">Rozważ zabezpieczenie plików kopii zapasowych hasłem (np. w archiwum ZIP z hasłem)</li>
-                            <li data-i18n="about.recommendation4">Na urządzeniach mobilnych zabezpiecz dostęp do przeglądarki</li>
-                        </ol>
-                    </div>
-                </div>
-
-                <div class="guide-section">
-                    <button class="guide-header" data-toggle="about-purpose" aria-expanded="false">
-                        <span>🙏 <span data-i18n="about.purposeTitle">Cel aplikacji</span></span>
-                        <span class="arrow" aria-hidden="true">▼</span>
-                    </button>
-                    <div id="about-purpose" class="guide-content">
-                        <p data-i18n="about.purposeIntro">Aplikacja Rachunek Sumienia została stworzona jako narzędzie do osobistego rozwoju duchowego oraz przygotowania do sakramentu spowiedzi. Służy do:</p>
-                        <ul>
-                            <li data-i18n="about.purpose1">Pogłębionej refleksji nad własnym postępowaniem</li>
-                            <li data-i18n="about.purpose2">Zrozumienia natury grzechów według nauki Kościoła</li>
-                            <li data-i18n="about.purpose3">Systematycznego przygotowania do spowiedzi</li>
-                            <li data-i18n="about.purpose4">Dostrzegania powracających wzorców i podejmowania konkretnych postanowień (KKK 1451)</li>
-                        </ul>
-                        <p data-i18n="about.purposeOutro">Aplikacja jest narzędziem pomocniczym. Nie udziela rozgrzeszenia. Nie zastępuje kapłana, osobistej modlitwy ani refleksji.</p>
-                    </div>
-                </div>
-
-                <div class="guide-section">
-                    <button class="guide-header" data-toggle="about-versions" aria-expanded="false">
-                        <span>🌐 <span data-i18n="about.versionsTitle">Wersje językowe</span></span>
-                        <span class="arrow" aria-hidden="true">▼</span>
-                    </button>
-                    <div id="about-versions" class="guide-content">
-                        <p data-i18n="about.versionsIntro">Aplikacja dostępna jest w następujących językach:</p>
-                        <ul>
-                            <li>🇵🇱 <span data-i18n="about.versionsPl">Polski (wersja podstawowa)</span></li>
-                            <li>🇬🇧 <span data-i18n="about.versionsEn">Angielski (tłumaczenie niezweryfikowane z Katechizmem)</span></li>
-                        </ul>
-                        <p data-i18n="about.versionsOutro">Języki można przełączać za pomocą przycisków w górnym prawym rogu ekranu.</p>
-                    </div>
-                </div>
-            </section>
-
             <!-- RACHUNEK: modlitwa, pytanie ze Słowa, zapis wpisu. Ocena czynu nie blokuje zapisu. -->
-            <section id="rachunek" class="tab-section">
+            <section id="rachunek" class="tab-section active">
                 <h3 data-i18n="exam.heading">Rachunek sumienia</h3>
                 <div class="guide-box prayer-box">
                     <strong data-i18n="prayer.label">Propozycja modlitwy</strong>
@@ -1167,13 +1076,34 @@
                 </dialog>
             </section>
 
-            <!-- BACKUP -->
-            <section id="backup" class="tab-section">
-                <h3>💾 <span data-i18n="backup.heading">Kopia zapasowa danych</span></h3>
-
+            <!-- WIĘCEJ: kopia zapasowa, prywatność, informacje o aplikacji. Funkcje bez zmian, tylko w jednym miejscu. -->
+            <section id="wiecej" class="tab-section">
+                <h3 data-i18n="backup.heading">Kopia zapasowa danych</h3>
                 <div class="info-box">
                     <h4>📋 <span data-i18n="backup.infoTitle">Informacje</span></h4>
                     <p id="data-info"></p>
+                </div>
+                <div class="warning-box">
+                    <h4>⚠️ <span data-i18n="backup.securityTitle">Bezpieczeństwo</span></h4>
+                    <ul>
+                        <li data-i18n="backup.security1">Pliki zawierają wrażliwe dane</li>
+                        <li data-i18n="backup.security2">Nie udostępniaj nikomu</li>
+                        <li data-i18n="backup.security3">Zapisuj w bezpiecznym miejscu</li>
+                    </ul>
+                </div>
+                <div class="backup-actions">
+                    <div class="backup-card">
+                        <h4>📤 <span data-i18n="backup.exportTitle">Eksport</span></h4>
+                        <p data-i18n="backup.exportDescription">Zapisz wszystkie dane do pliku</p>
+                        <button class="btn" id="export-data">💾 <span data-i18n="backup.exportButton">Pobierz kopię</span></button>
+                    </div>
+
+                    <div class="backup-card">
+                        <h4>📥 <span data-i18n="backup.importTitle">Import</span></h4>
+                        <p data-i18n="backup.importDescription">Przywróć dane z pliku kopii</p>
+                        <label for="import-file" class="file-input-label">📁 <span data-i18n="backup.chooseFile">Wybierz plik</span></label>
+                        <input type="file" id="import-file" class="file-input" accept=".json,.txt">
+                    </div>
                 </div>
 
                 <div class="info-box" id="privacy-settings">
@@ -1210,29 +1140,90 @@
                     </div>
                 </div>
 
-                <div class="warning-box">
-                    <h4>⚠️ <span data-i18n="backup.securityTitle">Bezpieczeństwo</span></h4>
+                <h3 class="section-gap" data-i18n="about.heading">O aplikacji</h3>
+                <div class="info-box">
+                    <h4>🔒 <span data-i18n="about.privacyTitle">Prywatność i bezpieczeństwo</span></h4>
+                    <p data-i18n="about.privacyIntro">Aplikacja Rachunek Sumienia została zaprojektowana z myślą o pełnej prywatności:</p>
                     <ul>
-                        <li data-i18n="backup.security1">Pliki zawierają wrażliwe dane</li>
-                        <li data-i18n="backup.security2">Nie udostępniaj nikomu</li>
-                        <li data-i18n="backup.security3">Zapisuj w bezpiecznym miejscu</li>
+                        <li data-i18n="about.privacy1">Wszystkie dane są przechowywane wyłącznie lokalnie w pamięci Twojej przeglądarki</li>
+                        <li data-i18n="about.privacy2">Żadne informacje nie są wysyłane na serwery ani udostępniane osobom trzecim</li>
+                        <li data-i18n="about.privacy3">Nie używamy cookies ani innych technologii śledzących</li>
+                        <li data-i18n="about.privacy4">Aplikacja działa w pełni offline po pierwszym załadowaniu</li>
                     </ul>
                 </div>
 
+                <div class="guide-section">
+                    <button class="guide-header" data-toggle="about-usage" aria-expanded="false">
+                        <span>📝 <span data-i18n="about.usageTitle">Jak korzystać z aplikacji</span></span>
+                        <span class="arrow" aria-hidden="true">▼</span>
+                    </button>
+                    <div id="about-usage" class="guide-content">
+                        <p data-i18n="about.usageIntro">Aplikacja składa się z kilku sekcji, do których można uzyskać dostęp poprzez menu nawigacyjne:</p>
+                        <ol>
+                            <li><strong data-i18n="tab.exam">Rachunek</strong> – <span data-i18n="about.usageExam">Modlitwa, pytanie ze Słowa Bożego i zapis tego, co chcesz wyznać. „Pomóż mi ocenić” zadaje pytania o świadomość, zgodę i materię (KKK 1857). W razie wątpliwości omów sprawę z kapłanem.</span></li>
+                            <li><strong data-i18n="tab.confession">Spowiedź</strong> – <span data-i18n="about.usageConfession">Lista do spowiedzi, data ostatniej spowiedzi, pokuta, naprawy, to, co powraca, i wpisy wyspowiadane.</span></li>
+                            <li><strong data-i18n="tab.guide">Przewodnik</strong> – <span data-i18n="about.usageGuide">Przewodnik: materia ciężka, zależna od okoliczności i lekka, z numerami KKK</span></li>
+                            <li><strong data-i18n="tab.more">Więcej</strong> – <span data-i18n="about.usageMore">Kopia zapasowa, prywatność, szyfrowanie i informacje o aplikacji.</span></li>
+                        </ol>
+                        <p data-i18n="about.usageOutro">Zalecamy rozpoczęcie od Przewodnika. Pozycje z etykietą „wskazówka” to praktyka lub opinia, nie nauczanie Katechizmu.</p>
+                    </div>
+                </div>
+
+                <div class="guide-section">
+                    <button class="guide-header" data-toggle="about-security" aria-expanded="false">
+                        <span>🔐 <span data-i18n="about.securityTitle">Jak chronić swoje dane</span></span>
+                        <span class="arrow" aria-hidden="true">▼</span>
+                    </button>
+                    <div id="about-security" class="guide-content">
+                        <p data-i18n="about.securityIntro">Ponieważ dane są przechowywane lokalnie w przeglądarce, należy pamiętać o kilku ważnych kwestiach:</p>
+                        <ul>
+                            <li><strong data-i18n="about.security1Label">Czyszczenie przeglądarki</strong> – <span data-i18n="about.security1">Czyszczenie danych przeglądarki może spowodować utratę wszystkich zapisanych informacji</span></li>
+                            <li><strong data-i18n="about.security2Label">Używanie trybu incognito</strong> – <span data-i18n="about.security2">W trybie prywatnym/incognito dane nie będą zapisane po zamknięciu przeglądarki</span></li>
+                            <li><strong data-i18n="about.security3Label">Współdzielone urządzenia</strong> – <span data-i18n="about.security3">Jeśli korzystasz z urządzenia współdzielonego z innymi, zalecamy tworzenie regularnych kopii zapasowych i czyszczenie danych po zakończeniu</span></li>
+                        </ul>
+                        <h4 data-i18n="about.recommendationsTitle">Zalecenia bezpieczeństwa:</h4>
+                        <ol>
+                            <li data-i18n="about.recommendation1">Regularnie twórz kopie zapasowe korzystając z zakładki Kopia zapasowa</li>
+                            <li data-i18n="about.recommendation2">Przechowuj pliki kopii zapasowych w bezpiecznym miejscu</li>
+                            <li data-i18n="about.recommendation3">Rozważ zabezpieczenie plików kopii zapasowych hasłem (np. w archiwum ZIP z hasłem)</li>
+                            <li data-i18n="about.recommendation4">Na urządzeniach mobilnych zabezpiecz dostęp do przeglądarki</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="guide-section">
+                    <button class="guide-header" data-toggle="about-purpose" aria-expanded="false">
+                        <span>🙏 <span data-i18n="about.purposeTitle">Cel aplikacji</span></span>
+                        <span class="arrow" aria-hidden="true">▼</span>
+                    </button>
+                    <div id="about-purpose" class="guide-content">
+                        <p data-i18n="about.purposeIntro">Aplikacja Rachunek Sumienia została stworzona jako narzędzie do osobistego rozwoju duchowego oraz przygotowania do sakramentu spowiedzi. Służy do:</p>
+                        <ul>
+                            <li data-i18n="about.purpose1">Pogłębionej refleksji nad własnym postępowaniem</li>
+                            <li data-i18n="about.purpose2">Zrozumienia natury grzechów według nauki Kościoła</li>
+                            <li data-i18n="about.purpose3">Systematycznego przygotowania do spowiedzi</li>
+                            <li data-i18n="about.purpose4">Dostrzegania powracających wzorców i podejmowania konkretnych postanowień (KKK 1451)</li>
+                        </ul>
+                        <p data-i18n="about.purposeOutro">Aplikacja jest narzędziem pomocniczym. Nie udziela rozgrzeszenia. Nie zastępuje kapłana, osobistej modlitwy ani refleksji.</p>
+                    </div>
+                </div>
+
+                <div class="guide-section">
+                    <button class="guide-header" data-toggle="about-versions" aria-expanded="false">
+                        <span>🌐 <span data-i18n="about.versionsTitle">Wersje językowe</span></span>
+                        <span class="arrow" aria-hidden="true">▼</span>
+                    </button>
+                    <div id="about-versions" class="guide-content">
+                        <p data-i18n="about.versionsIntro">Aplikacja dostępna jest w następujących językach:</p>
+                        <ul>
+                            <li>🇵🇱 <span data-i18n="about.versionsPl">Polski (wersja podstawowa)</span></li>
+                            <li>🇬🇧 <span data-i18n="about.versionsEn">Angielski (tłumaczenie niezweryfikowane z Katechizmem)</span></li>
+                        </ul>
+                        <p data-i18n="about.versionsOutro">Języki można przełączać za pomocą przycisków w górnym prawym rogu ekranu.</p>
+                    </div>
+                </div>
+
                 <div class="backup-actions">
-                    <div class="backup-card">
-                        <h4>📤 <span data-i18n="backup.exportTitle">Eksport</span></h4>
-                        <p data-i18n="backup.exportDescription">Zapisz wszystkie dane do pliku</p>
-                        <button class="btn" id="export-data">💾 <span data-i18n="backup.exportButton">Pobierz kopię</span></button>
-                    </div>
-
-                    <div class="backup-card">
-                        <h4>📥 <span data-i18n="backup.importTitle">Import</span></h4>
-                        <p data-i18n="backup.importDescription">Przywróć dane z pliku kopii</p>
-                        <label for="import-file" class="file-input-label">📁 <span data-i18n="backup.chooseFile">Wybierz plik</span></label>
-                        <input type="file" id="import-file" class="file-input" accept=".json,.txt">
-                    </div>
-
                     <div class="backup-card">
                         <h4>🗑️ <span data-i18n="backup.clearTitle">Wyczyść</span></h4>
                         <p data-i18n="backup.clearDescription">Usuń wszystkie dane</p>
