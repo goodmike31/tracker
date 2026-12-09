@@ -11,7 +11,8 @@ test('WebCrypto is available in Node, as in the browser', () => {
 test('encrypt then unlock with the same password gives the same text', async () => {
     const vaultKey = await Vault.createKey('1234');
     const payload = await Vault.encrypt(vaultKey, TEXT);
-    assert.ok(!payload.data.includes('Za'), 'ciphertext must not contain the plain text');
+    const cipherBytes = Buffer.from(payload.data, 'base64').toString('latin1');
+    assert.ok(!cipherBytes.includes('description'), 'ciphertext must not contain the plain text');
     assert.equal(payload.iterations, 600000);
 
     const { plaintext, vaultKey: reusedKey } = await Vault.unlock('1234', payload);
@@ -43,4 +44,13 @@ test('each save uses a new IV, and each new key a new salt', async () => {
     assert.equal(first.salt, second.salt);
     const other = await Vault.encrypt(await Vault.createKey('1234'), TEXT);
     assert.notEqual(other.salt, first.salt);
+});
+
+test('a later save keeps the iteration count the key was made with', async () => {
+    const payload = await Vault.encrypt(await Vault.createKey('1234', 1000), TEXT);
+    assert.equal(payload.iterations, 1000);
+    const { vaultKey } = await Vault.unlock('1234', payload);
+    const resaved = await Vault.encrypt(vaultKey, 'after unlock');
+    assert.equal(resaved.iterations, 1000);
+    assert.equal((await Vault.unlock('1234', resaved)).plaintext, 'after unlock');
 });

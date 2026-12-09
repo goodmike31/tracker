@@ -15,8 +15,16 @@ let settings = DataStore.loadSettings(localStorage);
 // Entries the user revealed while content is hidden; kept only until the page closes.
 const revealedIds = new Set();
 
-function saveSettings() {
+// Another open tab may have changed the settings (e.g. turned encryption on), so a change starts
+// from what is stored, not from this tab's copy.
+function updateSettings(changes) {
+    settings = { ...DataStore.loadSettings(localStorage), ...changes };
     DataStore.saveSettings(localStorage, settings);
+}
+
+// True when another tab turned encryption on after this tab started.
+function encryptionTurnedOnElsewhere() {
+    return !settings.encrypted && DataStore.loadSettings(localStorage).encrypted;
 }
 
 function isContentHidden(sin) {
@@ -40,9 +48,8 @@ function revealEntry(sinId) {
 }
 
 function setHideContent(hide) {
-    settings.hideContent = hide;
+    updateSettings({ hideContent: hide });
     revealedIds.clear();
-    saveSettings();
     updateSinsList();
     if (generatedConfessionIds !== null) generateConfession();
 }
@@ -56,7 +63,7 @@ let encryptedSaveQueue = Promise.resolve();
 function saveSins() {
     if (settings.encrypted) {
         saveEncrypted();
-    } else {
+    } else if (!encryptionTurnedOnElsewhere()) {
         DataStore.saveEntries(localStorage, sins);
     }
 }
@@ -64,8 +71,16 @@ function saveSins() {
 function saveConfessions() {
     if (settings.encrypted) {
         saveEncrypted();
-    } else {
+    } else if (!encryptionTurnedOnElsewhere()) {
         DataStore.saveConfessions(localStorage, confessions);
+    }
+}
+
+// Another tab changed the settings or the encrypted data. This tab's copy in memory is out of date,
+// and saving it would undo that change, so start again from what is stored.
+function reloadWhenChangedElsewhere(event) {
+    if (event.key === null || event.key === DataStore.KEYS.settings || event.key === ENCRYPTED_KEY) {
+        location.reload();
     }
 }
 
@@ -77,8 +92,12 @@ function encryptedState() {
 function saveEncrypted() {
     if (!vaultKey) return encryptedSaveQueue;
     encryptedSaveQueue = encryptedSaveQueue
-        .then(() => Vault.encrypt(vaultKey, encryptedState()))
-        .then(payload => localStorage.setItem(ENCRYPTED_KEY, JSON.stringify(payload)))
+        .then(async () => {
+            // Encryption may have been turned off while this save waited in the queue.
+            if (!vaultKey) return;
+            const payload = await Vault.encrypt(vaultKey, encryptedState());
+            localStorage.setItem(ENCRYPTED_KEY, JSON.stringify(payload));
+        })
         .catch(() => showError(t('vault.saveFailed')));
     return encryptedSaveQueue;
 }
@@ -114,8 +133,7 @@ function forgotPassword() {
     const word = t('backup.clearWord');
     if (prompt(t('backup.clearPrompt', { word })) !== word) return;
     localStorage.removeItem(ENCRYPTED_KEY);
-    settings.encrypted = false;
-    saveSettings();
+    updateSettings({ encrypted: false });
     sins = [];
     confessions = [];
     saveSins();
@@ -155,8 +173,9 @@ async function enableEncryption(event) {
         if (check.plaintext !== state) throw new Error('verification failed');
         localStorage.setItem(ENCRYPTED_KEY, JSON.stringify(payload));
         vaultKey = check.vaultKey;
-        settings.encrypted = true;
-        saveSettings();
+        updateSettings({ encrypted: true });
+        // Entries saved during key derivation went to the plain copy; encrypt the current state again.
+        await saveEncrypted();
         localStorage.removeItem(DataStore.KEYS.entries);
         localStorage.removeItem(DataStore.KEYS.confessions);
         document.getElementById('enable-encryption-form').reset();
@@ -173,8 +192,7 @@ async function disableEncryption() {
     // Plain data first: if the page closes midway, the encrypted copy is still there.
     DataStore.saveEntries(localStorage, sins);
     DataStore.saveConfessions(localStorage, confessions);
-    settings.encrypted = false;
-    saveSettings();
+    updateSettings({ encrypted: false });
     localStorage.removeItem(ENCRYPTED_KEY);
     vaultKey = null;
     updateEncryptionSettings();
@@ -387,6 +405,7 @@ function handleSinFormSubmit(event) {
     });
     saveSins();
     pendingCheck = null;
+    autoFilledRoot = null;
 
     document.getElementById('sin-form').reset();
     document.getElementById('sin-date').valueAsDate = new Date();
@@ -396,8 +415,13 @@ function handleSinFormSubmit(event) {
 }
 
 // Check
-// The suggestion from "Check" that the next saved entry will carry, or null.
+// The latest result of "Check", or null. It goes to "Add" only through the "Add with this suggestion" button.
+let lastSuggestion = null;
+// The suggestion that the next saved entry will carry, or null. Set only by that button.
 let pendingCheck = null;
+// The root that the last suggestion put into "Add". A later suggestion may replace it,
+// but never a root that the user chose.
+let autoFilledRoot = null;
 
 const SUGGESTION_STYLE = {
     grave: 'result-sin',
@@ -454,7 +478,7 @@ function verifyAction() {
         return;
     }
 
-    pendingCheck = {
+    lastSuggestion = {
         ...result,
         guideItemId: item ? item.id : null,
         commandment: item ? item.commandment : document.getElementById('check-commandment').value,
@@ -472,16 +496,23 @@ function verifyAction() {
 
 // Opens "Add" with the suggested severity and the chosen commandment filled in.
 function addFromSuggestion() {
-    if (!pendingCheck) return;
+    if (!lastSuggestion) return;
+    pendingCheck = lastSuggestion;
     document.getElementById('sin-severity').value = pendingCheck.severity;
     if (pendingCheck.commandment) {
         document.getElementById('sin-commandment').value = pendingCheck.commandment;
     }
-    const item = GuideData.findItem(pendingCheck.guideItemId);
-    const cardinalSelect = document.getElementById('sin-cardinal');
-    if (item && item.root && !cardinalSelect.value) cardinalSelect.value = item.root;
+    fillRootFromSuggestion(GuideData.findItem(pendingCheck.guideItemId));
     showTab('dodaj');
     document.getElementById('sin-description').focus();
+}
+
+function fillRootFromSuggestion(item) {
+    const cardinalSelect = document.getElementById('sin-cardinal');
+    const chosenByUser = cardinalSelect.value !== '' && cardinalSelect.value !== autoFilledRoot;
+    if (chosenByUser) return;
+    cardinalSelect.value = item && item.root ? item.root : '';
+    autoFilledRoot = cardinalSelect.value || null;
 }
 
 // Stored with the entry. "overridden" says the user chose another severity than suggested.
@@ -712,9 +743,8 @@ function markAsConfessed() {
         saveSins();
         confessions.push({ date: localDateString(), penanceDone: null });
         saveConfessions();
+        clearConfessionList();
         updateDisplay();
-        generateConfession();
-        generatedConfessionIds = null;
         document.getElementById('penance-dialog').showModal();
     }
 }
@@ -911,7 +941,9 @@ function clearConfirmation() {
     const word = t('backup.clearWord');
     if (prompt(t('backup.clearPrompt', { word })) === word) {
         sins = [];
+        confessions = [];
         saveSins();
+        saveConfessions();
         updateDisplay();
         showSuccess(t('backup.cleared'));
     }
@@ -940,6 +972,13 @@ function updateDisplay() {
     updateDataInfo();
     updatePenanceReminders();
     updateConfessionStatus();
+    // "Mark as confessed" acts on the list as shown, so the shown list must match the entries.
+    if (generatedConfessionIds !== null) generateConfession();
+}
+
+function clearConfessionList() {
+    generatedConfessionIds = null;
+    document.getElementById('confession-list').innerHTML = '';
 }
 
 function setLanguage(language) {
@@ -953,8 +992,9 @@ function setLanguage(language) {
     renderGuide();
     renderRoots();
     showScriptureQuestion();
+    // The shown result is in the old language, so it goes; a suggestion already in "Add" stays.
     document.getElementById('verification-result').innerHTML = '';
-    pendingCheck = null;
+    lastSuggestion = null;
     updateDisplay();
 }
 
@@ -983,10 +1023,10 @@ function bindEvents() {
     const eraseBox = document.getElementById('setting-erase-after-confession');
     eraseBox.checked = settings.eraseAfterConfession;
     eraseBox.addEventListener('change', () => {
-        settings.eraseAfterConfession = eraseBox.checked;
-        saveSettings();
+        updateSettings({ eraseAfterConfession: eraseBox.checked });
     });
     document.getElementById('unlock-form').addEventListener('submit', unlockVault);
+    window.addEventListener('storage', reloadWhenChangedElsewhere);
     document.getElementById('forgot-password').addEventListener('click', forgotPassword);
     document.getElementById('enable-encryption-form').addEventListener('submit', enableEncryption);
     document.getElementById('disable-encryption').addEventListener('click', disableEncryption);
@@ -1000,10 +1040,7 @@ function bindEvents() {
     document.getElementById('penance-reminders').addEventListener('click', handlePenanceReminderClick);
     document.getElementById('save-confession-date').addEventListener('click', saveManualConfessionDate);
     document.getElementById('next-scripture').addEventListener('click', nextScriptureQuestion);
-    document.getElementById('confession-period').addEventListener('change', () => {
-        generatedConfessionIds = null;
-        document.getElementById('confession-list').innerHTML = '';
-    });
+    document.getElementById('confession-period').addEventListener('change', clearConfessionList);
     document.getElementById('export-data').addEventListener('click', exportData);
     document.getElementById('import-file').addEventListener('change', importData);
     document.getElementById('export-confession').addEventListener('click', exportForConfession);

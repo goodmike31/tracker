@@ -7,8 +7,35 @@ const Decision = require('../js/decision.js');
 
 const AUDIT = fs.readFileSync(path.join(__dirname, '..', 'docs', 'audyt-tresci.md'), 'utf8');
 
+// KKK numbers in a text; a range such as "2112–2114" gives every number in it.
 function kkkNumbers(text) {
-    return (text.match(/\b\d{4}\b/g) || []).map(Number).filter(number => number >= 1 && number <= 2865);
+    const numbers = [];
+    for (const match of text.matchAll(/\b(\d{3,4})(?:\s*[–-]\s*(\d{3,4}))?\b/g)) {
+        const first = Number(match[1]);
+        const last = match[2] ? Number(match[2]) : first;
+        for (let number = first; number <= last; number += 1) numbers.push(number);
+    }
+    return numbers.filter(number => number >= 1 && number <= 2865);
+}
+
+// Only the "KKK" column of the audit tables counts as checked. Other numbers in the audit,
+// such as line numbers in "index.html:1567", were never looked up in the Catechism.
+function auditedNumbers(audit) {
+    const numbers = new Set();
+    let kkkColumn = null; // null outside a table; -1 in a table without a "KKK" column
+    audit.split('\n').forEach(line => {
+        if (!line.startsWith('|')) {
+            kkkColumn = null;
+            return;
+        }
+        const cells = line.split('|').slice(1, -1).map(cell => cell.trim());
+        if (kkkColumn === null) {
+            kkkColumn = cells.indexOf('KKK'); // the first row of a table is its header
+            return;
+        }
+        if (kkkColumn >= 0) kkkNumbers(cells[kkkColumn] || '').forEach(number => numbers.add(number));
+    });
+    return numbers;
 }
 
 function citedText(item) {
@@ -38,7 +65,7 @@ test('only hints may go without a KKK number', () => {
 });
 
 test('every cited KKK number was checked in the content audit', () => {
-    const verified = new Set(kkkNumbers(AUDIT));
+    const verified = auditedNumbers(AUDIT);
     GuideData.allItems().forEach(item => {
         kkkNumbers(citedText(item)).forEach(number => {
             assert.ok(verified.has(number), `${item.id} cites KKK ${number}, which the audit does not cover`);
@@ -53,10 +80,15 @@ test('every item matter works with the decision table', () => {
     });
 });
 
-test('items the audit asked to remove are gone', () => {
-    const texts = GuideData.allItems().map(item => item.pl.toLowerCase());
-    ['drobne prace domowe', 'mimowolne pożądanie', 'nieczyste marzenia', 'odrzucone'].forEach(removed => {
-        assert.ok(!texts.some(text => text.includes(removed)), removed);
+test('items and root signs the audit asked to remove are gone', () => {
+    const rootTexts = GuideData.ROOTS.flatMap(root => [root, ...root.signs]);
+    const texts = [...GuideData.allItems(), ...rootTexts].map(entry => entry.pl.toLowerCase());
+    const removed = [
+        'drobne prace domowe', 'mimowolne pożądanie', 'nieczyste marzenia', 'odrzucone',
+        'chwilowy gniew', 'niepotrzebne oszczędzanie', 'objadanie', 'alkoholizm',
+    ];
+    removed.forEach(phrase => {
+        assert.ok(!texts.some(text => text.includes(phrase)), phrase);
     });
 });
 
@@ -72,7 +104,7 @@ test('roots follow KKK 1866 order and keep the stored values of old data', () =>
 });
 
 test('root signs: only hints go without a KKK number, cited numbers were audited', () => {
-    const verified = new Set(kkkNumbers(AUDIT));
+    const verified = auditedNumbers(AUDIT);
     GuideData.ROOTS.forEach(root => {
         [root, ...root.signs].forEach(entry => {
             assert.ok(entry.pl && entry.en, root.value);

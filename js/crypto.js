@@ -45,9 +45,10 @@ const Vault = (() => {
     }
 
     // A new key with a new random salt, for turning encryption on.
-    async function createKey(password) {
+    // The iteration count is stored with the key, so later saves record the count the key was made with.
+    async function createKey(password, iterations = ITERATIONS) {
         const salt = randomBytes(SALT_BYTES);
-        return { key: await deriveKey(password, salt), salt };
+        return { key: await deriveKey(password, salt, iterations), salt, iterations };
     }
 
     // Every call uses a fresh random IV, so the same text never gives the same ciphertext.
@@ -56,7 +57,7 @@ const Vault = (() => {
         const data = await webCrypto().subtle.encrypt({ name: 'AES-GCM', iv }, vaultKey.key, new TextEncoder().encode(plaintext));
         return {
             version: FORMAT_VERSION,
-            iterations: ITERATIONS,
+            iterations: vaultKey.iterations,
             salt: toBase64(vaultKey.salt),
             iv: toBase64(iv),
             data: toBase64(new Uint8Array(data)),
@@ -66,9 +67,10 @@ const Vault = (() => {
     // Returns {plaintext, vaultKey}; the key is reused for later saves. Throws on a wrong password.
     async function unlock(password, payload) {
         const salt = fromBase64(payload.salt);
-        const key = await deriveKey(password, salt, payload.iterations || ITERATIONS);
+        const iterations = payload.iterations || ITERATIONS;
+        const key = await deriveKey(password, salt, iterations);
         const data = await webCrypto().subtle.decrypt({ name: 'AES-GCM', iv: fromBase64(payload.iv) }, key, fromBase64(payload.data));
-        return { plaintext: new TextDecoder().decode(data), vaultKey: { key, salt } };
+        return { plaintext: new TextDecoder().decode(data), vaultKey: { key, salt, iterations } };
     }
 
     return { ITERATIONS, MINIMUM_PASSWORD_LENGTH, isAvailable, createKey, encrypt, unlock };
