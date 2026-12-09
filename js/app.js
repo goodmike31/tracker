@@ -43,15 +43,13 @@ function hiddenContentHtml(sin) {
 
 function revealEntry(sinId) {
     revealedIds.add(String(sinId));
-    updateSinsList();
-    if (generatedConfessionIds !== null) generateConfession();
+    updateDisplay();
 }
 
 function setHideContent(hide) {
     updateSettings({ hideContent: hide });
     revealedIds.clear();
-    updateSinsList();
-    if (generatedConfessionIds !== null) generateConfession();
+    updateDisplay();
 }
 
 // Encryption (point i2). With encryption on, entries and confessions are stored only under
@@ -260,13 +258,7 @@ function showTab(tabName) {
     document.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab.dataset.tab === tabName));
     document.getElementById(tabName).classList.add('active');
 
-    if (tabName === 'statystyki') {
-        updatePatterns();
-    } else if (tabName === 'backup') {
-        updateDataInfo();
-    } else if (tabName === 'lista') {
-        updateSinsList();
-    }
+    if (tabName === 'backup') updateDataInfo();
 }
 
 // Collapsible sections in the guide and in "About"; only one is open at a time.
@@ -573,59 +565,48 @@ function severityView(severity) {
     return SEVERITY_VIEW[severity] || SEVERITY_VIEW.powszedni;
 }
 
-// List
-function updateSinsList() {
-    const container = document.getElementById('sins-list');
-    const periodFilter = document.getElementById('filter-period').value;
-    const confessedFilter = document.getElementById('filter-confessed').value;
-
-    let filteredSins = filterByPeriod([...sins], periodFilter);
-    if (confessedFilter === 'confessed') {
-        filteredSins = filteredSins.filter(sin => sin.confessed);
-    } else if (confessedFilter === 'unconfessed') {
-        filteredSins = filteredSins.filter(sin => !sin.confessed);
-    }
-
-    filteredSins.sort((a, b) => new Date(b.date) - new Date(a.date));
-
-    if (filteredSins.length === 0) {
-        container.innerHTML = `<p>${t('list.empty')}</p>`;
-        return;
-    }
-
-    let html = '';
-    filteredSins.forEach(sin => {
-        const view = severityView(sin.severity);
-        html += `
-            <div class="sin-item ${view.itemClass} ${sin.confessed ? 'confessed' : ''}">
-                <div class="sin-header">
-                    <span class="sin-severity ${view.badgeClass}">${t(view.badge)}</span>
-                    <span>${escapeHtml(formatDate(sin.date))}</span>
-                </div>
-                <div class="sin-description">${descriptionHtml(sin)}</div>
-                <div class="sin-details">
-                    ${sin.commandment ? `<strong>${t('list.commandmentLabel')}</strong> ${escapeHtml(commandmentName(sin.commandment))}<br>` : ''}
-                    ${sin.cardinal ? `<strong>${t('list.cardinalLabel')}</strong> <span class="root-tag">${escapeHtml(cardinalName(sin.cardinal))}</span><br>` : ''}
-                    ${sin.kind ? `<strong>${t('list.kindLabel')}</strong> ${escapeHtml(t(`kind.${sin.kind}`))}<br>` : ''}
-                    ${sin.count ? `<strong>${t('list.countLabel')}</strong> ${escapeHtml(sin.count)}<br>` : ''}
-                    ${sin.context && !isContentHidden(sin) ? `<strong>${t('list.contextLabel')}</strong> ${escapeHtml(sin.context)}<br>` : ''}
-                    ${sin.resolution && !isContentHidden(sin) ? `<strong>${t('list.resolutionLabel')}</strong> ${escapeHtml(sin.resolution)}<br>` : ''}
-                    ${sin.repair ? `<strong>${t('list.repairLabel')}</strong> ${isContentHidden(sin) ? '' : escapeHtml(repairText(sin.repair))} (${t(sin.repair.status === 'done' ? 'list.repairDone' : 'list.repairTodo')})<br>` : ''}
-                    <strong>${t('list.statusLabel')}</strong> ${sin.confessed ? t('list.confessedOne') : t('list.unconfessedOne')}
-                </div>
-                <div class="sin-actions">
-                    <button class="btn btn-small" data-action="toggle-confessed" data-id="${escapeHtml(sin.id)}">${sin.confessed ? t('list.undoConfessed') : t('list.markConfessed')}</button>
-                    ${sin.repair ? `<button class="btn btn-small" data-action="toggle-repair" data-id="${escapeHtml(sin.id)}">${t(sin.repair.status === 'done' ? 'list.undoRepaired' : 'list.markRepaired')}</button>` : ''}
-                    <button class="btn btn-small btn-danger" data-action="delete" data-id="${escapeHtml(sin.id)}">${t('list.delete')}</button>
-                </div>
+// Entry cards, used by the confession list and by the archive of confessed entries.
+// Options (mark, amends, delete) are folded, so the list reads as a list.
+function entryCardHtml(sin, number = null) {
+    const view = severityView(sin.severity);
+    const facts = [commandmentAndDate(sin), kindAndCount(sin)].filter(Boolean).join(' • ');
+    const hidden = isContentHidden(sin);
+    return `
+        <article class="sin-item ${view.itemClass} ${sin.confessed ? 'confessed' : ''}">
+            <div class="sin-header">
+                <span class="sin-severity ${view.badgeClass}">${t(view.badge)}</span>
+                ${sin.cardinal ? `<span class="root-tag">${escapeHtml(cardinalName(sin.cardinal))}</span>` : ''}
             </div>
-        `;
-    });
-
-    container.innerHTML = html;
+            <div class="sin-description">${number ? `${number}. ` : ''}${descriptionHtml(sin)}</div>
+            <div class="sin-details">
+                ${escapeHtml(facts)}
+                ${sin.context && !hidden ? `<br>${t('list.contextLabel')} ${escapeHtml(sin.context)}` : ''}
+                ${privateNoteHtml(sin, hidden)}
+            </div>
+            <details class="entry-options">
+                <summary>${t('list.options')}</summary>
+                <div class="sin-actions">
+                    <button type="button" class="btn btn-small btn-quiet" data-action="toggle-confessed" data-id="${escapeHtml(sin.id)}">${sin.confessed ? t('list.undoConfessed') : t('list.markConfessed')}</button>
+                    ${sin.repair ? `<button type="button" class="btn btn-small btn-quiet" data-action="toggle-repair" data-id="${escapeHtml(sin.id)}">${t(sin.repair.status === 'done' ? 'list.undoRepaired' : 'list.markRepaired')}</button>` : ''}
+                    <button type="button" class="btn btn-small btn-danger" data-action="delete" data-id="${escapeHtml(sin.id)}">${t('list.delete')}</button>
+                </div>
+            </details>
+        </article>`;
 }
 
-function handleListClick(event) {
+// Resolution and amends: a note for the penitent, not part of what is said in confession.
+function privateNoteHtml(sin, hidden) {
+    const parts = [];
+    if (sin.resolution && !hidden) parts.push(`${t('list.resolutionLabel')} ${escapeHtml(sin.resolution)}`);
+    if (sin.repair) {
+        const status = t(sin.repair.status === 'done' ? 'list.repairDone' : 'list.repairTodo');
+        const text = hidden ? '' : `${escapeHtml(repairText(sin.repair))} `;
+        parts.push(`${t('list.repairLabel')} ${text}(${status})`);
+    }
+    return parts.length ? `<br><em>${t('confession.privateNote')} ${parts.join('; ')}</em>` : '';
+}
+
+function handleEntryClick(event) {
     const button = event.target.closest('button[data-action]');
     if (!button) return;
     if (button.dataset.action === 'toggle-confessed') toggleConfessed(button.dataset.id);
@@ -672,6 +653,8 @@ function toggleConfessed(sinId) {
     const sin = findSin(sinId);
     if (sin) {
         sin.confessed = !sin.confessed;
+        // The archive is ordered by this date, as after "Mark as confessed" for the whole list.
+        sin.confessedAt = sin.confessed ? new Date().toISOString() : null;
         saveSins();
         updateDisplay();
     }
@@ -714,8 +697,8 @@ function sortGraveFirst(list) {
         || new Date(b.date) - new Date(a.date));
 }
 
-// Ids of the entries on the generated list; "Mark as confessed" applies to exactly these.
-let generatedConfessionIds = null;
+// Ids of the entries on the shown list; "Mark as confessed" applies to exactly these.
+let shownConfessionIds = [];
 
 // KKK 1456: all mortal sins must be confessed, so grave and doubtful entries ignore the period.
 function confessionCandidates(period) {
@@ -725,70 +708,70 @@ function confessionCandidates(period) {
         inPeriod.has(sin) || sin.severity === 'ciężki' || sin.severity === 'wątpliwy'));
 }
 
-function generateConfession() {
-    const period = document.getElementById('confession-period').value;
+function selectedPeriod() {
+    return document.getElementById('confession-period').value;
+}
+
+function updateConfessionList() {
     const container = document.getElementById('confession-list');
-    const filteredSins = confessionCandidates(period);
-    generatedConfessionIds = filteredSins.map(sin => String(sin.id));
+    const candidates = confessionCandidates(selectedPeriod());
+    shownConfessionIds = candidates.map(sin => String(sin.id));
+    container.innerHTML = candidates.length
+        ? candidates.map((sin, index) => entryCardHtml(sin, index + 1)).join('')
+        : `<p>${t('confession.empty')}</p>`;
+}
 
-    if (filteredSins.length === 0) {
-        container.innerHTML = `<div class="confession-list"><p>${t('confession.empty')}</p></div>`;
-        return;
-    }
+// Newest confession first.
+function updateConfessedList() {
+    const confessed = sins.filter(sin => sin.confessed)
+        .sort((a, b) => String(b.confessedAt || '').localeCompare(String(a.confessedAt || '')) || new Date(b.date) - new Date(a.date));
+    document.getElementById('confessed-list').innerHTML = confessed.length
+        ? confessed.map(sin => entryCardHtml(sin)).join('')
+        : `<p>${t('archive.empty')}</p>`;
+}
 
-    let html = '<div class="confession-list">';
-    html += `<h4>${t('confession.listTitle')}</h4>`;
-    html += `<p><em>${t('confession.graveFirst')}</em></p>`;
+// KKK 1459: amends are still owed after absolution, so confessed entries with amends to make stay in view.
+function updateRepairsAfterConfession() {
+    const owed = sins.filter(sin => sin.confessed && sin.repair && sin.repair.status === 'todo');
+    document.getElementById('repairs-after-confession').innerHTML = owed.length ? `
+        <div class="info-box">
+            <strong>${t('repairs.heading')}</strong>
+            <ul>${owed.map(sin => `
+                <li>${isContentHidden(sin) ? t('privacy.hidden') : escapeHtml(repairText(sin.repair))}
+                    <button type="button" class="btn btn-small btn-quiet" data-action="toggle-repair" data-id="${escapeHtml(sin.id)}">${t('list.markRepaired')}</button>
+                </li>`).join('')}
+            </ul>
+        </div>` : '';
+}
 
-    filteredSins.forEach((sin, index) => {
-        const severityIcon = severityView(sin.severity).icon;
-        html += `
-            <div class="confession-item">
-                <strong>${index + 1}. ${severityIcon} ${descriptionHtml(sin)}</strong><br>
-                <small>
-                    ${escapeHtml(commandmentAndDate(sin))}
-                    ${kindAndCount(sin) ? ` • ${escapeHtml(kindAndCount(sin))}` : ''}
-                    ${sin.cardinal ? ` <span class="root-tag">${escapeHtml(cardinalName(sin.cardinal))}</span>` : ''}
-                    ${sin.context && !isContentHidden(sin) ? `<br>${t('confession.contextLabel')} ${escapeHtml(sin.context)}` : ''}
-                    ${privateNote(sin) && !isContentHidden(sin) ? `<br><em>${t('confession.privateNote')} ${escapeHtml(privateNote(sin))}</em>` : ''}
-                </small>
-            </div>
-        `;
-    });
-
-    html += '</div>';
-    container.innerHTML = html;
+function recordConfession() {
+    confessions.push({ date: localDateString(), penanceDone: null });
+    saveConfessions();
+    updateDisplay();
+    document.getElementById('penance-dialog').showModal();
 }
 
 function markAsConfessed() {
-    if (generatedConfessionIds === null) {
-        alert(t('confession.generateFirst'));
+    const listed = sins.filter(sin => !sin.confessed && shownConfessionIds.includes(String(sin.id)));
+
+    // A confession with nothing written down still counts for the annual precept and the penance.
+    if (listed.length === 0) {
+        if (confirm(t('confession.confirmDateOnly'))) recordConfession();
         return;
     }
-    const filteredSins = sins.filter(sin => !sin.confessed && generatedConfessionIds.includes(String(sin.id)));
+    if (!confirm(t('confession.confirmMark', { count: listed.length }))) return;
 
-    if (filteredSins.length === 0) {
-        alert(t('confession.noneToMark'));
-        return;
+    const confessedAt = new Date().toISOString();
+    listed.forEach(sin => {
+        sin.confessed = true;
+        sin.confessedAt = confessedAt;
+    });
+    if (settings.eraseAfterConfession && confirm(t('privacy.confirmErase', { count: listed.length }))) {
+        const confessedIds = new Set(listed.map(sin => String(sin.id)));
+        sins = sins.map(sin => (confessedIds.has(String(sin.id)) ? DataStore.redactEntry(sin) : sin));
     }
-
-    if (confirm(t('confession.confirmMark', { count: filteredSins.length }))) {
-        const confessedAt = new Date().toISOString();
-        filteredSins.forEach(sin => {
-            sin.confessed = true;
-            sin.confessedAt = confessedAt;
-        });
-        if (settings.eraseAfterConfession && confirm(t('privacy.confirmErase', { count: filteredSins.length }))) {
-            const confessedIds = new Set(filteredSins.map(sin => String(sin.id)));
-            sins = sins.map(sin => (confessedIds.has(String(sin.id)) ? DataStore.redactEntry(sin) : sin));
-        }
-        saveSins();
-        confessions.push({ date: localDateString(), penanceDone: null });
-        saveConfessions();
-        clearConfessionList();
-        updateDisplay();
-        document.getElementById('penance-dialog').showModal();
-    }
+    saveSins();
+    recordConfession();
 }
 
 // KKK 1459–1460: the penance answer for the newest confession.
@@ -955,17 +938,17 @@ function importData(event) {
 }
 
 function exportForConfession() {
-    const unconfessedSins = sins.filter(sin => !sin.confessed);
-    if (unconfessedSins.length === 0) {
-        alert(t('backup.noneToConfess'));
+    const listed = confessionCandidates(selectedPeriod());
+    if (listed.length === 0) {
+        showSuccess(t('confession.empty'));
         return;
     }
 
     let text = `${t('export.title')}\n==================\n\n`;
     text += `${t('export.generatedOn')} ${new Date().toLocaleDateString(I18N.locale())}\n`;
-    text += `${t('export.total')} ${unconfessedSins.length}\n\n`;
+    text += `${t('export.total')} ${listed.length}\n\n`;
 
-    sortGraveFirst(unconfessedSins).forEach((sin, index) => {
+    listed.forEach((sin, index) => {
         const severityText = t(severityView(sin.severity).exportKey);
         text += `${index + 1}. [${severityText}] ${sin.description}\n`;
         text += `   ${[commandmentAndDate(sin), kindAndCount(sin)].filter(Boolean).join(' • ')}\n`;
@@ -1012,19 +995,15 @@ function closeError() {
     document.getElementById('app-error').hidden = true;
 }
 
+// "Mark as confessed" acts on the list as shown, so every change of the entries redraws the list.
 function updateDisplay() {
-    updatePatterns();
-    updateSinsList();
-    updateDataInfo();
-    updatePenanceReminders();
     updateConfessionStatus();
-    // "Mark as confessed" acts on the list as shown, so the shown list must match the entries.
-    if (generatedConfessionIds !== null) generateConfession();
-}
-
-function clearConfessionList() {
-    generatedConfessionIds = null;
-    document.getElementById('confession-list').innerHTML = '';
+    updatePenanceReminders();
+    updateConfessionList();
+    updateRepairsAfterConfession();
+    updatePatterns();
+    updateConfessedList();
+    updateDataInfo();
 }
 
 function setLanguage(language) {
@@ -1065,10 +1044,9 @@ function bindEvents() {
     document.getElementById('cancel-entry').addEventListener('click', closeEntryForm);
     document.getElementById('finish-without-entry').addEventListener('click', finishWithoutEntry);
     document.getElementById('check-button').addEventListener('click', verifyAction);
-    document.getElementById('filter-period').addEventListener('change', updateSinsList);
-    document.getElementById('filter-confessed').addEventListener('change', updateSinsList);
-    document.getElementById('sins-list').addEventListener('click', handleListClick);
-    document.getElementById('confession-list').addEventListener('click', handleListClick);
+    ['confession-list', 'confessed-list', 'repairs-after-confession'].forEach(id => {
+        document.getElementById(id).addEventListener('click', handleEntryClick);
+    });
     const hideContentBox = document.getElementById('setting-hide-content');
     hideContentBox.checked = settings.hideContent;
     hideContentBox.addEventListener('change', () => setHideContent(hideContentBox.checked));
@@ -1082,7 +1060,6 @@ function bindEvents() {
     document.getElementById('forgot-password').addEventListener('click', forgotPassword);
     document.getElementById('enable-encryption-form').addEventListener('submit', enableEncryption);
     document.getElementById('disable-encryption').addEventListener('click', disableEncryption);
-    document.getElementById('generate-confession').addEventListener('click', generateConfession);
     document.getElementById('mark-confessed').addEventListener('click', markAsConfessed);
     document.querySelectorAll('[data-penance]').forEach(button => {
         button.addEventListener('click', () => answerPenance(button.dataset.penance === 'done'));
@@ -1092,7 +1069,7 @@ function bindEvents() {
     document.getElementById('penance-reminders').addEventListener('click', handlePenanceReminderClick);
     document.getElementById('save-confession-date').addEventListener('click', saveManualConfessionDate);
     document.getElementById('next-scripture').addEventListener('click', nextScriptureQuestion);
-    document.getElementById('confession-period').addEventListener('change', clearConfessionList);
+    document.getElementById('confession-period').addEventListener('change', updateConfessionList);
     document.getElementById('export-data').addEventListener('click', exportData);
     document.getElementById('import-file').addEventListener('change', importData);
     document.getElementById('export-confession').addEventListener('click', exportForConfession);

@@ -314,12 +314,6 @@
             margin-top: 8px;
         }
 
-        /* Added style for the confession buttons */
-        #spowiedz .btn {
-            margin-bottom: 15px;
-            display: inline-block;
-        }
-
         .btn:hover {
             background: var(--accent-hover);
         }
@@ -782,6 +776,33 @@
             outline-offset: 2px;
         }
 
+        /* Entry options are folded; "Delete" stands apart at the far end, away from the other actions. */
+        .entry-options {
+            margin-top: 10px;
+        }
+        .entry-options > summary {
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--accent);
+        }
+        .entry-options > summary:focus-visible {
+            outline: 3px solid var(--focus);
+            outline-offset: 2px;
+        }
+        .sin-actions .btn-danger {
+            margin-left: auto;
+        }
+        #repairs-after-confession ul {
+            margin: 8px 0 0;
+            padding-left: 20px;
+        }
+        #repairs-after-confession li {
+            margin-bottom: 6px;
+        }
+        #repairs-after-confession .btn {
+            margin-left: 8px;
+        }
+
         /* Section headers are buttons so they work with the keyboard */
         button.guide-header {
             width: 100%;
@@ -829,9 +850,7 @@
         <nav class="tabs">
             <button class="tab active" data-tab="about" data-i18n-title="tab.about" data-i18n-aria-label="tab.about">ℹ️</button>
             <button class="tab" data-tab="rachunek" data-i18n-title="tab.exam" data-i18n-aria-label="tab.exam">✍️</button>
-            <button class="tab" data-tab="lista" data-i18n-title="tab.list" data-i18n-aria-label="tab.list">📋</button>
             <button class="tab" data-tab="przewodnik" data-i18n-title="tab.guide" data-i18n-aria-label="tab.guide">📖</button>
-            <button class="tab" data-tab="statystyki" data-i18n-title="tab.stats" data-i18n-aria-label="tab.stats">🔁</button>
             <button class="tab" data-tab="spowiedz" data-i18n-title="tab.confession" data-i18n-aria-label="tab.confession">🙏</button>
             <button class="tab" data-tab="backup" data-i18n-title="tab.backup" data-i18n-aria-label="tab.backup">💾</button>
         </nav>
@@ -1077,29 +1096,6 @@
                 </form>
             </section>
 
-            <!-- LISTA -->
-            <section id="lista" class="tab-section">
-                <h3>📋 <span data-i18n="list.heading">Lista grzechów</span></h3>
-                <div class="form-group">
-                    <label for="filter-period" data-i18n="list.filterPeriod">Filtruj okres:</label>
-                    <select id="filter-period">
-                        <option value="all" data-i18n="period.all">Wszystkie</option>
-                        <option value="7" data-i18n="period.7">Ostatnie 7 dni</option>
-                        <option value="30" data-i18n="period.30">Ostatnie 30 dni</option>
-                        <option value="90" data-i18n="period.90">Ostatnie 3 miesiące</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="filter-confessed" data-i18n="list.filterStatus">Filtruj status:</label>
-                    <select id="filter-confessed">
-                        <option value="all" data-i18n="period.all">Wszystkie</option>
-                        <option value="unconfessed" data-i18n="status.unconfessedPlural">Niewyspowiadane</option>
-                        <option value="confessed" data-i18n="status.confessedPlural">Wyspowiadane</option>
-                    </select>
-                </div>
-                <div id="sins-list"></div>
-            </section>
-
             <!-- PRZEWODNIK -->
             <section id="przewodnik" class="tab-section">
                 <h3>📖 <span data-i18n="guide.heading">Przewodnik po grzechach</span></h3>
@@ -1115,36 +1111,54 @@
                 <div id="guide-roots"></div>
             </section>
 
-            <!-- STATYSTYKI -->
-            <section id="statystyki" class="tab-section">
-                <h3>🔁 <span data-i18n="patterns.heading">Wzorce</span></h3>
-                <p data-i18n="patterns.intro">Co powraca w ostatnich 90 dniach. Bez liczb i rankingów: wzorzec ma podpowiedzieć konkretne postanowienie (KKK 1451).</p>
-                <div id="patterns"></div>
-            </section>
-
-            <!-- SPOWIEDŹ -->
+            <!-- SPOWIEDŹ: stan, lista od razu, po spowiedzi, co powraca, wyspowiadane. -->
             <section id="spowiedz" class="tab-section">
-                <h3>🙏 <span data-i18n="confession.heading">Przygotowanie do spowiedzi</span></h3>
+                <h3 data-i18n="confession.heading">Przygotowanie do spowiedzi</h3>
                 <div id="confession-status"></div>
-                <div class="form-group">
-                    <label for="manual-confession-date" data-i18n="confession.manualDate">Data spowiedzi (jeśli nie zapisała się w aplikacji):</label>
-                    <input type="date" id="manual-confession-date">
-                    <button type="button" class="btn btn-small" id="save-confession-date" data-i18n="confession.saveDate">Zapisz datę</button>
-                </div>
-                <div class="form-group">
-                    <label for="confession-period" data-i18n="confession.period">Okres:</label>
-                    <select id="confession-period">
-                        <option value="all" data-i18n="period.allUnconfessed" selected>Wszystkie niewyspowiadane</option>
-                        <option value="7" data-i18n="period.7">Ostatnie 7 dni</option>
-                        <option value="30" data-i18n="period.30">Ostatnie 30 dni</option>
-                        <option value="90" data-i18n="period.90">Ostatnie 3 miesiące</option>
-                    </select>
-                    <p class="question-hint" data-i18n="confession.alwaysListed">Grzechy ciężkie i wątpliwe są na liście zawsze, niezależnie od okresu (KKK 1456).</p>
-                </div>
-                <button class="btn" id="generate-confession">📋 <span data-i18n="confession.generate">Wygeneruj listę</span></button>
-                <button class="btn" id="mark-confessed">✅ <span data-i18n="confession.markConfessed">Oznacz jako wyspowiadane</span></button>
                 <div id="penance-reminders" aria-live="polite"></div>
+
+                <h4 data-i18n="confession.listTitle">Lista do spowiedzi</h4>
+                <p class="question-hint" data-i18n="confession.graveFirst">Grzechy ciężkie są pokazane jako pierwsze.</p>
+                <details class="more">
+                    <summary data-i18n="confession.periodSummary">Okres listy</summary>
+                    <div class="form-group">
+                        <label for="confession-period" data-i18n="confession.period">Okres:</label>
+                        <select id="confession-period">
+                            <option value="all" data-i18n="period.allUnconfessed" selected>Wszystkie niewyspowiadane</option>
+                            <option value="7" data-i18n="period.7">Ostatnie 7 dni</option>
+                            <option value="30" data-i18n="period.30">Ostatnie 30 dni</option>
+                            <option value="90" data-i18n="period.90">Ostatnie 3 miesiące</option>
+                        </select>
+                        <p class="question-hint" data-i18n="confession.alwaysListed">Grzechy ciężkie i wątpliwe są na liście zawsze, niezależnie od okresu (KKK 1456).</p>
+                    </div>
+                </details>
                 <div id="confession-list"></div>
+                <div class="exam-actions">
+                    <button type="button" class="btn" id="mark-confessed" data-i18n="confession.markConfessed">Oznacz jako wyspowiadane</button>
+                    <button type="button" class="btn btn-quiet" id="export-confession" data-i18n="confession.download">Pobierz listę (.txt)</button>
+                </div>
+
+                <div id="repairs-after-confession"></div>
+
+                <details class="more">
+                    <summary data-i18n="patterns.heading">Co powraca</summary>
+                    <p data-i18n="patterns.intro">Co powraca w ostatnich 90 dniach. Bez liczb i rankingów: wzorzec ma podpowiedzieć konkretne postanowienie (KKK 1451).</p>
+                    <div id="patterns"></div>
+                </details>
+
+                <details class="more">
+                    <summary data-i18n="archive.heading">Wyspowiadane</summary>
+                    <div id="confessed-list"></div>
+                </details>
+
+                <details class="more">
+                    <summary data-i18n="confession.manualSummary">Spowiedź, której aplikacja nie zapisała</summary>
+                    <div class="form-group">
+                        <label for="manual-confession-date" data-i18n="confession.manualDate">Data spowiedzi (jeśli nie zapisała się w aplikacji):</label>
+                        <input type="date" id="manual-confession-date">
+                        <button type="button" class="btn btn-small" id="save-confession-date" data-i18n="confession.saveDate">Zapisz datę</button>
+                    </div>
+                </details>
 
                 <dialog id="penance-dialog" aria-labelledby="penance-question">
                     <p id="penance-question" data-i18n="penance.question">Czy pokuta jest już wykonana? (KKK 1459–1460)</p>
@@ -1217,12 +1231,6 @@
                         <p data-i18n="backup.importDescription">Przywróć dane z pliku kopii</p>
                         <label for="import-file" class="file-input-label">📁 <span data-i18n="backup.chooseFile">Wybierz plik</span></label>
                         <input type="file" id="import-file" class="file-input" accept=".json,.txt">
-                    </div>
-
-                    <div class="backup-card">
-                        <h4>🙏 <span data-i18n="backup.confessionTitle">Lista spowiedzi</span></h4>
-                        <p data-i18n="backup.confessionDescription">Pobierz listę do spowiedzi</p>
-                        <button class="btn" id="export-confession">📄 <span data-i18n="backup.confessionButton">Pobierz listę</span></button>
                     </div>
 
                     <div class="backup-card">
