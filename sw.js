@@ -1,8 +1,11 @@
 // Service worker: keeps the app working offline after the first visit.
 // It caches only the app's own files. It never sees the user's data, which stays in localStorage.
 // Strategy: answer from the cache at once, and refresh the cached copy from the network in the
-// background, so a new version arrives on the next visit without a manual cache bump.
-const CACHE_NAME = 'rachunek-sumienia-v2';
+// background, so most changes arrive on the next visit without changing CACHE_NAME.
+// That refresh goes file by file, so for a while index.html and a script can come from different
+// versions. Change CACHE_NAME when they depend on each other (for example renamed element ids):
+// the new worker then fetches all files together, and the old cache is deleted on activation.
+const CACHE_NAME = 'rachunek-sumienia-v3';
 
 // Every file index.html loads; tests/sw.test.js checks that this list is complete.
 const APP_FILES = [
@@ -18,7 +21,9 @@ const APP_FILES = [
 ];
 
 self.addEventListener('install', event => {
-    event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)));
+    // 'reload' skips the browser's HTTP cache, which could still hold an older copy of one file.
+    const requests = APP_FILES.map(file => new Request(file, { cache: 'reload' }));
+    event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(requests)));
 });
 
 self.addEventListener('activate', event => {

@@ -157,9 +157,20 @@
         }
 
         @media (max-width: 600px) {
+            .tabs {
+                flex-wrap: nowrap;
+                padding: 0 4px;
+            }
+            /* On a phone each tab is as wide as its label: equal widths cut "Examination" at 360 px. */
             .tab {
+                flex: 1 1 auto;
                 padding: 12px 4px 10px;
                 font-size: 15px;
+                min-width: 0;
+            }
+            .tab.tab-more {
+                padding-left: 8px;
+                padding-right: 8px;
             }
             body {
                 margin: 10px;
@@ -172,6 +183,13 @@
             }
             .content {
                 padding: 22px 18px;
+            }
+        }
+
+        /* The narrowest phones (320 px): smaller labels, so all four tabs fit in one row. */
+        @media (max-width: 359px) {
+            .tab {
+                font-size: 14px;
             }
         }
 
@@ -865,7 +883,7 @@
 
         <main class="content">
             <div id="storage-error" class="error-box" role="alert" hidden></div>
-            <!-- RACHUNEK: modlitwa, pytanie ze Słowa, zapis wpisu. Ocena czynu nie blokuje zapisu. -->
+            <!-- RACHUNEK: modlitwa, pytanie ze Słowa, zapis wpisu. Ocena (ciężki, powszedni, nie wiem) jest wymagana; panel „Pomóż mi ocenić” jest opcjonalny. -->
             <section id="rachunek" class="tab-section active">
                 <h3 data-i18n="exam.heading">Rachunek sumienia</h3>
                 <div class="guide-box prayer-box">
@@ -881,7 +899,7 @@
 
                 <div id="exam-start" class="exam-actions">
                     <button type="button" class="btn" id="open-entry-form" data-i18n="exam.write">Chcę coś zapisać</button>
-                    <button type="button" class="btn btn-quiet" id="finish-without-entry" data-i18n="exam.finish">Zakończ bez wpisu</button>
+                    <button type="button" class="btn btn-quiet" id="finish-examination" data-i18n="exam.finish">Zakończ bez wpisu</button>
                 </div>
 
                 <form id="sin-form" hidden>
@@ -897,7 +915,7 @@
                             <label class="choice"><input type="radio" name="severity" value="powszedni"> <span data-i18n="severity.venialChoice">🟡 Powszedni</span></label>
                             <label class="choice"><input type="radio" name="severity" value="wątpliwy"> <span data-i18n="severity.doubtfulChoice">🟠 Nie wiem – omówię z kapłanem</span></label>
                         </div>
-                        <p class="question-hint" data-i18n="add.severityHint">Ciężki: obowiązek spowiedzi (KKK 1457). Powszedni: spowiedź nie jest konieczna, ale Kościół gorąco ją zaleca (KKK 1458).</p>
+                        <p class="question-hint" data-i18n="add.severityHint">Ciężki: obowiązek spowiedzi (KKK 1457). Powszedni: spowiedź nie jest ściśle konieczna, ale Kościół gorąco ją zaleca (KKK 1458).</p>
                     </fieldset>
 
                     <div class="form-group" id="count-group" hidden>
@@ -916,8 +934,8 @@
                         </div>
 
                         <div class="question">
-                            <div class="question-title" data-i18n="check.q1">1. Czy działałeś świadomie?</div>
-                            <div class="question-options">
+                            <div class="question-title" id="question-consciousness" data-i18n="check.q1">1. Czy działałeś świadomie?</div>
+                            <div class="question-options" role="radiogroup" aria-labelledby="question-consciousness">
                                 <label class="question-option"><input type="radio" name="consciousness" value="yes"> <span data-i18n="answer.yes">Tak</span></label>
                                 <label class="question-option"><input type="radio" name="consciousness" value="no"> <span data-i18n="answer.noSleep">Nie (sen, choroba)</span></label>
                                 <label class="question-option"><input type="radio" name="consciousness" value="partial"> <span data-i18n="answer.partially">Częściowo</span></label>
@@ -925,8 +943,8 @@
                         </div>
 
                         <div class="question">
-                            <div class="question-title" data-i18n="check.q2">2. Czy mogłeś postąpić inaczej?</div>
-                            <div class="question-options">
+                            <div class="question-title" id="question-freedom" data-i18n="check.q2">2. Czy mogłeś postąpić inaczej?</div>
+                            <div class="question-options" role="radiogroup" aria-labelledby="question-freedom">
                                 <label class="question-option"><input type="radio" name="freedom" value="yes"> <span data-i18n="answer.yes">Tak</span></label>
                                 <label class="question-option"><input type="radio" name="freedom" value="no"> <span data-i18n="answer.noForced">Nie (przymus)</span></label>
                                 <label class="question-option"><input type="radio" name="freedom" value="limited"> <span data-i18n="answer.limited">Ograniczona wolność</span></label>
@@ -934,8 +952,8 @@
                         </div>
 
                         <div class="question">
-                            <div class="question-title" data-i18n="check.q3">3. Czy wiedziałeś, że to złe?</div>
-                            <div class="question-options">
+                            <div class="question-title" id="question-knowledge" data-i18n="check.q3">3. Czy wiedziałeś, że to złe?</div>
+                            <div class="question-options" role="radiogroup" aria-labelledby="question-knowledge">
                                 <label class="question-option"><input type="radio" name="knowledge" value="yes"> <span data-i18n="answer.yes">Tak</span></label>
                                 <label class="question-option"><input type="radio" name="knowledge" value="no"> <span data-i18n="answer.no">Nie</span></label>
                                 <label class="question-option"><input type="radio" name="knowledge" value="uncertain"> <span data-i18n="answer.hadDoubts">Miałem wątpliwości</span></label>
@@ -943,8 +961,8 @@
                         </div>
 
                         <div class="question">
-                            <div class="question-title" data-i18n="check.q4">4. Czy zgodziłeś się na to?</div>
-                            <div class="question-options">
+                            <div class="question-title" id="question-consent" data-i18n="check.q4">4. Czy zgodziłeś się na to?</div>
+                            <div class="question-options" role="radiogroup" aria-labelledby="question-consent">
                                 <label class="question-option"><input type="radio" name="consent" value="yes"> <span data-i18n="answer.yes">Tak</span></label>
                                 <label class="question-option"><input type="radio" name="consent" value="no"> <span data-i18n="answer.noInvoluntary">Nie, było mimowolne</span></label>
                                 <label class="question-option"><input type="radio" name="consent" value="partial"> <span data-i18n="answer.hesitated">Wahałem się</span></label>
@@ -952,9 +970,9 @@
                         </div>
 
                         <div class="question" id="matter-question">
-                            <div class="question-title" data-i18n="check.q5">5. Czy sprawa była poważna (materia ciężka)?</div>
+                            <div class="question-title" id="question-matter" data-i18n="check.q5">5. Czy sprawa była poważna (materia ciężka)?</div>
                             <p class="question-hint" data-i18n="check.q5Hint">Materię ciężką określa Dekalog (KKK 1858). Przykłady są w Przewodniku.</p>
-                            <div class="question-options">
+                            <div class="question-options" role="radiogroup" aria-labelledby="question-matter">
                                 <label class="question-option"><input type="radio" name="matter" value="yes"> <span data-i18n="answer.yes">Tak</span></label>
                                 <label class="question-option"><input type="radio" name="matter" value="no"> <span data-i18n="answer.no">Nie</span></label>
                                 <label class="question-option"><input type="radio" name="matter" value="unknown"> <span data-i18n="answer.dontKnow">Nie wiem</span></label>
@@ -1034,7 +1052,7 @@
                 <div id="confession-status"></div>
                 <div id="penance-reminders" aria-live="polite"></div>
 
-                <h4 data-i18n="confession.listTitle">Lista do spowiedzi</h4>
+                <h4 id="confession-list-title" tabindex="-1" data-i18n="confession.listTitle">Lista do spowiedzi</h4>
                 <p class="question-hint" data-i18n="confession.graveFirst">Grzechy ciężkie są pokazane jako pierwsze.</p>
                 <details class="more">
                     <summary data-i18n="confession.periodSummary">Okres listy</summary>
@@ -1166,14 +1184,14 @@
                         <span class="arrow" aria-hidden="true">▼</span>
                     </button>
                     <div id="about-usage" class="guide-content">
-                        <p data-i18n="about.usageIntro">Aplikacja składa się z kilku sekcji, do których można uzyskać dostęp poprzez menu nawigacyjne:</p>
+                        <p data-i18n="about.usageIntro">Aplikacja ma cztery zakładki:</p>
                         <ol>
                             <li><strong data-i18n="tab.exam">Rachunek</strong> – <span data-i18n="about.usageExam">Modlitwa, pytanie ze Słowa Bożego i zapis tego, co chcesz wyznać. „Pomóż mi ocenić” zadaje pytania o świadomość, zgodę i materię (KKK 1857). W razie wątpliwości omów sprawę z kapłanem.</span></li>
                             <li><strong data-i18n="tab.confession">Spowiedź</strong> – <span data-i18n="about.usageConfession">Lista do spowiedzi, data ostatniej spowiedzi, pokuta, naprawy, to, co powraca, i wpisy wyspowiadane.</span></li>
                             <li><strong data-i18n="tab.guide">Przewodnik</strong> – <span data-i18n="about.usageGuide">Przewodnik: materia ciężka, zależna od okoliczności i lekka, z numerami KKK</span></li>
                             <li><strong data-i18n="tab.more">Więcej</strong> – <span data-i18n="about.usageMore">Kopia zapasowa, prywatność, szyfrowanie i informacje o aplikacji.</span></li>
                         </ol>
-                        <p data-i18n="about.usageOutro">Zalecamy rozpoczęcie od Przewodnika. Pozycje z etykietą „wskazówka” to praktyka lub opinia, nie nauczanie Katechizmu.</p>
+                        <p data-i18n="about.usageOutro">Pozycje z etykietą „wskazówka” to praktyka lub opinia, nie nauczanie Katechizmu.</p>
                     </div>
                 </div>
 
@@ -1191,7 +1209,7 @@
                         </ul>
                         <h4 data-i18n="about.recommendationsTitle">Zalecenia bezpieczeństwa:</h4>
                         <ol>
-                            <li data-i18n="about.recommendation1">Regularnie twórz kopie zapasowe korzystając z zakładki Kopia zapasowa</li>
+                            <li data-i18n="about.recommendation1">Regularnie twórz kopie zapasowe w zakładce Więcej</li>
                             <li data-i18n="about.recommendation2">Przechowuj pliki kopii zapasowych w bezpiecznym miejscu</li>
                             <li data-i18n="about.recommendation3">Rozważ zabezpieczenie plików kopii zapasowych hasłem (np. w archiwum ZIP z hasłem)</li>
                             <li data-i18n="about.recommendation4">Na urządzeniach mobilnych zabezpiecz dostęp do przeglądarki</li>

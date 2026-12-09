@@ -136,7 +136,10 @@ const GuideData = (() => {
                 { id: 'c5-murder', matter: 'grave', kkk: '2268',
                     pl: 'Zabójstwo bezpośrednie i zamierzone',
                     en: 'Direct and intentional killing' },
-                { id: 'c5-suicide', matter: 'grave', kkk: '2280–2283',
+                // No "Zapisz w rachunku" link here (owner decision 2026-12-09): the item ends with a note
+                // for someone in crisis, and a quick "write it down" link right under it reads wrong.
+                // An entry is still possible through the form.
+                { id: 'c5-suicide', matter: 'grave', kkk: '2280–2283', offerWriteDown: false,
                     pl: 'Samobójstwo, współdziałanie w samobójstwie',
                     en: 'Suicide, cooperating in suicide',
                     notePl: 'Ciężkie zaburzenia psychiczne, strach lub cierpienie mogą zmniejszyć odpowiedzialność (KKK 2282). Kościół nie traci nadziei i modli się za tych, którzy odebrali sobie życie (KKK 2283). Jeśli myślisz o odebraniu sobie życia, porozmawiaj dziś z kimś bliskim, z lekarzem albo z kapłanem.',

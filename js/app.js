@@ -295,8 +295,9 @@ function guideItemHtml(item) {
     const reference = item.kkk ? ` <span class="kkk-ref">${t('guide.kkk')} ${escapeHtml(item.kkk)}</span>` : '';
     const tip = item.tip ? ` <span class="tip-badge" title="${escapeHtml(t('guide.tipTitle'))}">${t('guide.tip')}</span>` : '';
     const note = itemNote(item) ? `<small class="item-note">${escapeHtml(itemNote(item))}</small>` : '';
-    const write = `<button type="button" class="link-button" data-guide-item="${escapeHtml(item.id)}">${t('guide.writeDown')}</button>`;
-    return `<li>${escapeHtml(itemText(item))}${reference}${tip}${note} ${write}</li>`;
+    const write = item.offerWriteDown === false ? ''
+        : ` <button type="button" class="link-button" data-guide-item="${escapeHtml(item.id)}">${t('guide.writeDown')}</button>`;
+    return `<li>${escapeHtml(itemText(item))}${reference}${tip}${note}${write}</li>`;
 }
 
 // Opens the entry form about a guide item. The description and the assessment stay the user's own words.
@@ -398,8 +399,12 @@ function chosenSeverity() {
 }
 
 // The count is a hint for the confessor about grave sins, so it shows only for grave or doubtful entries.
+// A hidden field is also disabled: the browser cannot show its error, so an invalid hidden value would
+// block "Zapisz" without a word. A disabled field keeps its value in case the user switches back.
 function updateCountVisibility() {
-    document.getElementById('count-group').hidden = !SEVERITIES_WITH_COUNT.includes(chosenSeverity());
+    const hidden = !SEVERITIES_WITH_COUNT.includes(chosenSeverity());
+    document.getElementById('count-group').hidden = hidden;
+    document.getElementById('sin-count').disabled = hidden;
 }
 
 function openEntryForm() {
@@ -418,7 +423,7 @@ function entriesSavedDuringExamination() {
 }
 
 function updateFinishButton() {
-    const button = document.getElementById('finish-without-entry');
+    const button = document.getElementById('finish-examination');
     button.dataset.i18n = entriesSavedDuringExamination() ? 'exam.finishAfterSave' : 'exam.finish';
     button.textContent = t(button.dataset.i18n);
 }
@@ -624,7 +629,7 @@ function entryCardHtml(sin, number = null) {
     const facts = [commandmentAndDate(sin), kindAndCount(sin)].filter(Boolean).join(' • ');
     const hidden = isContentHidden(sin);
     return `
-        <article class="sin-item ${view.itemClass} ${sin.confessed ? 'confessed' : ''}">
+        <article class="sin-item ${view.itemClass} ${sin.confessed ? 'confessed' : ''}" data-entry-id="${escapeHtml(sin.id)}">
             <div class="sin-header">
                 <span class="sin-severity ${view.badgeClass}">${t(view.badge)}</span>
                 ${sin.cardinal ? `<span class="root-tag">${escapeHtml(cardinalName(sin.cardinal))}</span>` : ''}
@@ -667,10 +672,43 @@ function privateNoteHtml(sin, hidden) {
 function handleEntryClick(event) {
     const button = event.target.closest('button[data-action]');
     if (!button) return;
-    if (button.dataset.action === 'toggle-confessed') toggleConfessed(button.dataset.id);
-    if (button.dataset.action === 'delete') deleteSin(button.dataset.id);
-    if (button.dataset.action === 'toggle-repair') toggleRepair(button.dataset.id);
-    if (button.dataset.action === 'reveal') revealEntry(button.dataset.id);
+    const { action, id } = button.dataset;
+    if (action === 'toggle-confessed') toggleConfessed(id);
+    if (action === 'delete') deleteSin(id);
+    if (action === 'toggle-repair') toggleRepair(id);
+    if (action === 'reveal') revealEntry(id);
+    restoreFocusAfterEntryAction(event.currentTarget, action, id);
+}
+
+// The action draws the lists again, so the pressed button is gone and keyboard focus would fall to
+// the page start. Focus goes, in this order, to:
+// 1. the same button, if the entry is still in this list;
+// 2. the entry's "Opcje", if the entry is still there but the button is not (for example after "Pokaż");
+// 3. the same action on another entry, if it is visible (the next repair in the box of repairs);
+// 4. the summary of the archive, or the heading of the confession list.
+function restoreFocusAfterEntryAction(list, action, id) {
+    const sameButton = list.querySelector(`button[data-action="${action}"][data-id="${CSS.escape(id)}"]`);
+    if (sameButton) {
+        const options = sameButton.closest('details.entry-options');
+        if (options) options.open = true;
+        sameButton.focus();
+        return;
+    }
+    const card = list.querySelector(`[data-entry-id="${CSS.escape(id)}"]`);
+    if (card) {
+        card.querySelector('.entry-options summary').focus();
+        return;
+    }
+    // A button inside folded "Opcje" cannot take focus.
+    const sameActionVisible = [...list.querySelectorAll(`button[data-action="${action}"]`)]
+        .find(button => !button.closest('details:not([open])'));
+    if (sameActionVisible) {
+        sameActionVisible.focus();
+        return;
+    }
+    const archive = list.closest('details');
+    const heading = archive ? archive.querySelector('summary') : document.getElementById('confession-list-title');
+    heading.focus();
 }
 
 function repairText(repair) {
@@ -1004,7 +1042,8 @@ function exportForConfession() {
 
     listed.forEach((sin, index) => {
         const severityText = t(severityView(sin.severity).exportKey);
-        text += `${index + 1}. [${severityText}] ${sin.description}\n`;
+        const description = sin.redacted ? t('privacy.redacted') : sin.description;
+        text += `${index + 1}. [${severityText}] ${description}\n`;
         text += `   ${[commandmentAndDate(sin), kindAndCount(sin)].filter(Boolean).join(' • ')}\n`;
         if (sin.cardinal) text += `   ${t('export.cardinal')} ${cardinalName(sin.cardinal)}\n`;
         if (sin.context) text += `   ${t('export.context')} ${sin.context}\n`;
@@ -1099,7 +1138,7 @@ function bindEvents() {
     });
     document.getElementById('open-entry-form').addEventListener('click', openEntryForm);
     document.getElementById('cancel-entry').addEventListener('click', closeEntryForm);
-    document.getElementById('finish-without-entry').addEventListener('click', finishExamination);
+    document.getElementById('finish-examination').addEventListener('click', finishExamination);
     document.getElementById('check-button').addEventListener('click', verifyAction);
     ['confession-list', 'confessed-list', 'repairs-after-confession'].forEach(id => {
         document.getElementById(id).addEventListener('click', handleEntryClick);

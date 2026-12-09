@@ -286,7 +286,7 @@ const I18N = (() => {
             'exam.finishedAfterSave': 'Rachunek zakończony. Zapisane wpisy są w zakładce Spowiedź.',
             'add.more': 'Więcej szczegółów',
             'add.cancel': 'Anuluj',
-            'add.severityHint': 'Ciężki: obowiązek spowiedzi (KKK 1457). Powszedni: spowiedź nie jest konieczna, ale Kościół gorąco ją zaleca (KKK 1458).',
+            'add.severityHint': 'Ciężki: obowiązek spowiedzi (KKK 1457). Powszedni: spowiedź nie jest ściśle konieczna, ale Kościół gorąco ją zaleca (KKK 1458).',
             'severity.graveChoice': '🔴 Ciężki',
             'severity.venialChoice': '🟡 Powszedni',
             'severity.doubtfulChoice': '🟠 Nie wiem – omówię z kapłanem',
