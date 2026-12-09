@@ -9,9 +9,21 @@ const CARDINAL_VALUES = GuideData.ROOTS.map(root => root.value);
 
 const loaded = DataStore.loadEntries(localStorage);
 let sins = loaded.entries;
+// Confession log: [{date: 'YYYY-MM-DD', penanceDone: true | false | null}].
+let confessions = DataStore.loadConfessions(localStorage);
 
 function saveSins() {
     DataStore.saveEntries(localStorage, sins);
+}
+
+function saveConfessions() {
+    DataStore.saveConfessions(localStorage, confessions);
+}
+
+// The calendar day of the user, like the date field of an entry.
+function localDateString(date = new Date()) {
+    const pad = number => String(number).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 function findSin(sinId) {
@@ -518,13 +530,53 @@ function markAsConfessed() {
     }
 
     if (confirm(t('confession.confirmMark', { count: filteredSins.length }))) {
+        const confessedAt = new Date().toISOString();
         filteredSins.forEach(sin => {
             sin.confessed = true;
+            sin.confessedAt = confessedAt;
         });
         saveSins();
+        confessions.push({ date: localDateString(), penanceDone: null });
+        saveConfessions();
         updateDisplay();
         generateConfession();
-        alert(t('confession.marked'));
+        document.getElementById('penance-dialog').showModal();
+    }
+}
+
+// KKK 1459–1460: the penance answer for the newest confession.
+function answerPenance(done) {
+    const latest = confessions[confessions.length - 1];
+    if (latest) {
+        latest.penanceDone = done;
+        saveConfessions();
+    }
+    const dialog = document.getElementById('penance-dialog');
+    if (dialog.open) dialog.close();
+    updatePenanceReminders();
+}
+
+function updatePenanceReminders() {
+    const container = document.getElementById('penance-reminders');
+    container.innerHTML = confessions
+        .map((confession, index) => ({ confession, index }))
+        .filter(({ confession }) => confession.penanceDone === false)
+        .map(({ confession, index }) => `
+            <div class="penance-reminder">
+                ${t('penance.reminder', { date: escapeHtml(formatDate(confession.date)) })}
+                <button type="button" class="btn btn-small" data-penance-index="${index}">${t('penance.markDone')}</button>
+            </div>`)
+        .join('');
+}
+
+function handlePenanceReminderClick(event) {
+    const button = event.target.closest('button[data-penance-index]');
+    if (!button) return;
+    const confession = confessions[Number(button.dataset.penanceIndex)];
+    if (confession) {
+        confession.penanceDone = true;
+        saveConfessions();
+        updatePenanceReminders();
     }
 }
 
@@ -555,7 +607,7 @@ function todayStamp() {
 
 function exportData() {
     try {
-        const data = DataStore.buildBackup(sins, DataStore.loadConfessions(localStorage));
+        const data = DataStore.buildBackup(sins, confessions);
         downloadFile(JSON.stringify(data, null, 2), 'application/json', `backup-${todayStamp()}.json`);
         showSuccess(t('backup.exported'));
     } catch (error) {
@@ -580,7 +632,10 @@ function importData(event) {
         if (confirm(t('backup.confirmImport', { count: backup.entries.length }))) {
             sins = backup.entries;
             saveSins();
-            if (backup.confessions.length > 0) DataStore.saveConfessions(localStorage, backup.confessions);
+            if (backup.confessions.length > 0) {
+                confessions = backup.confessions;
+                saveConfessions();
+            }
             updateDisplay();
             const skippedNote = backup.skipped > 0 ? ` ${t('backup.skipped', { count: backup.skipped })}` : '';
             showSuccess(t('backup.imported', { count: backup.entries.length }) + skippedNote);
@@ -647,6 +702,7 @@ function updateDisplay() {
     updateStatistics();
     updateSinsList();
     updateDataInfo();
+    updatePenanceReminders();
 }
 
 function setLanguage(language) {
@@ -684,6 +740,12 @@ function bindEvents() {
     document.getElementById('sins-list').addEventListener('click', handleListClick);
     document.getElementById('generate-confession').addEventListener('click', generateConfession);
     document.getElementById('mark-confessed').addEventListener('click', markAsConfessed);
+    document.querySelectorAll('[data-penance]').forEach(button => {
+        button.addEventListener('click', () => answerPenance(button.dataset.penance === 'done'));
+    });
+    // Closing with Escape counts as "not yet", so the reminder stays.
+    document.getElementById('penance-dialog').addEventListener('cancel', () => answerPenance(false));
+    document.getElementById('penance-reminders').addEventListener('click', handlePenanceReminderClick);
     document.getElementById('export-data').addEventListener('click', exportData);
     document.getElementById('import-file').addEventListener('change', importData);
     document.getElementById('export-confession').addEventListener('click', exportForConfession);

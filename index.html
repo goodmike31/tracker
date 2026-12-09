@@ -127,6 +127,19 @@
         .tab-section.active {
             display: block;
         }
+        #penance-dialog {
+            border: none;
+            border-radius: 8px;
+            max-width: 360px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+        .penance-reminder {
+            background: #fff8e1;
+            border-left: 4px solid #e67e22;
+            border-radius: 5px;
+            padding: 10px 12px;
+            margin: 12px 0;
+        }
         .repair-fieldset {
             border: 1px solid #ddd;
             border-radius: 5px;
@@ -849,7 +862,14 @@
                 </div>
                 <button class="btn" id="generate-confession">📋 <span data-i18n="confession.generate">Wygeneruj listę</span></button>
                 <button class="btn" id="mark-confessed">✅ <span data-i18n="confession.markConfessed">Oznacz jako wyspowiadane</span></button>
+                <div id="penance-reminders" aria-live="polite"></div>
                 <div id="confession-list"></div>
+
+                <dialog id="penance-dialog" aria-labelledby="penance-question">
+                    <p id="penance-question" data-i18n="penance.question">Czy pokuta jest już wykonana? (KKK 1459–1460)</p>
+                    <button type="button" class="btn" data-penance="done" data-i18n="penance.done">Tak, wykonana</button>
+                    <button type="button" class="btn" data-penance="not-yet" data-i18n="penance.notYet">Jeszcze nie</button>
+                </dialog>
             </section>
 
             <!-- BACKUP -->
