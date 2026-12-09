@@ -295,7 +295,22 @@ function guideItemHtml(item) {
     const reference = item.kkk ? ` <span class="kkk-ref">${t('guide.kkk')} ${escapeHtml(item.kkk)}</span>` : '';
     const tip = item.tip ? ` <span class="tip-badge" title="${escapeHtml(t('guide.tipTitle'))}">${t('guide.tip')}</span>` : '';
     const note = itemNote(item) ? `<small class="item-note">${escapeHtml(itemNote(item))}</small>` : '';
-    return `<li>${escapeHtml(itemText(item))}${reference}${tip}${note}</li>`;
+    const write = `<button type="button" class="link-button" data-guide-item="${escapeHtml(item.id)}">${t('guide.writeDown')}</button>`;
+    return `<li>${escapeHtml(itemText(item))}${reference}${tip}${note} ${write}</li>`;
+}
+
+// Opens the entry form about a guide item. The description and the assessment stay the user's own words.
+function writeDownGuideItem(itemId) {
+    showTab('rachunek');
+    if (document.getElementById('sin-form').hidden) openEntryForm();
+    document.getElementById('check-item').value = itemId;
+    handleGuideItemChange();
+    document.getElementById('sin-description').focus();
+}
+
+function handleGuideClick(event) {
+    const button = event.target.closest('button[data-guide-item]');
+    if (button) writeDownGuideItem(button.dataset.guideItem);
 }
 
 function guideColumnsHtml(items) {
@@ -1036,6 +1051,7 @@ function bindEvents() {
         if (button) toggleGuideSection(button.dataset.toggle);
     });
     document.getElementById('check-item').addEventListener('change', handleGuideItemChange);
+    document.getElementById('guide-commandments').addEventListener('click', handleGuideClick);
     document.getElementById('sin-form').addEventListener('submit', handleSinFormSubmit);
     document.getElementById('sin-form').addEventListener('change', event => {
         if (event.target.name === 'severity') updateCountVisibility();

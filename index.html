@@ -804,6 +804,22 @@
             margin-left: 8px;
         }
 
+        /* A quiet text link at the end of a guide item: it must not look like a call to accuse oneself. */
+        .link-button {
+            background: none;
+            border: none;
+            padding: 0;
+            font: inherit;
+            font-size: 13px;
+            color: var(--accent);
+            text-decoration: underline;
+            cursor: pointer;
+        }
+        .link-button:focus-visible {
+            outline: 3px solid var(--focus);
+            outline-offset: 2px;
+        }
+
         /* Section headers are buttons so they work with the keyboard */
         button.guide-header {
             width: 100%;

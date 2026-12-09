@@ -213,6 +213,7 @@ const I18N = (() => {
             'guide.rootsHeading': 'Korzenie: siedem grzechów głównych (KKK 1866)',
             'guide.rootsIntro': 'Grzechy główne to wady, z których rodzą się inne grzechy. Nazwa wady nie mówi o ciężarze. Ciężar konkretnego czynu ocenia się według przykazania i trzech warunków (KKK 1857, 1858).',
             'guide.signs': 'Przejawy',
+            'guide.writeDown': 'Zapisz w rachunku',
             'guide.judgedAt': 'ocena: przykazanie {number}',
             'check.itemNone': '-- Nie ma na liście --',
 
@@ -504,6 +505,7 @@ const I18N = (() => {
             'guide.rootsHeading': 'Roots: the seven capital sins (CCC 1866)',
             'guide.rootsIntro': 'Capital sins are vices that give rise to other sins. The name of a vice says nothing about gravity. The gravity of a concrete act is judged by the commandment and the three conditions (CCC 1857, 1858).',
             'guide.signs': 'Signs',
+            'guide.writeDown': 'Write it down',
             'guide.judgedAt': 'judged under commandment {number}',
             'check.itemNone': '-- Not on the list --',
 
