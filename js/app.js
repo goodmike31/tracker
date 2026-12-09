@@ -303,8 +303,12 @@ function guideItemHtml(item) {
 function writeDownGuideItem(itemId) {
     showTab('rachunek');
     if (document.getElementById('sin-form').hidden) openEntryForm();
-    document.getElementById('check-item').value = itemId;
-    handleGuideItemChange();
+    const select = document.getElementById('check-item');
+    // Like the select's own "change" event: the same item again keeps the suggestion already used.
+    if (select.value !== itemId) {
+        select.value = itemId;
+        handleGuideItemChange();
+    }
     document.getElementById('sin-description').focus();
 }
 
@@ -405,16 +409,21 @@ function openEntryForm() {
     document.getElementById('sin-description').focus();
 }
 
-// Closing the form forgets everything in it, also the suggestion it would have saved.
-// True once an entry is saved, until the examination ends; the finish button must then not say "without an entry".
-let savedDuringExamination = false;
+// Ids of entries saved since the examination started. The finish button must not say "without an entry"
+// while one of them still exists; deleting, clearing or importing can remove them again.
+let idsSavedDuringExamination = [];
+
+function entriesSavedDuringExamination() {
+    return idsSavedDuringExamination.some(id => findSin(id));
+}
 
 function updateFinishButton() {
     const button = document.getElementById('finish-without-entry');
-    button.dataset.i18n = savedDuringExamination ? 'exam.finishAfterSave' : 'exam.finish';
+    button.dataset.i18n = entriesSavedDuringExamination() ? 'exam.finishAfterSave' : 'exam.finish';
     button.textContent = t(button.dataset.i18n);
 }
 
+// Closing the form forgets everything in it, also the suggestion it would have saved.
 function closeEntryForm() {
     const form = document.getElementById('sin-form');
     form.reset();
@@ -431,8 +440,8 @@ function closeEntryForm() {
 }
 
 function finishExamination() {
-    const message = savedDuringExamination ? t('exam.finishedAfterSave') : t('exam.finished');
-    savedDuringExamination = false;
+    const message = entriesSavedDuringExamination() ? t('exam.finishedAfterSave') : t('exam.finished');
+    idsSavedDuringExamination = [];
     closeEntryForm();
     showNotice(message);
 }
@@ -442,9 +451,10 @@ function handleSinFormSubmit(event) {
 
     const severity = chosenSeverity();
     const item = selectedGuideItem();
+    const id = Date.now();
     sins.push({
         ...DataStore.V2_DEFAULTS,
-        id: Date.now(),
+        id,
         description: document.getElementById('sin-description').value,
         date: document.getElementById('sin-date').value || localDateString(),
         severity,
@@ -461,7 +471,7 @@ function handleSinFormSubmit(event) {
         guideItemId: item ? item.id : null,
     });
     saveSins();
-    savedDuringExamination = true;
+    idsSavedDuringExamination.push(id);
     closeEntryForm();
     updateDisplay();
     // KKK 1385, 1415, 1457: said once, quietly, right where a grave sin is recorded.
@@ -513,6 +523,11 @@ function fillFromGuideItem(item) {
 
 // A suggestion was made for the previous item, so it must not stay on screen or go into the entry.
 function forgetSuggestion() {
+    const chosen = document.querySelector('input[name="severity"]:checked');
+    if (pendingCheck && chosen && chosen.value === pendingCheck.severity) {
+        chosen.checked = false;
+        updateCountVisibility();
+    }
     document.getElementById('verification-result').innerHTML = '';
     lastSuggestion = null;
     pendingCheck = null;
@@ -1037,6 +1052,7 @@ function closeError() {
 
 // "Mark as confessed" acts on the list as shown, so every change of the entries redraws the list.
 function updateDisplay() {
+    updateFinishButton();
     updateConfessionStatus();
     updatePenanceReminders();
     updateConfessionList();
