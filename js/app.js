@@ -49,19 +49,17 @@ function filterByPeriod(list, period) {
 
 // Fills the commandment and capital sin selects; keeps the current choice across language changes.
 function fillFormOptions() {
-    const commandmentSelect = document.getElementById('sin-commandment');
-    const cardinalSelect = document.getElementById('sin-cardinal');
-    const chosenCommandment = commandmentSelect.value;
-    const chosenCardinal = cardinalSelect.value;
+    ['sin-commandment', 'check-commandment'].forEach(id => {
+        fillSelect(document.getElementById(id), COMMANDMENT_NUMBERS, commandmentName);
+    });
+    fillSelect(document.getElementById('sin-cardinal'), CARDINAL_VALUES, cardinalName);
+}
 
-    commandmentSelect.querySelectorAll('option:not([value=""])').forEach(option => option.remove());
-    COMMANDMENT_NUMBERS.forEach(number => commandmentSelect.add(new Option(commandmentName(number), number)));
-
-    cardinalSelect.querySelectorAll('option:not([value=""])').forEach(option => option.remove());
-    CARDINAL_VALUES.forEach(value => cardinalSelect.add(new Option(cardinalName(value), value)));
-
-    commandmentSelect.value = chosenCommandment;
-    cardinalSelect.value = chosenCardinal;
+function fillSelect(select, values, labelFor) {
+    const chosen = select.value;
+    select.querySelectorAll('option:not([value=""])').forEach(option => option.remove());
+    values.forEach(value => select.add(new Option(labelFor(value), value)));
+    select.value = chosen;
 }
 
 // Tabs
@@ -102,18 +100,22 @@ function toggleGuideSection(sectionId) {
 function handleSinFormSubmit(event) {
     event.preventDefault();
 
+    const severity = document.getElementById('sin-severity').value;
     sins.push({
+        ...DataStore.V2_DEFAULTS,
         id: Date.now(),
         description: document.getElementById('sin-description').value,
         date: document.getElementById('sin-date').value,
-        severity: document.getElementById('sin-severity').value,
+        severity,
         commandment: document.getElementById('sin-commandment').value,
         cardinal: document.getElementById('sin-cardinal').value,
         context: document.getElementById('sin-context').value,
         confessed: false,
         createdAt: new Date().toISOString(),
+        checkResult: checkResultFor(severity),
     });
     saveSins();
+    pendingCheck = null;
 
     document.getElementById('sin-form').reset();
     document.getElementById('sin-date').valueAsDate = new Date();
@@ -123,39 +125,78 @@ function handleSinFormSubmit(event) {
 }
 
 // Check
+// The suggestion from "Check" that the next saved entry will carry, or null.
+let pendingCheck = null;
+
+const SUGGESTION_STYLE = {
+    grave: 'result-sin',
+    venial: 'result-venial',
+    doubtful: 'result-uncertain',
+    'venial-or-none': 'result-venial',
+};
+
+function checkedAnswer(name) {
+    return document.querySelector(`input[name="${name}"]:checked`)?.value;
+}
+
 function verifyAction() {
-    const answer = name => document.querySelector(`input[name="${name}"]:checked`)?.value;
-    const consciousness = answer('consciousness');
-    const freedom = answer('freedom');
-    const knowledge = answer('knowledge');
-    const consent = answer('consent');
-
     const resultContainer = document.getElementById('verification-result');
-
-    if (!consciousness || !freedom || !knowledge || !consent) {
+    const result = Decision.suggest({
+        consciousness: checkedAnswer('consciousness'),
+        freedom: checkedAnswer('freedom'),
+        knowledge: checkedAnswer('knowledge'),
+        consent: checkedAnswer('consent'),
+        matter: checkedAnswer('matter'),
+    });
+    if (!result) {
         resultContainer.innerHTML = `<div class="result result-uncertain">${t('check.answerAll')}</div>`;
         return;
     }
 
-    if (consciousness === 'no' || freedom === 'no' || knowledge === 'no' || consent === 'no') {
-        resultContainer.innerHTML = `
-            <div class="result result-no-sin">
-                ${t('result.noSinTitle')}<br>
-                ${t('result.noSinDetails')}
-            </div>`;
-    } else if (consciousness === 'partial' || freedom === 'limited' || knowledge === 'uncertain' || consent === 'partial') {
-        resultContainer.innerHTML = `
-            <div class="result result-uncertain">
-                ${t('result.possibleVenialTitle')}<br>
-                ${t('result.possibleVenialDetails')}
-            </div>`;
-    } else {
-        resultContainer.innerHTML = `
-            <div class="result result-sin">
-                ${t('result.sinTitle')}<br>
-                ${t('result.sinDetails')}
-            </div>`;
+    pendingCheck = { ...result, commandment: document.getElementById('check-commandment').value };
+    resultContainer.innerHTML = `
+        <div class="result ${SUGGESTION_STYLE[result.suggestion]}">
+            ${t(`suggestion.${result.suggestion}.title`)}
+            <p class="result-disclaimer">${t(`suggestion.${result.suggestion}.details`)}</p>
+            <p class="result-disclaimer"><em>${t('check.disclaimer')}</em></p>
+            <button type="button" class="btn" id="add-from-suggestion">${t('check.addFromSuggestion')}</button>
+        </div>
+    `;
+    document.getElementById('add-from-suggestion').addEventListener('click', addFromSuggestion);
+}
+
+// Opens "Add" with the suggested severity and the chosen commandment filled in.
+function addFromSuggestion() {
+    if (!pendingCheck) return;
+    document.getElementById('sin-severity').value = pendingCheck.severity;
+    if (pendingCheck.commandment) {
+        document.getElementById('sin-commandment').value = pendingCheck.commandment;
     }
+    showTab('dodaj');
+    document.getElementById('sin-description').focus();
+}
+
+// Stored with the entry. "overridden" says the user chose another severity than suggested.
+function checkResultFor(chosenSeverity) {
+    if (!pendingCheck) return null;
+    return {
+        suggestion: pendingCheck.suggestion,
+        matter: pendingCheck.matter,
+        knowledge: pendingCheck.knowledge,
+        consent: pendingCheck.consent,
+        overridden: chosenSeverity !== pendingCheck.severity,
+    };
+}
+
+// Severity values: 'ciężki' and 'powszedni' from v1, 'wątpliwy' from v2.
+const SEVERITY_VIEW = {
+    'ciężki': { itemClass: 'serious', badgeClass: 'severity-serious', badge: 'severity.graveBadge', icon: '🔴', exportKey: 'export.grave', order: 0 },
+    'wątpliwy': { itemClass: 'doubtful', badgeClass: 'severity-doubtful', badge: 'severity.doubtfulBadge', icon: '🟠', exportKey: 'export.doubtful', order: 1 },
+    powszedni: { itemClass: 'venial', badgeClass: 'severity-venial', badge: 'severity.venialBadge', icon: '🟡', exportKey: 'export.venial', order: 2 },
+};
+
+function severityView(severity) {
+    return SEVERITY_VIEW[severity] || SEVERITY_VIEW.powszedni;
 }
 
 // List
@@ -180,13 +221,11 @@ function updateSinsList() {
 
     let html = '';
     filteredSins.forEach(sin => {
-        const isGrave = sin.severity === 'ciężki';
+        const view = severityView(sin.severity);
         html += `
-            <div class="sin-item ${isGrave ? 'serious' : 'venial'} ${sin.confessed ? 'confessed' : ''}">
+            <div class="sin-item ${view.itemClass} ${sin.confessed ? 'confessed' : ''}">
                 <div class="sin-header">
-                    <span class="sin-severity ${isGrave ? 'severity-serious' : 'severity-venial'}">
-                        ${isGrave ? t('severity.graveBadge') : t('severity.venialBadge')}
-                    </span>
+                    <span class="sin-severity ${view.badgeClass}">${t(view.badge)}</span>
                     <span>${escapeHtml(formatDate(sin.date))}</span>
                 </div>
                 <div class="sin-description">${escapeHtml(sin.description)}</div>
@@ -258,12 +297,11 @@ function updateStatistics() {
 }
 
 // Confession
+// Grave first, then doubtful, then venial; newest first inside each group.
 function sortGraveFirst(list) {
-    return list.sort((a, b) => {
-        if (a.severity === 'ciężki' && b.severity === 'powszedni') return -1;
-        if (a.severity === 'powszedni' && b.severity === 'ciężki') return 1;
-        return new Date(b.date) - new Date(a.date);
-    });
+    return list.sort((a, b) =>
+        severityView(a.severity).order - severityView(b.severity).order
+        || new Date(b.date) - new Date(a.date));
 }
 
 function generateConfession() {
@@ -281,7 +319,7 @@ function generateConfession() {
     html += `<p><em>${t('confession.graveFirst')}</em></p>`;
 
     filteredSins.forEach((sin, index) => {
-        const severityIcon = sin.severity === 'ciężki' ? '🔴' : '🟡';
+        const severityIcon = severityView(sin.severity).icon;
         html += `
             <div class="confession-item">
                 <strong>${index + 1}. ${severityIcon} ${escapeHtml(sin.description)}</strong><br>
@@ -393,7 +431,7 @@ function exportForConfession() {
     text += `${t('export.total')} ${unconfessedSins.length}\n\n`;
 
     sortGraveFirst(unconfessedSins).forEach((sin, index) => {
-        const severityText = sin.severity === 'ciężki' ? t('export.grave') : t('export.venial');
+        const severityText = t(severityView(sin.severity).exportKey);
         text += `${index + 1}. [${severityText}] ${sin.description}\n`;
         text += `   ${commandmentName(sin.commandment)} - ${formatDate(sin.date)}\n`;
         if (sin.cardinal) text += `   ${t('export.cardinal')} ${cardinalName(sin.cardinal)}\n`;
@@ -446,6 +484,7 @@ function setLanguage(language) {
     localStorage.setItem('preferredLanguage', language);
     fillFormOptions();
     document.getElementById('verification-result').innerHTML = '';
+    pendingCheck = null;
     updateDisplay();
 }
 
