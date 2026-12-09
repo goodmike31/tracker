@@ -164,3 +164,25 @@ test('v2 fields from an imported file get the types the screens expect', () => {
     assert.deepEqual(bad.repair, { whom: '', what: 'call mum', status: 'todo' });
     assert.equal(DataStore.normalizeEntries([{ repair: 42 }]).entries[0].repair, null);
 });
+
+test('redactEntry erases what the user wrote, keeps the facts and a repair still to do', () => {
+    const entry = DataStore.normalizeEntry({
+        id: 1, description: 'opis', context: 'okoliczności', resolution: 'postanowienie', date: '2026-12-01',
+        severity: 'ciężki', commandment: '7', cardinal: 'chciwość', kind: 'deed', count: 2,
+        confessed: true, confessedAt: '2026-12-09T10:00:00.000Z',
+        repair: { whom: 'Sąsiad', what: 'oddać wiertarkę', status: 'todo' },
+    });
+    const redacted = DataStore.redactEntry(entry);
+    assert.equal(redacted.description, '');
+    assert.equal(redacted.context, '');
+    assert.equal(redacted.resolution, null);
+    assert.equal(redacted.redacted, true);
+    assert.deepEqual(redacted.repair, entry.repair);
+    ['id', 'date', 'severity', 'commandment', 'cardinal', 'kind', 'count', 'confessed', 'confessedAt'].forEach(field => {
+        assert.deepEqual(redacted[field], entry[field], field);
+    });
+    assert.equal(entry.description, 'opis', 'the original object is not changed');
+
+    const done = DataStore.redactEntry({ ...entry, repair: { whom: 'X', what: 'Y', status: 'done' } });
+    assert.equal(done.repair, null);
+});

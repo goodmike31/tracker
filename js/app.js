@@ -23,6 +23,12 @@ function isContentHidden(sin) {
     return settings.hideContent && !revealedIds.has(String(sin.id));
 }
 
+// Description for the list and the confession: hidden, erased after confession, or the text.
+function descriptionHtml(sin) {
+    if (sin.redacted) return `<em>${t('privacy.redacted')}</em>`;
+    return isContentHidden(sin) ? hiddenContentHtml(sin) : escapeHtml(sin.description);
+}
+
 function hiddenContentHtml(sin) {
     return `<em>${t('privacy.hidden')}</em> <button type="button" class="btn btn-small" data-action="reveal" data-id="${escapeHtml(sin.id)}">${t('privacy.show')}</button>`;
 }
@@ -530,7 +536,7 @@ function updateSinsList() {
                     <span class="sin-severity ${view.badgeClass}">${t(view.badge)}</span>
                     <span>${escapeHtml(formatDate(sin.date))}</span>
                 </div>
-                <div class="sin-description">${isContentHidden(sin) ? hiddenContentHtml(sin) : escapeHtml(sin.description)}</div>
+                <div class="sin-description">${descriptionHtml(sin)}</div>
                 <div class="sin-details">
                     <strong>${t('list.commandmentLabel')}</strong> ${escapeHtml(commandmentName(sin.commandment))}<br>
                     ${sin.cardinal ? `<strong>${t('list.cardinalLabel')}</strong> <span class="root-tag">${escapeHtml(cardinalName(sin.cardinal))}</span><br>` : ''}
@@ -665,7 +671,7 @@ function generateConfession() {
         const severityIcon = severityView(sin.severity).icon;
         html += `
             <div class="confession-item">
-                <strong>${index + 1}. ${severityIcon} ${isContentHidden(sin) ? hiddenContentHtml(sin) : escapeHtml(sin.description)}</strong><br>
+                <strong>${index + 1}. ${severityIcon} ${descriptionHtml(sin)}</strong><br>
                 <small>
                     ${escapeHtml(commandmentName(sin.commandment))} • ${escapeHtml(formatDate(sin.date))}
                     ${kindAndCount(sin) ? ` • ${escapeHtml(kindAndCount(sin))}` : ''}
@@ -699,6 +705,10 @@ function markAsConfessed() {
             sin.confessed = true;
             sin.confessedAt = confessedAt;
         });
+        if (settings.eraseAfterConfession && confirm(t('privacy.confirmErase', { count: filteredSins.length }))) {
+            const confessedIds = new Set(filteredSins.map(sin => String(sin.id)));
+            sins = sins.map(sin => (confessedIds.has(String(sin.id)) ? DataStore.redactEntry(sin) : sin));
+        }
         saveSins();
         confessions.push({ date: localDateString(), penanceDone: null });
         saveConfessions();
@@ -970,6 +980,12 @@ function bindEvents() {
     const hideContentBox = document.getElementById('setting-hide-content');
     hideContentBox.checked = settings.hideContent;
     hideContentBox.addEventListener('change', () => setHideContent(hideContentBox.checked));
+    const eraseBox = document.getElementById('setting-erase-after-confession');
+    eraseBox.checked = settings.eraseAfterConfession;
+    eraseBox.addEventListener('change', () => {
+        settings.eraseAfterConfession = eraseBox.checked;
+        saveSettings();
+    });
     document.getElementById('unlock-form').addEventListener('submit', unlockVault);
     document.getElementById('forgot-password').addEventListener('click', forgotPassword);
     document.getElementById('enable-encryption-form').addEventListener('submit', enableEncryption);

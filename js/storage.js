@@ -84,6 +84,20 @@ const DataStore = (() => {
         return entry;
     }
 
+    // Point j: after confession, erase what the user wrote and keep the facts.
+    // Kept: date, commandment, root, kind, count, severity, confessedAt. A repair still to do stays
+    // whole, because the duty to make amends remains after absolution (KKK 1459).
+    function redactEntry(entry) {
+        return {
+            ...entry,
+            description: '',
+            context: '',
+            resolution: null,
+            repair: entry.repair && entry.repair.status === 'todo' ? entry.repair : null,
+            redacted: true,
+        };
+    }
+
     function normalizeRepair(repair) {
         // Plain text is kept as "what", so nothing typed by the user is lost.
         if (typeof repair === 'string' && repair !== '') return { whom: '', what: repair, status: 'todo' };
@@ -212,6 +226,7 @@ const DataStore = (() => {
         normalizeEntry,
         normalizeEntries,
         normalizeConfessions,
+        redactEntry,
         loadEntries,
         saveEntries,
         loadConfessions,
