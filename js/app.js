@@ -1,14 +1,27 @@
-// Screen logic of the app. Data lives in localStorage under the key 'sins'.
+// Screen logic of the app. Data lives in localStorage; DataStore owns its format.
 const t = I18N.t;
+const escapeHtml = DataStore.escapeHtml;
 
 const COMMANDMENT_NUMBERS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
 // Stored values of the capital sin field. They stay in Polish for compatibility with old data.
 const CARDINAL_VALUES = ['pycha', 'chciwość', 'nieczystość', 'zazdrość', 'obżarstwo', 'gniew', 'lenistwo'];
 
-let sins = JSON.parse(localStorage.getItem('sins')) || [];
+const loaded = DataStore.loadEntries(localStorage);
+let sins = loaded.entries;
 
 function saveSins() {
-    localStorage.setItem('sins', JSON.stringify(sins));
+    DataStore.saveEntries(localStorage, sins);
+}
+
+function findSin(sinId) {
+    return sins.find(sin => String(sin.id) === String(sinId));
+}
+
+function showStorageError() {
+    if (!loaded.error) return;
+    const box = document.getElementById('storage-error');
+    box.textContent = t('storage.unreadable', { key: loaded.backupKey });
+    box.style.display = 'block';
 }
 
 function commandmentName(number) {
@@ -174,18 +187,18 @@ function updateSinsList() {
                     <span class="sin-severity ${isGrave ? 'severity-serious' : 'severity-venial'}">
                         ${isGrave ? t('severity.graveBadge') : t('severity.venialBadge')}
                     </span>
-                    <span>${formatDate(sin.date)}</span>
+                    <span>${escapeHtml(formatDate(sin.date))}</span>
                 </div>
-                <div class="sin-description">${sin.description}</div>
+                <div class="sin-description">${escapeHtml(sin.description)}</div>
                 <div class="sin-details">
-                    <strong>${t('list.commandmentLabel')}</strong> ${commandmentName(sin.commandment)}<br>
-                    ${sin.cardinal ? `<strong>${t('list.cardinalLabel')}</strong> ${cardinalName(sin.cardinal)}<br>` : ''}
-                    ${sin.context ? `<strong>${t('list.contextLabel')}</strong> ${sin.context}<br>` : ''}
+                    <strong>${t('list.commandmentLabel')}</strong> ${escapeHtml(commandmentName(sin.commandment))}<br>
+                    ${sin.cardinal ? `<strong>${t('list.cardinalLabel')}</strong> ${escapeHtml(cardinalName(sin.cardinal))}<br>` : ''}
+                    ${sin.context ? `<strong>${t('list.contextLabel')}</strong> ${escapeHtml(sin.context)}<br>` : ''}
                     <strong>${t('list.statusLabel')}</strong> ${sin.confessed ? t('list.confessedOne') : t('list.unconfessedOne')}
                 </div>
                 <div class="sin-actions">
-                    <button class="btn btn-small" onclick="toggleConfessed(${sin.id})">${sin.confessed ? t('list.undoConfessed') : t('list.markConfessed')}</button>
-                    <button class="btn btn-small btn-danger" onclick="deleteSin(${sin.id})">${t('list.delete')}</button>
+                    <button class="btn btn-small" data-action="toggle-confessed" data-id="${escapeHtml(sin.id)}">${sin.confessed ? t('list.undoConfessed') : t('list.markConfessed')}</button>
+                    <button class="btn btn-small btn-danger" data-action="delete" data-id="${escapeHtml(sin.id)}">${t('list.delete')}</button>
                 </div>
             </div>
         `;
@@ -194,8 +207,15 @@ function updateSinsList() {
     container.innerHTML = html;
 }
 
+function handleListClick(event) {
+    const button = event.target.closest('button[data-action]');
+    if (!button) return;
+    if (button.dataset.action === 'toggle-confessed') toggleConfessed(button.dataset.id);
+    if (button.dataset.action === 'delete') deleteSin(button.dataset.id);
+}
+
 function toggleConfessed(sinId) {
-    const sin = sins.find(candidate => candidate.id === sinId);
+    const sin = findSin(sinId);
     if (sin) {
         sin.confessed = !sin.confessed;
         saveSins();
@@ -205,7 +225,7 @@ function toggleConfessed(sinId) {
 
 function deleteSin(sinId) {
     if (confirm(t('list.confirmDelete'))) {
-        sins = sins.filter(sin => sin.id !== sinId);
+        sins = sins.filter(sin => String(sin.id) !== String(sinId));
         saveSins();
         updateDisplay();
     }
@@ -264,11 +284,11 @@ function generateConfession() {
         const severityIcon = sin.severity === 'ciężki' ? '🔴' : '🟡';
         html += `
             <div class="confession-item">
-                <strong>${index + 1}. ${severityIcon} ${sin.description}</strong><br>
+                <strong>${index + 1}. ${severityIcon} ${escapeHtml(sin.description)}</strong><br>
                 <small>
-                    ${commandmentName(sin.commandment)} • ${formatDate(sin.date)}
-                    ${sin.cardinal ? ` • ${cardinalName(sin.cardinal)}` : ''}
-                    ${sin.context ? `<br>${t('confession.contextLabel')} ${sin.context}` : ''}
+                    ${escapeHtml(commandmentName(sin.commandment))} • ${escapeHtml(formatDate(sin.date))}
+                    ${sin.cardinal ? ` • ${escapeHtml(cardinalName(sin.cardinal))}` : ''}
+                    ${sin.context ? `<br>${t('confession.contextLabel')} ${escapeHtml(sin.context)}` : ''}
                 </small>
             </div>
         `;
@@ -325,7 +345,7 @@ function todayStamp() {
 
 function exportData() {
     try {
-        const data = { sins, exportDate: new Date().toISOString(), version: '1.0' };
+        const data = DataStore.buildBackup(sins, DataStore.loadConfessions(localStorage));
         downloadFile(JSON.stringify(data, null, 2), 'application/json', `backup-${todayStamp()}.json`);
         showSuccess(t('backup.exported'));
     } catch (error) {
@@ -339,22 +359,26 @@ function importData(event) {
 
     const reader = new FileReader();
     reader.onload = function (loadEvent) {
+        let backup;
         try {
-            const data = JSON.parse(loadEvent.target.result);
-            if (!data.sins || !Array.isArray(data.sins)) {
-                throw new Error(t('backup.invalidFormat'));
-            }
-            if (confirm(t('backup.confirmImport', { count: data.sins.length }))) {
-                sins = data.sins;
-                saveSins();
-                updateDisplay();
-                showSuccess(t('backup.imported', { count: data.sins.length }));
-            }
+            backup = DataStore.parseBackup(loadEvent.target.result);
         } catch (error) {
-            showError(t('backup.importFailed', { message: error.message }));
+            const reasons = { 'invalid-json': 'backup.invalidJson', 'invalid-format': 'backup.invalidFormat', 'newer-version': 'backup.newerVersion' };
+            showError(t('backup.importFailed', { message: t(reasons[error.code] || 'backup.invalidFormat') }));
+            return;
+        }
+        if (confirm(t('backup.confirmImport', { count: backup.entries.length }))) {
+            sins = backup.entries;
+            saveSins();
+            if (backup.confessions.length > 0) DataStore.saveConfessions(localStorage, backup.confessions);
+            updateDisplay();
+            const skippedNote = backup.skipped > 0 ? ` ${t('backup.skipped', { count: backup.skipped })}` : '';
+            showSuccess(t('backup.imported', { count: backup.entries.length }) + skippedNote);
         }
     };
     reader.readAsText(file);
+    // Allow choosing the same file again later.
+    event.target.value = '';
 }
 
 function exportForConfession() {
@@ -439,6 +463,7 @@ function bindEvents() {
     document.getElementById('check-button').addEventListener('click', verifyAction);
     document.getElementById('filter-period').addEventListener('change', updateSinsList);
     document.getElementById('filter-confessed').addEventListener('change', updateSinsList);
+    document.getElementById('sins-list').addEventListener('click', handleListClick);
     document.getElementById('generate-confession').addEventListener('click', generateConfession);
     document.getElementById('mark-confessed').addEventListener('click', markAsConfessed);
     document.getElementById('export-data').addEventListener('click', exportData);
@@ -451,4 +476,5 @@ document.addEventListener('DOMContentLoaded', () => {
     bindEvents();
     document.getElementById('sin-date').valueAsDate = new Date();
     setLanguage(localStorage.getItem('preferredLanguage') || 'pl');
+    showStorageError();
 });
