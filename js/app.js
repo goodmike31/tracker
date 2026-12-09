@@ -572,6 +572,22 @@ function answerPenance(done) {
     updatePenanceReminders();
 }
 
+// One question per day; "Another question" moves to the next one.
+let scriptureIndex = Math.floor(Date.now() / 86400000) % GuideData.SCRIPTURE_QUESTIONS.length;
+
+function showScriptureQuestion() {
+    const question = GuideData.SCRIPTURE_QUESTIONS[scriptureIndex];
+    const english = I18N.getLanguage() === 'en';
+    const reference = english ? question.refEn : question.refPl;
+    document.getElementById('scripture-question').textContent =
+        `${t('scripture.read', { reference })} ${english ? question.en : question.pl}`;
+}
+
+function nextScriptureQuestion() {
+    scriptureIndex = (scriptureIndex + 1) % GuideData.SCRIPTURE_QUESTIONS.length;
+    showScriptureQuestion();
+}
+
 function lastConfessionDate() {
     return confessions.map(confession => confession.date).sort().pop() || null;
 }
@@ -777,6 +793,7 @@ function setLanguage(language) {
     fillCheckItems();
     renderGuide();
     renderRoots();
+    showScriptureQuestion();
     document.getElementById('verification-result').innerHTML = '';
     pendingCheck = null;
     updateDisplay();
@@ -809,6 +826,7 @@ function bindEvents() {
     document.getElementById('penance-dialog').addEventListener('cancel', () => answerPenance(false));
     document.getElementById('penance-reminders').addEventListener('click', handlePenanceReminderClick);
     document.getElementById('save-confession-date').addEventListener('click', saveManualConfessionDate);
+    document.getElementById('next-scripture').addEventListener('click', nextScriptureQuestion);
     document.getElementById('confession-period').addEventListener('change', () => {
         generatedConfessionIds = null;
         document.getElementById('confession-list').innerHTML = '';

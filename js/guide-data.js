@@ -419,6 +419,42 @@ const GuideData = (() => {
         },
     ];
 
+    // Examination of conscience in the light of the Word of God (KKK 1454): the Decalogue,
+    // the Sermon on the Mount and the apostolic teaching. A reference and a question only;
+    // no quotation, because Bible translations are copyrighted and not checked here.
+    const SCRIPTURE_QUESTIONS = [
+        { refPl: 'Wj 20,1-17', refEn: 'Ex 20:1-17',
+            pl: 'Które przykazanie było mi najtrudniej zachować od ostatniej spowiedzi?',
+            en: 'Which commandment has been hardest for me to keep since my last confession?' },
+        { refPl: 'Mt 5,3-12', refEn: 'Matt 5:3-12',
+            pl: 'Które błogosławieństwo jest dziś dla mnie wezwaniem?',
+            en: 'Which beatitude is a call to me today?' },
+        { refPl: 'Mt 5,21-24', refEn: 'Matt 5:21-24',
+            pl: 'Czy jest ktoś, z kim mam się pojednać?',
+            en: 'Is there someone I need to be reconciled with?' },
+        { refPl: 'Mt 6,1-6', refEn: 'Matt 6:1-6',
+            pl: 'Czy robię dobro po to, żeby inni to widzieli?',
+            en: 'Do I do good so that others will see it?' },
+        { refPl: 'Mt 7,1-5', refEn: 'Matt 7:1-5',
+            pl: 'Kogo osądzam, nie widząc własnych win?',
+            en: 'Whom do I judge without seeing my own faults?' },
+        { refPl: 'Rz 12,9-21', refEn: 'Rom 12:9-21',
+            pl: 'Czy na zło odpowiadam dobrem?',
+            en: 'Do I answer evil with good?' },
+        { refPl: '1 Kor 13,4-7', refEn: '1 Cor 13:4-7',
+            pl: 'Której cechy miłości najmniej widać w moich słowach i czynach?',
+            en: 'Which mark of love is least visible in my words and deeds?' },
+        { refPl: 'Ga 5,22-23', refEn: 'Gal 5:22-23',
+            pl: 'Którego owocu Ducha najbardziej mi brakuje?',
+            en: 'Which fruit of the Spirit do I lack most?' },
+        { refPl: 'Ef 4,25-32', refEn: 'Eph 4:25-32',
+            pl: 'Czy mówię prawdę i umiem przebaczać?',
+            en: 'Do I speak the truth and forgive?' },
+        { refPl: 'Jk 3,2-10', refEn: 'Jas 3:2-10',
+            pl: 'Czy moje słowa budują, czy ranią?',
+            en: 'Do my words build up or wound?' },
+    ];
+
     const ITEMS_BY_ID = new Map();
     COMMANDMENTS.forEach(commandment => commandment.items.forEach(item => {
         ITEMS_BY_ID.set(item.id, { ...item, commandment: commandment.number });
@@ -433,7 +469,7 @@ const GuideData = (() => {
         return [...ITEMS_BY_ID.values()];
     }
 
-    return { MATTERS, COMMANDMENTS, ROOTS, findItem, allItems };
+    return { MATTERS, COMMANDMENTS, ROOTS, SCRIPTURE_QUESTIONS, findItem, allItems };
 })();
 
 if (typeof module !== 'undefined') module.exports = GuideData;

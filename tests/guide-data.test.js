@@ -90,3 +90,12 @@ test('root hints on guide items name an existing root', () => {
         assert.ok(rootValues.includes(item.root), item.id);
     });
 });
+
+test('scripture questions: a reference and a question in both languages, no quotation', () => {
+    assert.ok(GuideData.SCRIPTURE_QUESTIONS.length >= 7);
+    GuideData.SCRIPTURE_QUESTIONS.forEach(question => {
+        assert.match(question.refPl, /^\d?\s?[A-ZŁ][a-z]* \d+,\d+-\d+$/, question.refPl);
+        assert.match(question.refEn, /^\d?\s?[A-Z][a-z]* \d+:\d+-\d+$/, question.refEn);
+        assert.ok(question.pl.endsWith('?') && question.en.endsWith('?'), question.refPl);
+    });
+});
