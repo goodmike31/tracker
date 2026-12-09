@@ -133,6 +133,21 @@
             max-width: 360px;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
         }
+        .status-box {
+            border-radius: 5px;
+            padding: 10px 12px;
+            margin: 10px 0;
+            border-left: 4px solid #1976d2;
+            background: #e3f2fd;
+        }
+        .status-box.status-warning {
+            border-left-color: #c62828;
+            background: #ffebee;
+        }
+        .status-box.status-doubtful {
+            border-left-color: #e67e22;
+            background: #fff8e1;
+        }
         .penance-reminder {
             background: #fff8e1;
             border-left: 4px solid #e67e22;
@@ -851,14 +866,21 @@
             <!-- SPOWIEDŹ -->
             <section id="spowiedz" class="tab-section">
                 <h3>🙏 <span data-i18n="confession.heading">Przygotowanie do spowiedzi</span></h3>
+                <div id="confession-status"></div>
+                <div class="form-group">
+                    <label for="manual-confession-date" data-i18n="confession.manualDate">Data spowiedzi (jeśli nie zapisała się w aplikacji):</label>
+                    <input type="date" id="manual-confession-date">
+                    <button type="button" class="btn btn-small" id="save-confession-date" data-i18n="confession.saveDate">Zapisz datę</button>
+                </div>
                 <div class="form-group">
                     <label for="confession-period" data-i18n="confession.period">Okres:</label>
                     <select id="confession-period">
+                        <option value="all" data-i18n="period.allUnconfessed" selected>Wszystkie niewyspowiadane</option>
                         <option value="7" data-i18n="period.7">Ostatnie 7 dni</option>
                         <option value="30" data-i18n="period.30">Ostatnie 30 dni</option>
                         <option value="90" data-i18n="period.90">Ostatnie 3 miesiące</option>
-                        <option value="all" data-i18n="period.allUnconfessed">Wszystkie niewyspowiadane</option>
                     </select>
+                    <p class="question-hint" data-i18n="confession.alwaysListed">Grzechy ciężkie i wątpliwe są na liście zawsze, niezależnie od okresu (KKK 1456).</p>
                 </div>
                 <button class="btn" id="generate-confession">📋 <span data-i18n="confession.generate">Wygeneruj listę</span></button>
                 <button class="btn" id="mark-confessed">✅ <span data-i18n="confession.markConfessed">Oznacz jako wyspowiadane</span></button>

@@ -486,10 +486,22 @@ function sortGraveFirst(list) {
         || new Date(b.date) - new Date(a.date));
 }
 
+// Ids of the entries on the generated list; "Mark as confessed" applies to exactly these.
+let generatedConfessionIds = null;
+
+// KKK 1456: all mortal sins must be confessed, so grave and doubtful entries ignore the period.
+function confessionCandidates(period) {
+    const unconfessed = sins.filter(sin => !sin.confessed);
+    const inPeriod = new Set(filterByPeriod(unconfessed, period));
+    return sortGraveFirst(unconfessed.filter(sin =>
+        inPeriod.has(sin) || sin.severity === 'ciężki' || sin.severity === 'wątpliwy'));
+}
+
 function generateConfession() {
     const period = document.getElementById('confession-period').value;
     const container = document.getElementById('confession-list');
-    const filteredSins = sortGraveFirst(filterByPeriod(sins.filter(sin => !sin.confessed), period));
+    const filteredSins = confessionCandidates(period);
+    generatedConfessionIds = filteredSins.map(sin => String(sin.id));
 
     if (filteredSins.length === 0) {
         container.innerHTML = `<div class="confession-list"><p>${t('confession.empty')}</p></div>`;
@@ -521,8 +533,11 @@ function generateConfession() {
 }
 
 function markAsConfessed() {
-    const period = document.getElementById('confession-period').value;
-    const filteredSins = filterByPeriod(sins.filter(sin => !sin.confessed), period);
+    if (generatedConfessionIds === null) {
+        alert(t('confession.generateFirst'));
+        return;
+    }
+    const filteredSins = sins.filter(sin => !sin.confessed && generatedConfessionIds.includes(String(sin.id)));
 
     if (filteredSins.length === 0) {
         alert(t('confession.noneToMark'));
@@ -540,6 +555,7 @@ function markAsConfessed() {
         saveConfessions();
         updateDisplay();
         generateConfession();
+        generatedConfessionIds = null;
         document.getElementById('penance-dialog').showModal();
     }
 }
@@ -554,6 +570,51 @@ function answerPenance(done) {
     const dialog = document.getElementById('penance-dialog');
     if (dialog.open) dialog.close();
     updatePenanceReminders();
+}
+
+function lastConfessionDate() {
+    return confessions.map(confession => confession.date).sort().pop() || null;
+}
+
+function daysSince(dateString) {
+    const then = new Date(`${dateString}T00:00:00`);
+    return Math.floor((new Date() - then) / 86400000);
+}
+
+function statusBox(text, variant = '') {
+    return `<div class="status-box ${variant}">${text}</div>`;
+}
+
+// Last confession, the annual precept (KKK 1457, 2042) and the Communion warning (KKK 1385, 1415, 1457).
+function updateConfessionStatus() {
+    const boxes = [];
+    const lastDate = lastConfessionDate();
+    boxes.push(statusBox(lastDate
+        ? t('confession.lastDate', { date: escapeHtml(formatDate(lastDate)) })
+        : t('confession.noDate')));
+    if (!lastDate || daysSince(lastDate) > 365) boxes.push(statusBox(t('confession.annual')));
+
+    const unconfessed = sins.filter(sin => !sin.confessed);
+    if (unconfessed.some(sin => sin.severity === 'ciężki')) {
+        boxes.push(statusBox(t('confession.graveWarning'), 'status-warning'));
+    }
+    if (unconfessed.some(sin => sin.severity === 'wątpliwy')) {
+        boxes.push(statusBox(t('confession.doubtfulNote'), 'status-doubtful'));
+    }
+    document.getElementById('confession-status').innerHTML = boxes.join('');
+}
+
+function saveManualConfessionDate() {
+    const input = document.getElementById('manual-confession-date');
+    if (!input.value || input.value > localDateString()) {
+        alert(t('confession.invalidDate'));
+        return;
+    }
+    confessions.push({ date: input.value, penanceDone: null });
+    saveConfessions();
+    input.value = '';
+    updateConfessionStatus();
+    alert(t('confession.dateSaved'));
 }
 
 function updatePenanceReminders() {
@@ -703,6 +764,7 @@ function updateDisplay() {
     updateSinsList();
     updateDataInfo();
     updatePenanceReminders();
+    updateConfessionStatus();
 }
 
 function setLanguage(language) {
@@ -746,6 +808,11 @@ function bindEvents() {
     // Closing with Escape counts as "not yet", so the reminder stays.
     document.getElementById('penance-dialog').addEventListener('cancel', () => answerPenance(false));
     document.getElementById('penance-reminders').addEventListener('click', handlePenanceReminderClick);
+    document.getElementById('save-confession-date').addEventListener('click', saveManualConfessionDate);
+    document.getElementById('confession-period').addEventListener('change', () => {
+        generatedConfessionIds = null;
+        document.getElementById('confession-list').innerHTML = '';
+    });
     document.getElementById('export-data').addEventListener('click', exportData);
     document.getElementById('import-file').addEventListener('change', importData);
     document.getElementById('export-confession').addEventListener('click', exportForConfession);
