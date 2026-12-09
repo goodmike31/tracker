@@ -360,6 +360,52 @@
             background: #fff3e0;
             border-left-color: #ff9800;
         }
+        [hidden] {
+            display: none !important;
+        }
+        .sin-type.matter-columns {
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        }
+        .sin-depends {
+            background: #fff8e1;
+            border-left-color: #e67e22;
+        }
+        .sin-light-matter {
+            background: #e8f5e9;
+            border-left-color: #43a047;
+        }
+        .kkk-ref {
+            color: #555;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+        .tip-badge {
+            background: #5e35b1;
+            color: white;
+            border-radius: 3px;
+            padding: 0 4px;
+            font-size: 11px;
+        }
+        .item-note {
+            display: block;
+            color: #444;
+            margin-top: 2px;
+        }
+        .guide-box {
+            background: #e3f2fd;
+            border-left: 4px solid #1976d2;
+            border-radius: 5px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+        .translation-note {
+            font-style: italic;
+            color: #555;
+        }
+        html[lang="pl"] .translation-note {
+            display: none;
+        }
         .sin-category h5 {
             margin: 0 0 8px 0;
             color: #2c3e50;
@@ -589,6 +635,13 @@
                 <p data-i18n="check.instructions">Odpowiedz na pytania:</p>
 
                 <div class="form-group">
+                    <label for="check-item" data-i18n="check.item">Pozycja z Przewodnika (opcjonalnie)</label>
+                    <select id="check-item">
+                        <option value="" data-i18n="check.itemNone">-- Nie ma na liście --</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="check-commandment-group">
                     <label for="check-commandment" data-i18n="check.commandment">Którego przykazania to dotyczy? (opcjonalnie)</label>
                     <select id="check-commandment">
                         <option value="" data-i18n="add.optional">-- Opcjonalnie --</option>
@@ -719,292 +772,11 @@
             <!-- PRZEWODNIK -->
             <section id="przewodnik" class="tab-section">
                 <h3>📖 <span data-i18n="guide.heading">Przewodnik po grzechach</span></h3>
-                <p>Kliknij na sekcje aby zobaczyć przykłady grzechów ciężkich i powszednich:</p>
-                
-                <!-- 10 PRZYKAZAŃ -->
-                <div class="guide-section">
-                    <button class="guide-header" data-toggle="przykazanie1" aria-expanded="false">
-                        <span>1️⃣ Nie będziesz miał bogów cudzych przede Mną</span>
-                        <span class="arrow" aria-hidden="true">▼</span>
-                    </button>
-                    <div id="przykazanie1" class="guide-content">
-                        <div class="sin-type">
-                            <div class="sin-category sin-heavy">
-                                <h5>🔴 Grzechy ciężkie</h5>
-                                <ul>
-                                    <li>Bałwochwalstwo</li>
-                                    <li>Magia, wróżbiarstwo</li>
-                                    <li>Porzucenie wiary</li>
-                                    <li>Bluźnierstwo przeciw Bogu</li>
-                                    <li>Stawianie czegoś ponad Boga</li>
-                                </ul>
-                            </div>
-                            <div class="sin-category sin-light">
-                                <h5>🟡 Grzechy powszednie</h5>
-                                <ul>
-                                    <li>Przesądy</li>
-                                    <li>Lekceważenie świętości</li>
-                                    <li>Przywiązanie do dóbr</li>
-                                    <li>Stawianie hobby ponad modlitwę</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <p data-i18n="guide.intro">Przykłady materii ciężkiej i lekkiej. Materia ciężka to grzech ciężki tylko przy pełnej świadomości i całkowitej zgodzie (KKK 1857). W razie wątpliwości omów sprawę z kapłanem.</p>
+                <p class="translation-note" data-i18n="guide.translationNote"></p>
 
-                <div class="guide-section">
-                    <button class="guide-header" data-toggle="przykazanie2" aria-expanded="false">
-                        <span>2️⃣ Nie będziesz brał imienia Pana, Boga swego, nadaremnie</span>
-                        <span class="arrow" aria-hidden="true">▼</span>
-                    </button>
-                    <div id="przykazanie2" class="guide-content">
-                        <div class="sin-type">
-                            <div class="sin-category sin-heavy">
-                                <h5>🔴 Grzechy ciężkie</h5>
-                                <ul>
-                                    <li>Bluźnierstwo</li>
-                                    <li>Krzywoprzysięstwo</li>
-                                    <li>Łamanie ślubów zakonnych</li>
-                                    <li>Przeklinanie z nienawiścią</li>
-                                </ul>
-                            </div>
-                            <div class="sin-category sin-light">
-                                <h5>🟡 Grzechy powszednie</h5>
-                                <ul>
-                                    <li>Przeklinanie z przyzwyczajenia</li>
-                                    <li>Lekkomyślne używanie imienia Boga</li>
-                                    <li>Nieprzemyślane obietnice Bogu</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="guide-section">
-                    <button class="guide-header" data-toggle="przykazanie3" aria-expanded="false">
-                        <span>3️⃣ Pamiętaj, abyś dzień święty święcił</span>
-                        <span class="arrow" aria-hidden="true">▼</span>
-                    </button>
-                    <div id="przykazanie3" class="guide-content">
-                        <div class="sin-type">
-                            <div class="sin-category sin-heavy">
-                                <h5>🔴 Grzechy ciężkie</h5>
-                                <ul>
-                                    <li>Opuszczenie Mszy w niedzielę</li>
-                                    <li>Praca zarobkowa w niedzielę</li>
-                                    <li>Zmuszanie innych do pracy</li>
-                                </ul>
-                            </div>
-                            <div class="sin-category sin-light">
-                                <h5>🟡 Grzechy powszednie</h5>
-                                <ul>
-                                    <li>Spóźnienie na Mszę</li>
-                                    <li>Rozproszenie podczas nabożeństwa</li>
-                                    <li>Drobne prace domowe</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="guide-section">
-                    <button class="guide-header" data-toggle="przykazanie4" aria-expanded="false">
-                        <span>4️⃣ Czcij ojca swego i matkę swoją</span>
-                        <span class="arrow" aria-hidden="true">▼</span>
-                    </button>
-                    <div id="przykazanie4" class="guide-content">
-                        <div class="sin-type">
-                            <div class="sin-category sin-heavy">
-                                <h5>🔴 Grzechy ciężkie</h5>
-                                <ul>
-                                    <li>Krzywdzenie rodziców</li>
-                                    <li>Porzucenie w potrzebie</li>
-                                    <li>Poważne przekleństwa</li>
-                                    <li>Całkowite zerwanie kontaktu</li>
-                                </ul>
-                            </div>
-                            <div class="sin-category sin-light">
-                                <h5>🟡 Grzechy powszednie</h5>
-                                <ul>
-                                    <li>Nieposłuszeństwo</li>
-                                    <li>Brak szacunku</li>
-                                    <li>Rzadki kontakt</li>
-                                    <li>Niecierpliwość</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="guide-section">
-                    <button class="guide-header" data-toggle="przykazanie5" aria-expanded="false">
-                        <span>5️⃣ Nie zabijaj</span>
-                        <span class="arrow" aria-hidden="true">▼</span>
-                    </button>
-                    <div id="przykazanie5" class="guide-content">
-                        <div class="sin-type">
-                            <div class="sin-category sin-heavy">
-                                <h5>🔴 Grzechy ciężkie</h5>
-                                <ul>
-                                    <li>Zabójstwo</li>
-                                    <li>Samobójstwo</li>
-                                    <li>Aborcja</li>
-                                    <li>Poważne pobicia</li>
-                                    <li>Jazda pod wpływem</li>
-                                </ul>
-                            </div>
-                            <div class="sin-category sin-light">
-                                <h5>🟡 Grzechy powszednie</h5>
-                                <ul>
-                                    <li>Gniew i złość</li>
-                                    <li>Nienawiść</li>
-                                    <li>Życzenie źle</li>
-                                    <li>Zaniedbanie zdrowia</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="guide-section">
-                    <button class="guide-header" data-toggle="przykazanie6" aria-expanded="false">
-                        <span>6️⃣ Nie cudzołóż</span>
-                        <span class="arrow" aria-hidden="true">▼</span>
-                    </button>
-                    <div id="przykazanie6" class="guide-content">
-                        <div class="sin-type">
-                            <div class="sin-category sin-heavy">
-                                <h5>🔴 Grzechy ciężkie</h5>
-                                <ul>
-                                    <li>Czyny nieczyste</li>
-                                    <li>Pornografia</li>
-                                    <li>Seks przed ślubem</li>
-                                    <li>Cudzołóstwo</li>
-                                </ul>
-                            </div>
-                            <div class="sin-category sin-light">
-                                <h5>🟡 Grzechy powszednie</h5>
-                                <ul>
-                                    <li>Nieczyste myśli (odrzucone)</li>
-                                    <li>Nieprzyzwoite żarty</li>
-                                    <li>Prowokacyjny strój</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="guide-section">
-                    <button class="guide-header" data-toggle="przykazanie7" aria-expanded="false">
-                        <span>7️⃣ Nie kradnij</span>
-                        <span class="arrow" aria-hidden="true">▼</span>
-                    </button>
-                    <div id="przykazanie7" class="guide-content">
-                        <div class="sin-type">
-                            <div class="sin-category sin-heavy">
-                                <h5>🔴 Grzechy ciężkie</h5>
-                                <ul>
-                                    <li>Kradzież większej wartości</li>
-                                    <li>Oszustwa finansowe</li>
-                                    <li>Lichwa</li>
-                                    <li>Niepłacenie podatków</li>
-                                </ul>
-                            </div>
-                            <div class="sin-category sin-light">
-                                <h5>🟡 Grzechy powszednie</h5>
-                                <ul>
-                                    <li>Drobne kradzieże</li>
-                                    <li>Marnotrawstwo</li>
-                                    <li>Niewracanie pożyczek</li>
-                                    <li>Drobne oszustwa</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="guide-section">
-                    <button class="guide-header" data-toggle="przykazanie8" aria-expanded="false">
-                        <span>8️⃣ Nie mów fałszywego świadectwa przeciw bliźniemu swemu</span>
-                        <span class="arrow" aria-hidden="true">▼</span>
-                    </button>
-                    <div id="przykazanie8" class="guide-content">
-                        <div class="sin-type">
-                            <div class="sin-category sin-heavy">
-                                <h5>🔴 Grzechy ciężkie</h5>
-                                <ul>
-                                    <li>Fałszywe świadectwo w sądzie</li>
-                                    <li>Poważne oszczerstwa</li>
-                                    <li>Kłamstwa szkodzące</li>
-                                    <li>Ujawnienie tajemnicy spowiedzi</li>
-                                </ul>
-                            </div>
-                            <div class="sin-category sin-light">
-                                <h5>🟡 Grzechy powszednie</h5>
-                                <ul>
-                                    <li>Drobne kłamstwa</li>
-                                    <li>Plotkowanie</li>
-                                    <li>Ujawnianie sekretów</li>
-                                    <li>Przesadzanie</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="guide-section">
-                    <button class="guide-header" data-toggle="przykazanie9" aria-expanded="false">
-                        <span>9️⃣ Nie pożądaj żony bliźniego swego</span>
-                        <span class="arrow" aria-hidden="true">▼</span>
-                    </button>
-                    <div id="przykazanie9" class="guide-content">
-                        <div class="sin-type">
-                            <div class="sin-category sin-heavy">
-                                <h5>🔴 Grzechy ciężkie</h5>
-                                <ul>
-                                    <li>Świadome pożądanie nieczyste</li>
-                                    <li>Planowanie cudzołóstwa</li>
-                                    <li>Fantazjowanie o osobach</li>
-                                </ul>
-                            </div>
-                            <div class="sin-category sin-light">
-                                <h5>🟡 Grzechy powszednie</h5>
-                                <ul>
-                                    <li>Nieczyste myśli (odrzucone)</li>
-                                    <li>Mimowolne pożądanie</li>
-                                    <li>Nieczyste marzenia</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="guide-section">
-                    <button class="guide-header" data-toggle="przykazanie10" aria-expanded="false">
-                        <span>🔟 Ani żadnej rzeczy, która jego jest</span>
-                        <span class="arrow" aria-hidden="true">▼</span>
-                    </button>
-                    <div id="przykazanie10" class="guide-content">
-                        <div class="sin-type">
-                            <div class="sin-category sin-heavy">
-                                <h5>🔴 Grzechy ciężkie</h5>
-                                <ul>
-                                    <li>Silna zawiść szkodząca</li>
-                                    <li>Planowanie kradzieży z zazdrości</li>
-                                    <li>Radość z cudzego nieszczęścia</li>
-                                </ul>
-                            </div>
-                            <div class="sin-category sin-light">
-                                <h5>🟡 Grzechy powszednie</h5>
-                                <ul>
-                                    <li>Zazdrość o cudze dobra</li>
-                                    <li>Niezadowolenie z losu</li>
-                                    <li>Porównywanie się</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <!-- 10 PRZYKAZAŃ: treść w js/guide-data.js -->
+                <div id="guide-commandments"></div>
 
                 <!-- 7 GRZECHÓW GŁÓWNYCH -->
                 <h3 style="margin-top: 30px;">☠️ Siedem Grzechów Głównych</h3>
@@ -1296,6 +1068,7 @@
     <script src="js/i18n.js"></script>
     <script src="js/storage.js"></script>
     <script src="js/decision.js"></script>
+    <script src="js/guide-data.js"></script>
     <script src="js/app.js"></script>
 </body>
 </html>

@@ -96,6 +96,56 @@ function toggleGuideSection(sectionId) {
     }
 }
 
+// Guide: commandments rendered from GuideData.
+const MATTER_COLUMN_CLASS = { grave: 'sin-heavy', depends: 'sin-depends', light: 'sin-light-matter' };
+
+function itemText(item) {
+    return I18N.getLanguage() === 'en' ? item.en : item.pl;
+}
+
+function itemNote(item) {
+    return I18N.getLanguage() === 'en' ? item.noteEn : item.notePl;
+}
+
+function guideItemHtml(item) {
+    const reference = item.kkk ? ` <span class="kkk-ref">${t('guide.kkk')} ${escapeHtml(item.kkk)}</span>` : '';
+    const tip = item.tip ? ` <span class="tip-badge" title="${escapeHtml(t('guide.tipTitle'))}">${t('guide.tip')}</span>` : '';
+    const note = itemNote(item) ? `<small class="item-note">${escapeHtml(itemNote(item))}</small>` : '';
+    return `<li>${escapeHtml(itemText(item))}${reference}${tip}${note}</li>`;
+}
+
+function guideColumnsHtml(items) {
+    return GuideData.MATTERS.map(matter => {
+        const itemsOfMatter = items.filter(item => item.matter === matter);
+        if (itemsOfMatter.length === 0) return '';
+        return `
+            <div class="sin-category ${MATTER_COLUMN_CLASS[matter]}">
+                <h5>${t(`guide.column.${matter}`)}</h5>
+                <ul>${itemsOfMatter.map(guideItemHtml).join('')}</ul>
+            </div>`;
+    }).join('');
+}
+
+function renderGuide() {
+    const container = document.getElementById('guide-commandments');
+    container.innerHTML = GuideData.COMMANDMENTS.map(commandment => {
+        const sectionId = `przykazanie${commandment.number}`;
+        const notes = (commandment.notes || []).map(note => `<div class="guide-box">${escapeHtml(note[I18N.getLanguage()] || note.pl)}</div>`);
+        if (commandment.temptationNote) notes.unshift(`<div class="guide-box">${t('guide.temptation')}</div>`);
+        return `
+            <div class="guide-section">
+                <button class="guide-header" data-toggle="${sectionId}" aria-expanded="false">
+                    <span>${escapeHtml(commandmentName(commandment.number))}</span>
+                    <span class="arrow" aria-hidden="true">▼</span>
+                </button>
+                <div id="${sectionId}" class="guide-content">
+                    ${notes.join('')}
+                    <div class="sin-type matter-columns">${guideColumnsHtml(commandment.items)}</div>
+                </div>
+            </div>`;
+    }).join('');
+}
+
 // Add form
 function handleSinFormSubmit(event) {
     event.preventDefault();
@@ -113,6 +163,7 @@ function handleSinFormSubmit(event) {
         confessed: false,
         createdAt: new Date().toISOString(),
         checkResult: checkResultFor(severity),
+        guideItemId: pendingCheck ? pendingCheck.guideItemId : null,
     });
     saveSins();
     pendingCheck = null;
@@ -139,21 +190,55 @@ function checkedAnswer(name) {
     return document.querySelector(`input[name="${name}"]:checked`)?.value;
 }
 
+function selectedGuideItem() {
+    return GuideData.findItem(document.getElementById('check-item').value);
+}
+
+// A guide item gives the matter and the commandment. Question 5 stays only for "depends" items.
+function updateCheckQuestions() {
+    const item = selectedGuideItem();
+    document.getElementById('check-commandment-group').hidden = Boolean(item);
+    document.getElementById('matter-question').hidden = Boolean(item) && item.matter !== 'depends';
+}
+
+function fillCheckItems() {
+    const select = document.getElementById('check-item');
+    const chosen = select.value;
+    select.querySelectorAll('optgroup').forEach(group => group.remove());
+    GuideData.COMMANDMENTS.forEach(commandment => {
+        const group = document.createElement('optgroup');
+        group.label = commandmentName(commandment.number);
+        commandment.items.forEach(item => {
+            const label = item.tip ? `${itemText(item)} (${t('guide.tip')})` : itemText(item);
+            group.appendChild(new Option(label, item.id));
+        });
+        select.appendChild(group);
+    });
+    select.value = chosen;
+    updateCheckQuestions();
+}
+
 function verifyAction() {
     const resultContainer = document.getElementById('verification-result');
+    const item = selectedGuideItem();
+    const matter = item && item.matter !== 'depends' ? item.matter : checkedAnswer('matter');
     const result = Decision.suggest({
         consciousness: checkedAnswer('consciousness'),
         freedom: checkedAnswer('freedom'),
         knowledge: checkedAnswer('knowledge'),
         consent: checkedAnswer('consent'),
-        matter: checkedAnswer('matter'),
+        matter,
     });
     if (!result) {
         resultContainer.innerHTML = `<div class="result result-uncertain">${t('check.answerAll')}</div>`;
         return;
     }
 
-    pendingCheck = { ...result, commandment: document.getElementById('check-commandment').value };
+    pendingCheck = {
+        ...result,
+        guideItemId: item ? item.id : null,
+        commandment: item ? item.commandment : document.getElementById('check-commandment').value,
+    };
     resultContainer.innerHTML = `
         <div class="result ${SUGGESTION_STYLE[result.suggestion]}">
             ${t(`suggestion.${result.suggestion}.title`)}
@@ -483,6 +568,8 @@ function setLanguage(language) {
     });
     localStorage.setItem('preferredLanguage', language);
     fillFormOptions();
+    fillCheckItems();
+    renderGuide();
     document.getElementById('verification-result').innerHTML = '';
     pendingCheck = null;
     updateDisplay();
@@ -495,9 +582,12 @@ function bindEvents() {
     document.querySelectorAll('.tab').forEach(tab => {
         tab.addEventListener('click', () => showTab(tab.dataset.tab));
     });
-    document.querySelectorAll('[data-toggle]').forEach(button => {
-        button.addEventListener('click', () => toggleGuideSection(button.dataset.toggle));
+    // Delegated: guide sections are re-rendered on every language change.
+    document.addEventListener('click', event => {
+        const button = event.target.closest('[data-toggle]');
+        if (button) toggleGuideSection(button.dataset.toggle);
     });
+    document.getElementById('check-item').addEventListener('change', updateCheckQuestions);
     document.getElementById('sin-form').addEventListener('submit', handleSinFormSubmit);
     document.getElementById('check-button').addEventListener('click', verifyAction);
     document.getElementById('filter-period').addEventListener('change', updateSinsList);
