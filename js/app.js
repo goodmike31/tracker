@@ -43,15 +43,13 @@ function hiddenContentHtml(sin) {
 
 function revealEntry(sinId) {
     revealedIds.add(String(sinId));
-    updateSinsList();
-    if (generatedConfessionIds !== null) generateConfession();
+    updateDisplay();
 }
 
 function setHideContent(hide) {
     updateSettings({ hideContent: hide });
     revealedIds.clear();
-    updateSinsList();
-    if (generatedConfessionIds !== null) generateConfession();
+    updateDisplay();
 }
 
 // Encryption (point i2). With encryption on, entries and confessions are stored only under
@@ -180,7 +178,7 @@ async function enableEncryption(event) {
         localStorage.removeItem(DataStore.KEYS.confessions);
         document.getElementById('enable-encryption-form').reset();
         updateEncryptionSettings();
-        showSuccess(t('vault.enabled'));
+        showNotice(t('vault.enabled'));
     } catch (enableError) {
         showError(t('vault.enableFailed'));
     }
@@ -196,7 +194,7 @@ async function disableEncryption() {
     localStorage.removeItem(ENCRYPTED_KEY);
     vaultKey = null;
     updateEncryptionSettings();
-    showSuccess(t('vault.disabled'));
+    showNotice(t('vault.disabled'));
 }
 
 // The calendar day of the user, like the date field of an entry.
@@ -213,10 +211,11 @@ function showStorageError() {
     if (!loaded.error) return;
     const box = document.getElementById('storage-error');
     box.textContent = t('storage.unreadable', { key: loaded.backupKey });
-    box.style.display = 'block';
+    box.hidden = false;
 }
 
 function commandmentName(number) {
+    if (!number) return '';
     const key = `commandment.${number}`;
     const name = t(key);
     return name === key ? t('commandment.fallback', { number }) : name;
@@ -241,9 +240,7 @@ function filterByPeriod(list, period) {
 
 // Fills the commandment and capital sin selects; keeps the current choice across language changes.
 function fillFormOptions() {
-    ['sin-commandment', 'check-commandment'].forEach(id => {
-        fillSelect(document.getElementById(id), COMMANDMENT_NUMBERS, commandmentName);
-    });
+    fillSelect(document.getElementById('sin-commandment'), COMMANDMENT_NUMBERS, commandmentName);
     fillSelect(document.getElementById('sin-cardinal'), CARDINAL_VALUES, cardinalName);
     fillSelect(document.getElementById('sin-kind'), DataStore.KINDS, kind => t(`kind.${kind}`));
 }
@@ -261,13 +258,7 @@ function showTab(tabName) {
     document.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab.dataset.tab === tabName));
     document.getElementById(tabName).classList.add('active');
 
-    if (tabName === 'statystyki') {
-        updatePatterns();
-    } else if (tabName === 'backup') {
-        updateDataInfo();
-    } else if (tabName === 'lista') {
-        updateSinsList();
-    }
+    if (tabName === 'wiecej') updateDataInfo();
 }
 
 // Collapsible sections in the guide and in "About"; only one is open at a time.
@@ -304,7 +295,27 @@ function guideItemHtml(item) {
     const reference = item.kkk ? ` <span class="kkk-ref">${t('guide.kkk')} ${escapeHtml(item.kkk)}</span>` : '';
     const tip = item.tip ? ` <span class="tip-badge" title="${escapeHtml(t('guide.tipTitle'))}">${t('guide.tip')}</span>` : '';
     const note = itemNote(item) ? `<small class="item-note">${escapeHtml(itemNote(item))}</small>` : '';
-    return `<li>${escapeHtml(itemText(item))}${reference}${tip}${note}</li>`;
+    const write = item.offerWriteDown === false ? ''
+        : ` <button type="button" class="link-button" data-guide-item="${escapeHtml(item.id)}">${t('guide.writeDown')}</button>`;
+    return `<li>${escapeHtml(itemText(item))}${reference}${tip}${note}${write}</li>`;
+}
+
+// Opens the entry form about a guide item. The description and the assessment stay the user's own words.
+function writeDownGuideItem(itemId) {
+    showTab('rachunek');
+    if (document.getElementById('sin-form').hidden) openEntryForm();
+    const select = document.getElementById('check-item');
+    // Like the select's own "change" event: the same item again keeps the suggestion already used.
+    if (select.value !== itemId) {
+        select.value = itemId;
+        handleGuideItemChange();
+    }
+    document.getElementById('sin-description').focus();
+}
+
+function handleGuideClick(event) {
+    const button = event.target.closest('button[data-guide-item]');
+    if (button) writeDownGuideItem(button.dataset.guideItem);
 }
 
 function guideColumnsHtml(items) {
@@ -368,7 +379,9 @@ function renderGuide() {
     }).join('');
 }
 
-// Add form
+// Examination: the entry form opens on request, so finishing without an entry is as easy as writing one.
+const SEVERITIES_WITH_COUNT = ['ciężki', 'wątpliwy'];
+
 function positiveIntegerOrNull(text) {
     const number = Number(text);
     return Number.isInteger(number) && number > 0 ? number : null;
@@ -381,15 +394,74 @@ function repairFromForm() {
     return whom || what ? { whom, what, status: 'todo' } : null;
 }
 
+function chosenSeverity() {
+    return checkedAnswer('severity') || '';
+}
+
+// The count is a hint for the confessor about grave sins, so it shows only for grave or doubtful entries.
+// A hidden field is also disabled: the browser cannot show its error, so an invalid hidden value would
+// block "Zapisz" without a word. A disabled field keeps its value in case the user switches back.
+function updateCountVisibility() {
+    const hidden = !SEVERITIES_WITH_COUNT.includes(chosenSeverity());
+    document.getElementById('count-group').hidden = hidden;
+    document.getElementById('sin-count').disabled = hidden;
+}
+
+function openEntryForm() {
+    document.getElementById('exam-start').hidden = true;
+    document.getElementById('sin-form').hidden = false;
+    document.getElementById('sin-date').value = localDateString();
+    document.getElementById('sin-description').focus();
+}
+
+// Ids of entries saved since the examination started. The finish button must not say "without an entry"
+// while one of them still exists; deleting, clearing or importing can remove them again.
+let idsSavedDuringExamination = [];
+
+function entriesSavedDuringExamination() {
+    return idsSavedDuringExamination.some(id => findSin(id));
+}
+
+function updateFinishButton() {
+    const button = document.getElementById('finish-examination');
+    button.dataset.i18n = entriesSavedDuringExamination() ? 'exam.finishAfterSave' : 'exam.finish';
+    button.textContent = t(button.dataset.i18n);
+}
+
+// Closing the form forgets everything in it, also the suggestion it would have saved.
+function closeEntryForm() {
+    const form = document.getElementById('sin-form');
+    form.reset();
+    form.hidden = true;
+    form.querySelectorAll('details').forEach(details => { details.open = false; });
+    document.getElementById('exam-start').hidden = false;
+    forgetSuggestion();
+    autoFilled = { commandment: null, cardinal: null };
+    updateCheckQuestions();
+    updateCountVisibility();
+    updateFinishButton();
+    // The button that had focus is now hidden; without this, keyboard focus falls back to the page start.
+    document.getElementById('open-entry-form').focus();
+}
+
+function finishExamination() {
+    const message = entriesSavedDuringExamination() ? t('exam.finishedAfterSave') : t('exam.finished');
+    idsSavedDuringExamination = [];
+    closeEntryForm();
+    showNotice(message);
+}
+
 function handleSinFormSubmit(event) {
     event.preventDefault();
 
-    const severity = document.getElementById('sin-severity').value;
+    const severity = chosenSeverity();
+    const item = selectedGuideItem();
+    const id = Date.now();
     sins.push({
         ...DataStore.V2_DEFAULTS,
-        id: Date.now(),
+        id,
         description: document.getElementById('sin-description').value,
-        date: document.getElementById('sin-date').value,
+        date: document.getElementById('sin-date').value || localDateString(),
         severity,
         commandment: document.getElementById('sin-commandment').value,
         cardinal: document.getElementById('sin-cardinal').value,
@@ -398,30 +470,26 @@ function handleSinFormSubmit(event) {
         createdAt: new Date().toISOString(),
         checkResult: checkResultFor(severity),
         kind: document.getElementById('sin-kind').value || null,
-        count: positiveIntegerOrNull(document.getElementById('sin-count').value),
+        count: SEVERITIES_WITH_COUNT.includes(severity) ? positiveIntegerOrNull(document.getElementById('sin-count').value) : null,
         resolution: document.getElementById('sin-resolution').value.trim() || null,
         repair: repairFromForm(),
-        guideItemId: pendingCheck ? pendingCheck.guideItemId : null,
+        guideItemId: item ? item.id : null,
     });
     saveSins();
-    pendingCheck = null;
-    autoFilledRoot = null;
-
-    document.getElementById('sin-form').reset();
-    document.getElementById('sin-date').valueAsDate = new Date();
-
+    idsSavedDuringExamination.push(id);
+    closeEntryForm();
     updateDisplay();
-    alert(t('add.saved'));
+    // KKK 1385, 1415, 1457: said once, quietly, right where a grave sin is recorded.
+    showNotice(severity === 'ciężki' ? `${t('add.saved')} ${t('confession.graveWarning')}` : t('add.saved'));
 }
 
 // Check
-// The latest result of "Check", or null. It goes to "Add" only through the "Add with this suggestion" button.
+// The latest result of "Help me assess", or null. It goes into the entry only through "Use this suggestion".
 let lastSuggestion = null;
-// The suggestion that the next saved entry will carry, or null. Set only by that button.
+// The suggestion that the entry being written will carry, or null.
 let pendingCheck = null;
-// The root that the last suggestion put into "Add". A later suggestion may replace it,
-// but never a root that the user chose.
-let autoFilledRoot = null;
+// Values that a guide item filled in. A later item may replace them, but never a value that the user chose.
+let autoFilled = { commandment: null, cardinal: null };
 
 const SUGGESTION_STYLE = {
     grave: 'result-sin',
@@ -438,11 +506,42 @@ function selectedGuideItem() {
     return GuideData.findItem(document.getElementById('check-item').value);
 }
 
-// A guide item gives the matter and the commandment. Question 5 stays only for "depends" items.
+// A guide item gives the matter. Question 5 stays only for "depends" items.
 function updateCheckQuestions() {
     const item = selectedGuideItem();
-    document.getElementById('check-commandment-group').hidden = Boolean(item);
     document.getElementById('matter-question').hidden = Boolean(item) && item.matter !== 'depends';
+}
+
+function fillIfNotChosen(selectId, field, value) {
+    const select = document.getElementById(selectId);
+    const chosenByUser = select.value !== '' && select.value !== autoFilled[field];
+    if (chosenByUser) return;
+    select.value = value;
+    autoFilled[field] = select.value || null;
+}
+
+// The guide item says which commandment and root the entry is about.
+function fillFromGuideItem(item) {
+    fillIfNotChosen('sin-commandment', 'commandment', item ? item.commandment : '');
+    fillIfNotChosen('sin-cardinal', 'cardinal', item && item.root ? item.root : '');
+}
+
+// A suggestion was made for the previous item, so it must not stay on screen or go into the entry.
+function forgetSuggestion() {
+    const chosen = document.querySelector('input[name="severity"]:checked');
+    if (pendingCheck && chosen && chosen.value === pendingCheck.severity) {
+        chosen.checked = false;
+        updateCountVisibility();
+    }
+    document.getElementById('verification-result').innerHTML = '';
+    lastSuggestion = null;
+    pendingCheck = null;
+}
+
+function handleGuideItemChange() {
+    forgetSuggestion();
+    updateCheckQuestions();
+    fillFromGuideItem(selectedGuideItem());
 }
 
 function fillCheckItems() {
@@ -478,124 +577,138 @@ function verifyAction() {
         return;
     }
 
-    lastSuggestion = {
-        ...result,
-        guideItemId: item ? item.id : null,
-        commandment: item ? item.commandment : document.getElementById('check-commandment').value,
-    };
+    lastSuggestion = result;
     resultContainer.innerHTML = `
         <div class="result ${SUGGESTION_STYLE[result.suggestion]}">
             ${t(`suggestion.${result.suggestion}.title`)}
             <p class="result-disclaimer">${t(`suggestion.${result.suggestion}.details`)}</p>
-            <button type="button" class="btn" id="add-from-suggestion">${t('check.addFromSuggestion')}</button>
+            <button type="button" class="btn" id="use-suggestion">${t('check.useSuggestion')}</button>
         </div>
     `;
-    document.getElementById('add-from-suggestion').addEventListener('click', addFromSuggestion);
+    document.getElementById('use-suggestion').addEventListener('click', useSuggestion);
 }
 
-// Opens "Add" with the suggested severity and the chosen commandment filled in.
-function addFromSuggestion() {
+// Puts the suggested severity into the form; the user may still choose another one.
+function useSuggestion() {
     if (!lastSuggestion) return;
     pendingCheck = lastSuggestion;
-    document.getElementById('sin-severity').value = pendingCheck.severity;
-    if (pendingCheck.commandment) {
-        document.getElementById('sin-commandment').value = pendingCheck.commandment;
-    }
-    fillRootFromSuggestion(GuideData.findItem(pendingCheck.guideItemId));
-    showTab('dodaj');
-    document.getElementById('sin-description').focus();
-}
-
-function fillRootFromSuggestion(item) {
-    const cardinalSelect = document.getElementById('sin-cardinal');
-    const chosenByUser = cardinalSelect.value !== '' && cardinalSelect.value !== autoFilledRoot;
-    if (chosenByUser) return;
-    cardinalSelect.value = item && item.root ? item.root : '';
-    autoFilledRoot = cardinalSelect.value || null;
+    document.querySelector(`input[name="severity"][value="${pendingCheck.severity}"]`).checked = true;
+    updateCountVisibility();
+    document.getElementById('check-panel').open = false;
+    // Focus on the chosen assessment, so a screen reader says which one was set.
+    document.querySelector('input[name="severity"]:checked').focus();
 }
 
 // Stored with the entry. "overridden" says the user chose another severity than suggested.
-function checkResultFor(chosenSeverity) {
+function checkResultFor(chosen) {
     if (!pendingCheck) return null;
     return {
         suggestion: pendingCheck.suggestion,
         matter: pendingCheck.matter,
         knowledge: pendingCheck.knowledge,
         consent: pendingCheck.consent,
-        overridden: chosenSeverity !== pendingCheck.severity,
+        overridden: chosen !== pendingCheck.severity,
     };
 }
 
 // Severity values: 'ciężki' and 'powszedni' from v1, 'wątpliwy' from v2.
 const SEVERITY_VIEW = {
-    'ciężki': { itemClass: 'serious', badgeClass: 'severity-serious', badge: 'severity.graveBadge', icon: '🔴', exportKey: 'export.grave', order: 0 },
-    'wątpliwy': { itemClass: 'doubtful', badgeClass: 'severity-doubtful', badge: 'severity.doubtfulBadge', icon: '🟠', exportKey: 'export.doubtful', order: 1 },
-    powszedni: { itemClass: 'venial', badgeClass: 'severity-venial', badge: 'severity.venialBadge', icon: '🟡', exportKey: 'export.venial', order: 2 },
+    'ciężki': { itemClass: 'serious', badgeClass: 'severity-serious', badge: 'severity.graveBadge', exportKey: 'export.grave', order: 0 },
+    'wątpliwy': { itemClass: 'doubtful', badgeClass: 'severity-doubtful', badge: 'severity.doubtfulBadge', exportKey: 'export.doubtful', order: 1 },
+    powszedni: { itemClass: 'venial', badgeClass: 'severity-venial', badge: 'severity.venialBadge', exportKey: 'export.venial', order: 2 },
 };
 
 function severityView(severity) {
     return SEVERITY_VIEW[severity] || SEVERITY_VIEW.powszedni;
 }
 
-// List
-function updateSinsList() {
-    const container = document.getElementById('sins-list');
-    const periodFilter = document.getElementById('filter-period').value;
-    const confessedFilter = document.getElementById('filter-confessed').value;
-
-    let filteredSins = filterByPeriod([...sins], periodFilter);
-    if (confessedFilter === 'confessed') {
-        filteredSins = filteredSins.filter(sin => sin.confessed);
-    } else if (confessedFilter === 'unconfessed') {
-        filteredSins = filteredSins.filter(sin => !sin.confessed);
-    }
-
-    filteredSins.sort((a, b) => new Date(b.date) - new Date(a.date));
-
-    if (filteredSins.length === 0) {
-        container.innerHTML = `<p>${t('list.empty')}</p>`;
-        return;
-    }
-
-    let html = '';
-    filteredSins.forEach(sin => {
-        const view = severityView(sin.severity);
-        html += `
-            <div class="sin-item ${view.itemClass} ${sin.confessed ? 'confessed' : ''}">
-                <div class="sin-header">
-                    <span class="sin-severity ${view.badgeClass}">${t(view.badge)}</span>
-                    <span>${escapeHtml(formatDate(sin.date))}</span>
-                </div>
-                <div class="sin-description">${descriptionHtml(sin)}</div>
-                <div class="sin-details">
-                    <strong>${t('list.commandmentLabel')}</strong> ${escapeHtml(commandmentName(sin.commandment))}<br>
-                    ${sin.cardinal ? `<strong>${t('list.cardinalLabel')}</strong> <span class="root-tag">${escapeHtml(cardinalName(sin.cardinal))}</span><br>` : ''}
-                    ${sin.kind ? `<strong>${t('list.kindLabel')}</strong> ${escapeHtml(t(`kind.${sin.kind}`))}<br>` : ''}
-                    ${sin.count ? `<strong>${t('list.countLabel')}</strong> ${escapeHtml(sin.count)}<br>` : ''}
-                    ${sin.context && !isContentHidden(sin) ? `<strong>${t('list.contextLabel')}</strong> ${escapeHtml(sin.context)}<br>` : ''}
-                    ${sin.resolution && !isContentHidden(sin) ? `<strong>${t('list.resolutionLabel')}</strong> ${escapeHtml(sin.resolution)}<br>` : ''}
-                    ${sin.repair ? `<strong>${t('list.repairLabel')}</strong> ${isContentHidden(sin) ? '' : escapeHtml(repairText(sin.repair))} (${t(sin.repair.status === 'done' ? 'list.repairDone' : 'list.repairTodo')})<br>` : ''}
-                    <strong>${t('list.statusLabel')}</strong> ${sin.confessed ? t('list.confessedOne') : t('list.unconfessedOne')}
-                </div>
-                <div class="sin-actions">
-                    <button class="btn btn-small" data-action="toggle-confessed" data-id="${escapeHtml(sin.id)}">${sin.confessed ? t('list.undoConfessed') : t('list.markConfessed')}</button>
-                    ${sin.repair ? `<button class="btn btn-small" data-action="toggle-repair" data-id="${escapeHtml(sin.id)}">${t(sin.repair.status === 'done' ? 'list.undoRepaired' : 'list.markRepaired')}</button>` : ''}
-                    <button class="btn btn-small btn-danger" data-action="delete" data-id="${escapeHtml(sin.id)}">${t('list.delete')}</button>
-                </div>
+// Entry cards, used by the confession list and by the archive of confessed entries.
+// Options (mark, amends, delete) are folded, so the list reads as a list.
+function entryCardHtml(sin, number = null) {
+    const view = severityView(sin.severity);
+    const facts = [commandmentAndDate(sin), kindAndCount(sin)].filter(Boolean).join(' • ');
+    const hidden = isContentHidden(sin);
+    return `
+        <article class="sin-item ${view.itemClass} ${sin.confessed ? 'confessed' : ''}" data-entry-id="${escapeHtml(sin.id)}">
+            <div class="sin-header">
+                <span class="sin-severity ${view.badgeClass}">${t(view.badge)}</span>
+                ${sin.cardinal ? `<span class="root-tag">${escapeHtml(cardinalName(sin.cardinal))}</span>` : ''}
             </div>
-        `;
-    });
-
-    container.innerHTML = html;
+            <div class="sin-description">${number ? `${number}. ` : ''}${descriptionHtml(sin)}</div>
+            <div class="sin-details">
+                ${escapeHtml(facts)}
+                ${sin.context && !hidden ? `<br>${t('list.contextLabel')} ${escapeHtml(sin.context)}` : ''}
+                ${privateNoteHtml(sin, hidden)}
+            </div>
+            <details class="entry-options">
+                <summary>${t('list.options')}</summary>
+                <div class="sin-actions">
+                    <button type="button" class="btn btn-small btn-quiet" data-action="toggle-confessed" data-id="${escapeHtml(sin.id)}">${sin.confessed ? t('list.undoConfessed') : t('list.markConfessed')}</button>
+                    ${sin.repair ? `<button type="button" class="btn btn-small btn-quiet" data-action="toggle-repair" data-id="${escapeHtml(sin.id)}">${t(sin.repair.status === 'done' ? 'list.undoRepaired' : 'list.markRepaired')}</button>` : ''}
+                    <button type="button" class="btn btn-small btn-danger" data-action="delete" data-id="${escapeHtml(sin.id)}">${t('list.delete')}</button>
+                </div>
+            </details>
+        </article>`;
 }
 
-function handleListClick(event) {
+// Resolution and amends: a note for the penitent, not part of what is said in confession.
+// The screen and the .txt file use the same parts, so they say the same thing.
+function privateNoteParts(sin, hidden = false) {
+    const parts = [];
+    if (sin.resolution && !hidden) parts.push(`${t('list.resolutionLabel')} ${sin.resolution}`);
+    if (sin.repair) {
+        const status = t(sin.repair.status === 'done' ? 'list.repairDone' : 'list.repairTodo');
+        const text = hidden ? '' : `${repairText(sin.repair)} `;
+        parts.push(`${t('list.repairLabel')} ${text}(${status})`);
+    }
+    return parts;
+}
+
+function privateNoteHtml(sin, hidden) {
+    const parts = privateNoteParts(sin, hidden);
+    return parts.length ? `<br><em>${t('confession.privateNote')} ${escapeHtml(parts.join('; '))}</em>` : '';
+}
+
+function handleEntryClick(event) {
     const button = event.target.closest('button[data-action]');
     if (!button) return;
-    if (button.dataset.action === 'toggle-confessed') toggleConfessed(button.dataset.id);
-    if (button.dataset.action === 'delete') deleteSin(button.dataset.id);
-    if (button.dataset.action === 'toggle-repair') toggleRepair(button.dataset.id);
-    if (button.dataset.action === 'reveal') revealEntry(button.dataset.id);
+    const { action, id } = button.dataset;
+    if (action === 'toggle-confessed') toggleConfessed(id);
+    if (action === 'delete') deleteSin(id);
+    if (action === 'toggle-repair') toggleRepair(id);
+    if (action === 'reveal') revealEntry(id);
+    restoreFocusAfterEntryAction(event.currentTarget, action, id);
+}
+
+// The action draws the lists again, so the pressed button is gone and keyboard focus would fall to
+// the page start. Focus goes, in this order, to:
+// 1. the same button, if the entry is still in this list;
+// 2. the entry's "Opcje", if the entry is still there but the button is not (for example after "Pokaż");
+// 3. the same action on another entry, if it is visible (the next repair in the box of repairs);
+// 4. the summary of the archive, or the heading of the confession list.
+function restoreFocusAfterEntryAction(list, action, id) {
+    const sameButton = list.querySelector(`button[data-action="${action}"][data-id="${CSS.escape(id)}"]`);
+    if (sameButton) {
+        const options = sameButton.closest('details.entry-options');
+        if (options) options.open = true;
+        sameButton.focus();
+        return;
+    }
+    const card = list.querySelector(`[data-entry-id="${CSS.escape(id)}"]`);
+    if (card) {
+        card.querySelector('.entry-options summary').focus();
+        return;
+    }
+    // A button inside folded "Opcje" cannot take focus.
+    const sameActionVisible = [...list.querySelectorAll(`button[data-action="${action}"]`)]
+        .find(button => !button.closest('details:not([open])'));
+    if (sameActionVisible) {
+        sameActionVisible.focus();
+        return;
+    }
+    const archive = list.closest('details');
+    const heading = archive ? archive.querySelector('summary') : document.getElementById('confession-list-title');
+    heading.focus();
 }
 
 function repairText(repair) {
@@ -611,6 +724,11 @@ function toggleRepair(sinId) {
     }
 }
 
+// The commandment is optional, so an entry may have only a date.
+function commandmentAndDate(sin) {
+    return [commandmentName(sin.commandment), formatDate(sin.date)].filter(Boolean).join(' • ');
+}
+
 // Kind and count, shown next to the commandment in the confession list and the .txt file.
 function kindAndCount(sin) {
     return [
@@ -619,18 +737,16 @@ function kindAndCount(sin) {
     ].filter(Boolean).join(', ');
 }
 
-// Resolution and repair: a private note, not part of what is said in confession.
 function privateNote(sin) {
-    return [
-        sin.resolution ? `${t('list.resolutionLabel')} ${sin.resolution}` : '',
-        sin.repair ? `${t('list.repairLabel')} ${repairText(sin.repair)}` : '',
-    ].filter(Boolean).join('; ');
+    return privateNoteParts(sin).join('; ');
 }
 
 function toggleConfessed(sinId) {
     const sin = findSin(sinId);
     if (sin) {
         sin.confessed = !sin.confessed;
+        // The archive is ordered by this date, as after "Mark as confessed" for the whole list.
+        sin.confessedAt = sin.confessed ? new Date().toISOString() : null;
         saveSins();
         updateDisplay();
     }
@@ -652,7 +768,9 @@ function updatePatterns() {
         container.innerHTML = `<p>${t('patterns.notEnough')}</p>`;
         return;
     }
-    const commandments = result.commandments.map(number => escapeHtml(commandmentName(number))).join('<br>');
+    const commandments = result.commandments.length
+        ? result.commandments.map(number => escapeHtml(commandmentName(number))).join('<br>')
+        : t('patterns.noCommandment');
     const roots = result.roots.length
         ? result.roots.map(value => `<span class="root-tag">${escapeHtml(cardinalName(value))}</span>`).join(' ')
         : t('patterns.noRoot');
@@ -671,8 +789,8 @@ function sortGraveFirst(list) {
         || new Date(b.date) - new Date(a.date));
 }
 
-// Ids of the entries on the generated list; "Mark as confessed" applies to exactly these.
-let generatedConfessionIds = null;
+// Ids of the entries on the shown list; "Mark as confessed" applies to exactly these.
+let shownConfessionIds = [];
 
 // KKK 1456: all mortal sins must be confessed, so grave and doubtful entries ignore the period.
 function confessionCandidates(period) {
@@ -682,70 +800,70 @@ function confessionCandidates(period) {
         inPeriod.has(sin) || sin.severity === 'ciężki' || sin.severity === 'wątpliwy'));
 }
 
-function generateConfession() {
-    const period = document.getElementById('confession-period').value;
+function selectedPeriod() {
+    return document.getElementById('confession-period').value;
+}
+
+function updateConfessionList() {
     const container = document.getElementById('confession-list');
-    const filteredSins = confessionCandidates(period);
-    generatedConfessionIds = filteredSins.map(sin => String(sin.id));
+    const candidates = confessionCandidates(selectedPeriod());
+    shownConfessionIds = candidates.map(sin => String(sin.id));
+    container.innerHTML = candidates.length
+        ? candidates.map((sin, index) => entryCardHtml(sin, index + 1)).join('')
+        : `<p>${t('confession.empty')}</p>`;
+}
 
-    if (filteredSins.length === 0) {
-        container.innerHTML = `<div class="confession-list"><p>${t('confession.empty')}</p></div>`;
-        return;
-    }
+// Newest confession first.
+function updateConfessedList() {
+    const confessed = sins.filter(sin => sin.confessed)
+        .sort((a, b) => String(b.confessedAt || '').localeCompare(String(a.confessedAt || '')) || new Date(b.date) - new Date(a.date));
+    document.getElementById('confessed-list').innerHTML = confessed.length
+        ? confessed.map(sin => entryCardHtml(sin)).join('')
+        : `<p>${t('archive.empty')}</p>`;
+}
 
-    let html = '<div class="confession-list">';
-    html += `<h4>${t('confession.listTitle')}</h4>`;
-    html += `<p><em>${t('confession.graveFirst')}</em></p>`;
+// KKK 1459: amends are still owed after absolution, so confessed entries with amends to make stay in view.
+function updateRepairsAfterConfession() {
+    const owed = sins.filter(sin => sin.confessed && sin.repair && sin.repair.status === 'todo');
+    document.getElementById('repairs-after-confession').innerHTML = owed.length ? `
+        <div class="info-box">
+            <strong>${t('repairs.heading')}</strong>
+            <ul>${owed.map(sin => `
+                <li>${isContentHidden(sin) ? t('privacy.hidden') : escapeHtml(repairText(sin.repair))}
+                    <button type="button" class="btn btn-small btn-quiet" data-action="toggle-repair" data-id="${escapeHtml(sin.id)}">${t('list.markRepaired')}</button>
+                </li>`).join('')}
+            </ul>
+        </div>` : '';
+}
 
-    filteredSins.forEach((sin, index) => {
-        const severityIcon = severityView(sin.severity).icon;
-        html += `
-            <div class="confession-item">
-                <strong>${index + 1}. ${severityIcon} ${descriptionHtml(sin)}</strong><br>
-                <small>
-                    ${escapeHtml(commandmentName(sin.commandment))} • ${escapeHtml(formatDate(sin.date))}
-                    ${kindAndCount(sin) ? ` • ${escapeHtml(kindAndCount(sin))}` : ''}
-                    ${sin.cardinal ? ` <span class="root-tag">${escapeHtml(cardinalName(sin.cardinal))}</span>` : ''}
-                    ${sin.context && !isContentHidden(sin) ? `<br>${t('confession.contextLabel')} ${escapeHtml(sin.context)}` : ''}
-                    ${privateNote(sin) && !isContentHidden(sin) ? `<br><em>${t('confession.privateNote')} ${escapeHtml(privateNote(sin))}</em>` : ''}
-                </small>
-            </div>
-        `;
-    });
-
-    html += '</div>';
-    container.innerHTML = html;
+function recordConfession() {
+    confessions.push({ date: localDateString(), penanceDone: null });
+    saveConfessions();
+    updateDisplay();
+    document.getElementById('penance-dialog').showModal();
 }
 
 function markAsConfessed() {
-    if (generatedConfessionIds === null) {
-        alert(t('confession.generateFirst'));
+    const listed = sins.filter(sin => !sin.confessed && shownConfessionIds.includes(String(sin.id)));
+
+    // A confession with nothing written down still counts for the annual precept and the penance.
+    if (listed.length === 0) {
+        if (confirm(t('confession.confirmDateOnly'))) recordConfession();
         return;
     }
-    const filteredSins = sins.filter(sin => !sin.confessed && generatedConfessionIds.includes(String(sin.id)));
+    if (!confirm(t('confession.confirmMark', { count: listed.length }))) return;
 
-    if (filteredSins.length === 0) {
-        alert(t('confession.noneToMark'));
-        return;
+    const confessedAt = new Date().toISOString();
+    listed.forEach(sin => {
+        sin.confessed = true;
+        sin.confessedAt = confessedAt;
+    });
+    if (settings.eraseAfterConfession && confirm(t('privacy.confirmErase', { count: listed.length }))) {
+        const confessedIds = new Set(listed.map(sin => String(sin.id)));
+        sins = sins.map(sin => (confessedIds.has(String(sin.id)) ? DataStore.redactEntry(sin) : sin));
     }
-
-    if (confirm(t('confession.confirmMark', { count: filteredSins.length }))) {
-        const confessedAt = new Date().toISOString();
-        filteredSins.forEach(sin => {
-            sin.confessed = true;
-            sin.confessedAt = confessedAt;
-        });
-        if (settings.eraseAfterConfession && confirm(t('privacy.confirmErase', { count: filteredSins.length }))) {
-            const confessedIds = new Set(filteredSins.map(sin => String(sin.id)));
-            sins = sins.map(sin => (confessedIds.has(String(sin.id)) ? DataStore.redactEntry(sin) : sin));
-        }
-        saveSins();
-        confessions.push({ date: localDateString(), penanceDone: null });
-        saveConfessions();
-        clearConfessionList();
-        updateDisplay();
-        document.getElementById('penance-dialog').showModal();
-    }
+    saveSins();
+    recordConfession();
 }
 
 // KKK 1459–1460: the penance answer for the newest confession.
@@ -811,14 +929,14 @@ function updateConfessionStatus() {
 function saveManualConfessionDate() {
     const input = document.getElementById('manual-confession-date');
     if (!input.value || input.value > localDateString()) {
-        alert(t('confession.invalidDate'));
+        showError(t('confession.invalidDate'));
         return;
     }
     confessions.push({ date: input.value, penanceDone: null });
     saveConfessions();
     input.value = '';
     updateConfessionStatus();
-    alert(t('confession.dateSaved'));
+    showNotice(t('confession.dateSaved'));
 }
 
 function updatePenanceReminders() {
@@ -874,7 +992,7 @@ function exportData() {
     try {
         const data = DataStore.buildBackup(sins, confessions);
         downloadFile(JSON.stringify(data, null, 2), 'application/json', `backup-${todayStamp()}.json`);
-        showSuccess(t('backup.exported'));
+        showNotice(t('backup.exported'));
     } catch (error) {
         showError(t('backup.exportFailed', { message: error.message }));
     }
@@ -903,7 +1021,7 @@ function importData(event) {
             }
             updateDisplay();
             const skippedNote = backup.skipped > 0 ? ` ${t('backup.skipped', { count: backup.skipped })}` : '';
-            showSuccess(t('backup.imported', { count: backup.entries.length }) + skippedNote);
+            showNotice(t('backup.imported', { count: backup.entries.length }) + skippedNote);
         }
     };
     reader.readAsText(file);
@@ -912,20 +1030,21 @@ function importData(event) {
 }
 
 function exportForConfession() {
-    const unconfessedSins = sins.filter(sin => !sin.confessed);
-    if (unconfessedSins.length === 0) {
-        alert(t('backup.noneToConfess'));
+    const listed = confessionCandidates(selectedPeriod());
+    if (listed.length === 0) {
+        showNotice(t('confession.empty'));
         return;
     }
 
     let text = `${t('export.title')}\n==================\n\n`;
     text += `${t('export.generatedOn')} ${new Date().toLocaleDateString(I18N.locale())}\n`;
-    text += `${t('export.total')} ${unconfessedSins.length}\n\n`;
+    text += `${t('export.total')} ${listed.length}\n\n`;
 
-    sortGraveFirst(unconfessedSins).forEach((sin, index) => {
+    listed.forEach((sin, index) => {
         const severityText = t(severityView(sin.severity).exportKey);
-        text += `${index + 1}. [${severityText}] ${sin.description}\n`;
-        text += `   ${commandmentName(sin.commandment)} - ${formatDate(sin.date)}${kindAndCount(sin) ? ` - ${kindAndCount(sin)}` : ''}\n`;
+        const description = sin.redacted ? t('privacy.redacted') : sin.description;
+        text += `${index + 1}. [${severityText}] ${description}\n`;
+        text += `   ${[commandmentAndDate(sin), kindAndCount(sin)].filter(Boolean).join(' • ')}\n`;
         if (sin.cardinal) text += `   ${t('export.cardinal')} ${cardinalName(sin.cardinal)}\n`;
         if (sin.context) text += `   ${t('export.context')} ${sin.context}\n`;
         if (privateNote(sin)) text += `   ${t('confession.privateNote')} ${privateNote(sin)}\n`;
@@ -933,7 +1052,7 @@ function exportForConfession() {
     });
 
     downloadFile(text, 'text/plain;charset=utf-8', `${t('export.fileName')}-${todayStamp()}.txt`);
-    showSuccess(t('backup.confessionDownloaded'));
+    showNotice(t('backup.confessionDownloaded'));
 }
 
 function clearConfirmation() {
@@ -944,40 +1063,42 @@ function clearConfirmation() {
         saveSins();
         saveConfessions();
         updateDisplay();
-        showSuccess(t('backup.cleared'));
+        showNotice(t('backup.cleared'));
     }
 }
 
-function showMessage(boxId, messageId, message) {
-    document.getElementById(messageId).textContent = message;
-    const box = document.getElementById(boxId);
-    box.style.display = 'block';
-    setTimeout(() => {
-        box.style.display = 'none';
-    }, 3000);
+let noticeTimer = null;
+
+// A short notice that hides itself; errors use showError and stay.
+function showNotice(message) {
+    const box = document.getElementById('app-message');
+    box.textContent = message;
+    box.hidden = false;
+    clearTimeout(noticeTimer);
+    // About 60 ms per character, so a long message stays long enough to read.
+    noticeTimer = setTimeout(() => { box.hidden = true; }, Math.max(6000, message.length * 60));
 }
 
-function showSuccess(message) {
-    showMessage('backup-success', 'success-message', message);
-}
-
+// An error stays until the user closes it, so a failed save is never missed.
 function showError(message) {
-    showMessage('backup-error', 'error-message', message);
+    document.getElementById('app-error-text').textContent = message;
+    document.getElementById('app-error').hidden = false;
 }
 
+function closeError() {
+    document.getElementById('app-error').hidden = true;
+}
+
+// "Mark as confessed" acts on the list as shown, so every change of the entries redraws the list.
 function updateDisplay() {
-    updatePatterns();
-    updateSinsList();
-    updateDataInfo();
-    updatePenanceReminders();
+    updateFinishButton();
     updateConfessionStatus();
-    // "Mark as confessed" acts on the list as shown, so the shown list must match the entries.
-    if (generatedConfessionIds !== null) generateConfession();
-}
-
-function clearConfessionList() {
-    generatedConfessionIds = null;
-    document.getElementById('confession-list').innerHTML = '';
+    updatePenanceReminders();
+    updateConfessionList();
+    updateRepairsAfterConfession();
+    updatePatterns();
+    updateConfessedList();
+    updateDataInfo();
 }
 
 function setLanguage(language) {
@@ -991,7 +1112,7 @@ function setLanguage(language) {
     renderGuide();
     renderRoots();
     showScriptureQuestion();
-    // The shown result is in the old language, so it goes; a suggestion already in "Add" stays.
+    // The shown result is in the old language, so it goes; a suggestion already in the form stays.
     document.getElementById('verification-result').innerHTML = '';
     lastSuggestion = null;
     updateDisplay();
@@ -1009,13 +1130,19 @@ function bindEvents() {
         const button = event.target.closest('[data-toggle]');
         if (button) toggleGuideSection(button.dataset.toggle);
     });
-    document.getElementById('check-item').addEventListener('change', updateCheckQuestions);
+    document.getElementById('check-item').addEventListener('change', handleGuideItemChange);
+    document.getElementById('guide-commandments').addEventListener('click', handleGuideClick);
     document.getElementById('sin-form').addEventListener('submit', handleSinFormSubmit);
+    document.getElementById('sin-form').addEventListener('change', event => {
+        if (event.target.name === 'severity') updateCountVisibility();
+    });
+    document.getElementById('open-entry-form').addEventListener('click', openEntryForm);
+    document.getElementById('cancel-entry').addEventListener('click', closeEntryForm);
+    document.getElementById('finish-examination').addEventListener('click', finishExamination);
     document.getElementById('check-button').addEventListener('click', verifyAction);
-    document.getElementById('filter-period').addEventListener('change', updateSinsList);
-    document.getElementById('filter-confessed').addEventListener('change', updateSinsList);
-    document.getElementById('sins-list').addEventListener('click', handleListClick);
-    document.getElementById('confession-list').addEventListener('click', handleListClick);
+    ['confession-list', 'confessed-list', 'repairs-after-confession'].forEach(id => {
+        document.getElementById(id).addEventListener('click', handleEntryClick);
+    });
     const hideContentBox = document.getElementById('setting-hide-content');
     hideContentBox.checked = settings.hideContent;
     hideContentBox.addEventListener('change', () => setHideContent(hideContentBox.checked));
@@ -1029,7 +1156,6 @@ function bindEvents() {
     document.getElementById('forgot-password').addEventListener('click', forgotPassword);
     document.getElementById('enable-encryption-form').addEventListener('submit', enableEncryption);
     document.getElementById('disable-encryption').addEventListener('click', disableEncryption);
-    document.getElementById('generate-confession').addEventListener('click', generateConfession);
     document.getElementById('mark-confessed').addEventListener('click', markAsConfessed);
     document.querySelectorAll('[data-penance]').forEach(button => {
         button.addEventListener('click', () => answerPenance(button.dataset.penance === 'done'));
@@ -1039,16 +1165,16 @@ function bindEvents() {
     document.getElementById('penance-reminders').addEventListener('click', handlePenanceReminderClick);
     document.getElementById('save-confession-date').addEventListener('click', saveManualConfessionDate);
     document.getElementById('next-scripture').addEventListener('click', nextScriptureQuestion);
-    document.getElementById('confession-period').addEventListener('change', clearConfessionList);
+    document.getElementById('confession-period').addEventListener('change', updateConfessionList);
     document.getElementById('export-data').addEventListener('click', exportData);
     document.getElementById('import-file').addEventListener('change', importData);
     document.getElementById('export-confession').addEventListener('click', exportForConfession);
     document.getElementById('clear-data').addEventListener('click', clearConfirmation);
+    document.getElementById('app-error-close').addEventListener('click', closeError);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
     bindEvents();
-    document.getElementById('sin-date').valueAsDate = new Date();
     setLanguage(localStorage.getItem('preferredLanguage') || 'pl');
     showStorageError();
     updateEncryptionSettings();

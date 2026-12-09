@@ -53,6 +53,13 @@ test('every item has a unique id, a known matter and text in both languages', ()
     });
 });
 
+// Owner decision 2026-12-09: no quick "write it down" link under the note for someone in crisis.
+test('the suicide item offers no write-down link', () => {
+    const item = GuideData.allItems().find(entry => entry.id === 'c5-suicide');
+    assert.equal(item.offerWriteDown, false);
+    assert.ok(GuideData.allItems().filter(entry => entry.offerWriteDown === false).length === 1);
+});
+
 test('all ten commandments are covered', () => {
     assert.deepEqual(GuideData.COMMANDMENTS.map(commandment => commandment.number),
         ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
