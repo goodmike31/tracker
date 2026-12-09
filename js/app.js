@@ -1017,4 +1017,11 @@ document.addEventListener('DOMContentLoaded', () => {
     showStorageError();
     updateEncryptionSettings();
     if (settings.encrypted) showUnlockScreen();
+    registerServiceWorker();
 });
+
+// Offline support (sw.js). Browsers allow it only on https or localhost; elsewhere the app still works online.
+function registerServiceWorker() {
+    if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+}
