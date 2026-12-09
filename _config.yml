@@ -1,0 +1,5 @@
+# GitHub Pages (Jekyll): publish only the app.
+# docs/ holds internal reports and tests/ holds test code and fixtures; neither belongs on the public site.
+exclude:
+  - docs
+  - tests

@@ -618,16 +618,16 @@
                     <div id="about-usage" class="guide-content">
                         <p data-i18n="about.usageIntro">Aplikacja składa się z kilku sekcji, do których można uzyskać dostęp poprzez menu nawigacyjne:</p>
                         <ol>
-                            <li><strong>🔍 <span data-i18n="tab.check">Sprawdź</span></strong> – <span data-i18n="about.usageCheck">Narzędzie do weryfikacji czy dane działanie było grzechem</span></li>
-                            <li><strong>➕ <span data-i18n="tab.add">Dodaj</span></strong> – <span data-i18n="about.usageAdd">Formularz do dodawania nowych grzechów do rejestru</span></li>
+                            <li><strong>🔍 <span data-i18n="tab.check">Sprawdź</span></strong> – <span data-i18n="about.usageCheck">Sugestia, jak ocenić ciężar czynu: pytania o świadomość, zgodę i materię (KKK 1857). To nie wyrok. W razie wątpliwości omów sprawę z kapłanem.</span></li>
+                            <li><strong>➕ <span data-i18n="tab.add">Dodaj</span></strong> – <span data-i18n="about.usageAdd">Nowy wpis: ciężkość, przykazanie, korzeń, rodzaj, postanowienie i to, co trzeba naprawić</span></li>
                             <li><strong>📋 <span data-i18n="tab.list">Lista</span></strong> – <span data-i18n="about.usageList">Przeglądanie i zarządzanie zapisanymi grzechami</span></li>
-                            <li><strong>📖 <span data-i18n="tab.guide">Przewodnik</span></strong> – <span data-i18n="about.usageGuide">Przewodnik po rodzajach grzechów z przykładami</span></li>
-                            <li><strong>📊 <span data-i18n="tab.stats">Statystyki</span></strong> – <span data-i18n="about.usageStats">Podsumowanie statystyczne zapisanych grzechów</span></li>
-                            <li><strong>🙏 <span data-i18n="tab.confession">Spowiedź</span></strong> – <span data-i18n="about.usageConfession">Generowanie listy grzechów do spowiedzi</span></li>
-                            <li><strong>💾 <span data-i18n="tab.backup">Kopia zapasowa</span></strong> – <span data-i18n="about.usageBackup">Eksport i import danych</span></li>
+                            <li><strong>📖 <span data-i18n="tab.guide">Przewodnik</span></strong> – <span data-i18n="about.usageGuide">Przewodnik: materia ciężka, zależna od okoliczności i lekka, z numerami KKK</span></li>
+                            <li><strong>🔁 <span data-i18n="tab.stats">Wzorce</span></strong> – <span data-i18n="about.usageStats">Wzorce: co powraca w ostatnich 90 dniach, bez liczb i rankingów</span></li>
+                            <li><strong>🙏 <span data-i18n="tab.confession">Spowiedź</span></strong> – <span data-i18n="about.usageConfession">Przygotowanie do spowiedzi: modlitwa, pytanie ze Słowa Bożego, lista, data ostatniej spowiedzi i pokuta</span></li>
+                            <li><strong>💾 <span data-i18n="tab.backup">Kopia zapasowa</span></strong> – <span data-i18n="about.usageBackup">Eksport i import danych oraz ustawienia prywatności</span></li>
                             <li><strong>ℹ️ <span data-i18n="tab.about">O aplikacji</span></strong> – <span data-i18n="about.usageAbout">Informacje o aplikacji i instrukcja</span></li>
                         </ol>
-                        <p data-i18n="about.usageOutro">Zalecamy rozpoczęcie od zapoznania się z sekcją Przewodnik, aby lepiej zrozumieć klasyfikację grzechów.</p>
+                        <p data-i18n="about.usageOutro">Zalecamy rozpoczęcie od Przewodnika. Pozycje z etykietą „wskazówka” to praktyka lub opinia, nie nauczanie Katechizmu.</p>
                     </div>
                 </div>
 
@@ -664,9 +664,9 @@
                             <li data-i18n="about.purpose1">Pogłębionej refleksji nad własnym postępowaniem</li>
                             <li data-i18n="about.purpose2">Zrozumienia natury grzechów według nauki Kościoła</li>
                             <li data-i18n="about.purpose3">Systematycznego przygotowania do spowiedzi</li>
-                            <li data-i18n="about.purpose4">Monitorowania własnego rozwoju duchowego</li>
+                            <li data-i18n="about.purpose4">Dostrzegania powracających wzorców i podejmowania konkretnych postanowień (KKK 1451)</li>
                         </ul>
-                        <p data-i18n="about.purposeOutro">Pamiętaj, że aplikacja jest narzędziem pomocniczym – nie zastępuje osobistej modlitwy, refleksji i rozmowy z duszpasterzem.</p>
+                        <p data-i18n="about.purposeOutro">Aplikacja jest narzędziem pomocniczym. Nie wydaje wyroków i nie udziela rozgrzeszenia. Nie zastępuje kapłana, osobistej modlitwy ani refleksji.</p>
                     </div>
                 </div>
 
@@ -679,7 +679,7 @@
                         <p data-i18n="about.versionsIntro">Aplikacja dostępna jest w następujących językach:</p>
                         <ul>
                             <li>🇵🇱 <span data-i18n="about.versionsPl">Polski (wersja podstawowa)</span></li>
-                            <li>🇬🇧 <span data-i18n="about.versionsEn">Angielski (w trakcie tłumaczenia)</span></li>
+                            <li>🇬🇧 <span data-i18n="about.versionsEn">Angielski (tłumaczenie niezweryfikowane z Katechizmem)</span></li>
                         </ul>
                         <p data-i18n="about.versionsOutro">Języki można przełączać za pomocą przycisków w górnym prawym rogu ekranu.</p>
                     </div>
@@ -788,7 +788,7 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="sin-cardinal" data-i18n="add.cardinal">Grzech główny:</label>
+                        <label for="sin-cardinal" data-i18n="add.cardinal">Korzeń (grzech główny):</label>
                         <select id="sin-cardinal">
                             <option value="" data-i18n="add.optional">-- Opcjonalnie --</option>
                         </select>
