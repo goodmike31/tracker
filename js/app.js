@@ -83,7 +83,7 @@ function showTab(tabName) {
     document.getElementById(tabName).classList.add('active');
 
     if (tabName === 'statystyki') {
-        updateStatistics();
+        updatePatterns();
     } else if (tabName === 'backup') {
         updateDataInfo();
     } else if (tabName === 'lista') {
@@ -452,30 +452,23 @@ function deleteSin(sinId) {
     }
 }
 
-// Statistics
-function updateStatistics() {
-    const container = document.getElementById('stats-grid');
-    const commandmentCounts = {};
-    sins.forEach(sin => {
-        commandmentCounts[sin.commandment] = (commandmentCounts[sin.commandment] || 0) + 1;
-    });
-    const mostBrokenCommandment = Object.keys(commandmentCounts).reduce(
-        (a, b) => (commandmentCounts[a] > commandmentCounts[b] ? a : b), '1');
-
-    const cards = [
-        [sins.length, t('stats.total')],
-        [sins.filter(sin => sin.severity === 'ciężki').length, t('stats.grave')],
-        [sins.filter(sin => sin.severity === 'powszedni').length, t('stats.venial')],
-        [sins.filter(sin => !sin.confessed).length, t('stats.unconfessed')],
-        [sins.filter(sin => sin.confessed).length, t('stats.confessed')],
-        [`${mostBrokenCommandment}.`, t('stats.mostBroken')],
-    ];
-    container.innerHTML = cards.map(([value, label]) => `
-        <div class="stat-card">
-            <div class="stat-number">${value}</div>
-            <div class="stat-label">${label}</div>
-        </div>
-    `).join('');
+// Patterns (point h): what recurs, without numbers or ranking.
+function updatePatterns() {
+    const container = document.getElementById('patterns');
+    const result = Patterns.findPatterns(sins);
+    if (!result.enough) {
+        container.innerHTML = `<p>${t('patterns.notEnough')}</p>`;
+        return;
+    }
+    const commandments = result.commandments.map(number => escapeHtml(commandmentName(number))).join('<br>');
+    const roots = result.roots.length
+        ? result.roots.map(value => `<span class="root-tag">${escapeHtml(cardinalName(value))}</span>`).join(' ')
+        : t('patterns.noRoot');
+    container.innerHTML = `
+        <div class="guide-box"><strong>${t('patterns.commandment')}</strong><br>${commandments}</div>
+        <div class="guide-box"><strong>${t('patterns.root')}</strong><br>${roots}</div>
+        <p><em>${t('patterns.resolutionHint')}</em></p>
+    `;
 }
 
 // Confession
@@ -776,7 +769,7 @@ function showError(message) {
 }
 
 function updateDisplay() {
-    updateStatistics();
+    updatePatterns();
     updateSinsList();
     updateDataInfo();
     updatePenanceReminders();
