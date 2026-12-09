@@ -211,6 +211,7 @@ const DataStore = (() => {
         escapeHtml,
         normalizeEntry,
         normalizeEntries,
+        normalizeConfessions,
         loadEntries,
         saveEntries,
         loadConfessions,

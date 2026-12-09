@@ -41,12 +41,138 @@ function setHideContent(hide) {
     if (generatedConfessionIds !== null) generateConfession();
 }
 
+// Encryption (point i2). With encryption on, entries and confessions are stored only under
+// ENCRYPTED_KEY; the key exists only in memory after the user unlocks.
+const ENCRYPTED_KEY = 'sins.enc';
+let vaultKey = null;
+let encryptedSaveQueue = Promise.resolve();
+
 function saveSins() {
-    DataStore.saveEntries(localStorage, sins);
+    if (settings.encrypted) {
+        saveEncrypted();
+    } else {
+        DataStore.saveEntries(localStorage, sins);
+    }
 }
 
 function saveConfessions() {
+    if (settings.encrypted) {
+        saveEncrypted();
+    } else {
+        DataStore.saveConfessions(localStorage, confessions);
+    }
+}
+
+function encryptedState() {
+    return JSON.stringify({ sins, confessions });
+}
+
+// Saves run one after another, so an older state never overwrites a newer one.
+function saveEncrypted() {
+    if (!vaultKey) return encryptedSaveQueue;
+    encryptedSaveQueue = encryptedSaveQueue
+        .then(() => Vault.encrypt(vaultKey, encryptedState()))
+        .then(payload => localStorage.setItem(ENCRYPTED_KEY, JSON.stringify(payload)))
+        .catch(() => showError(t('vault.saveFailed')));
+    return encryptedSaveQueue;
+}
+
+function showUnlockScreen() {
+    document.getElementById('unlock-screen').hidden = false;
+    document.getElementById('unlock-password').focus();
+}
+
+async function unlockVault(event) {
+    event.preventDefault();
+    const input = document.getElementById('unlock-password');
+    const error = document.getElementById('unlock-error');
+    error.textContent = '';
+    try {
+        const payload = JSON.parse(localStorage.getItem(ENCRYPTED_KEY));
+        const result = await Vault.unlock(input.value, payload);
+        const data = JSON.parse(result.plaintext);
+        sins = DataStore.normalizeEntries(Array.isArray(data.sins) ? data.sins : []).entries;
+        confessions = DataStore.normalizeConfessions(data.confessions);
+        vaultKey = result.vaultKey;
+        document.getElementById('unlock-screen').hidden = true;
+        updateDisplay();
+        updateEncryptionSettings();
+    } catch (unlockError) {
+        error.textContent = t('vault.wrongPassword');
+    }
+    input.value = '';
+}
+
+function forgotPassword() {
+    alert(t('vault.forgotExplain'));
+    const word = t('backup.clearWord');
+    if (prompt(t('backup.clearPrompt', { word })) !== word) return;
+    localStorage.removeItem(ENCRYPTED_KEY);
+    settings.encrypted = false;
+    saveSettings();
+    sins = [];
+    confessions = [];
+    saveSins();
+    saveConfessions();
+    document.getElementById('unlock-screen').hidden = true;
+    updateDisplay();
+    updateEncryptionSettings();
+}
+
+function updateEncryptionSettings() {
+    document.getElementById('encryption-settings').hidden = !Vault.isAvailable();
+    document.getElementById('enable-encryption-form').hidden = settings.encrypted;
+    document.getElementById('encryption-on').hidden = !settings.encrypted;
+}
+
+async function enableEncryption(event) {
+    event.preventDefault();
+    const password = document.getElementById('vault-password').value;
+    const repeat = document.getElementById('vault-repeat').value;
+    if (password.length < Vault.MINIMUM_PASSWORD_LENGTH) {
+        showError(t('vault.tooShort', { length: Vault.MINIMUM_PASSWORD_LENGTH }));
+        return;
+    }
+    if (password !== repeat) {
+        showError(t('vault.mismatch'));
+        return;
+    }
+    if (!document.getElementById('vault-exported').checked) {
+        showError(t('vault.needExport'));
+        return;
+    }
+    try {
+        const state = encryptedState();
+        const payload = await Vault.encrypt(await Vault.createKey(password), state);
+        // The plain copy is removed only after the encrypted copy is proven to open.
+        const check = await Vault.unlock(password, payload);
+        if (check.plaintext !== state) throw new Error('verification failed');
+        localStorage.setItem(ENCRYPTED_KEY, JSON.stringify(payload));
+        vaultKey = check.vaultKey;
+        settings.encrypted = true;
+        saveSettings();
+        localStorage.removeItem(DataStore.KEYS.entries);
+        localStorage.removeItem(DataStore.KEYS.confessions);
+        document.getElementById('enable-encryption-form').reset();
+        updateEncryptionSettings();
+        showSuccess(t('vault.enabled'));
+    } catch (enableError) {
+        showError(t('vault.enableFailed'));
+    }
+}
+
+async function disableEncryption() {
+    if (!confirm(t('vault.confirmDisable'))) return;
+    await encryptedSaveQueue;
+    // Plain data first: if the page closes midway, the encrypted copy is still there.
+    DataStore.saveEntries(localStorage, sins);
     DataStore.saveConfessions(localStorage, confessions);
+    settings.encrypted = false;
+    saveSettings();
+    localStorage.removeItem(ENCRYPTED_KEY);
+    vaultKey = null;
+    updateEncryptionSettings();
+    showSuccess(t('vault.disabled'));
 }
 
 // The calendar day of the user, like the date field of an entry.
@@ -775,7 +901,7 @@ function clearConfirmation() {
     const word = t('backup.clearWord');
     if (prompt(t('backup.clearPrompt', { word })) === word) {
         sins = [];
-        localStorage.removeItem('sins');
+        saveSins();
         updateDisplay();
         showSuccess(t('backup.cleared'));
     }
@@ -844,6 +970,10 @@ function bindEvents() {
     const hideContentBox = document.getElementById('setting-hide-content');
     hideContentBox.checked = settings.hideContent;
     hideContentBox.addEventListener('change', () => setHideContent(hideContentBox.checked));
+    document.getElementById('unlock-form').addEventListener('submit', unlockVault);
+    document.getElementById('forgot-password').addEventListener('click', forgotPassword);
+    document.getElementById('enable-encryption-form').addEventListener('submit', enableEncryption);
+    document.getElementById('disable-encryption').addEventListener('click', disableEncryption);
     document.getElementById('generate-confession').addEventListener('click', generateConfession);
     document.getElementById('mark-confessed').addEventListener('click', markAsConfessed);
     document.querySelectorAll('[data-penance]').forEach(button => {
@@ -869,4 +999,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('sin-date').valueAsDate = new Date();
     setLanguage(localStorage.getItem('preferredLanguage') || 'pl');
     showStorageError();
+    updateEncryptionSettings();
+    if (settings.encrypted) showUnlockScreen();
 });

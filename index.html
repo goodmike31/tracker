@@ -127,6 +127,27 @@
         .tab-section.active {
             display: block;
         }
+        .unlock-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.97);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .unlock-box {
+            max-width: 360px;
+            width: 90%;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            background: white;
+        }
+        .unlock-error {
+            color: #c62828;
+            min-height: 1em;
+        }
         #penance-dialog {
             border: none;
             border-radius: 8px;
@@ -172,7 +193,7 @@
             font-weight: bold;
             color: #2c3e50;
         }
-        input[type="text"], input[type="date"], input[type="number"], textarea, select {
+        input[type="text"], input[type="date"], input[type="number"], input[type="password"], textarea, select {
             width: 100%;
             padding: 8px;
             border: 1px solid #ddd;
@@ -542,6 +563,16 @@
     </style>
 </head>
 <body>
+    <div id="unlock-screen" class="unlock-screen" hidden>
+        <form id="unlock-form" class="unlock-box">
+            <h3 data-i18n="vault.unlockTitle">🔒 Dane są zaszyfrowane</h3>
+            <label for="unlock-password" data-i18n="vault.unlockLabel">Hasło lub PIN:</label>
+            <input type="password" id="unlock-password" autocomplete="current-password">
+            <p id="unlock-error" class="unlock-error" role="alert"></p>
+            <button type="submit" class="btn" data-i18n="vault.unlock">Odblokuj</button>
+            <button type="button" class="btn btn-small btn-danger" id="forgot-password" data-i18n="vault.forgot">Nie pamiętam hasła</button>
+        </form>
+    </div>
     <div class="container">
         <header class="app-header">
             <h1 class="app-title" data-i18n="app.title">Rachunek Sumienia</h1>
@@ -898,6 +929,27 @@
                         <input type="checkbox" id="setting-hide-content">
                         <span data-i18n="privacy.hideContent">Ukryj treść wpisów (opis, okoliczności, postanowienie, naprawa). Przycisk „Pokaż” odsłania jeden wpis.</span>
                     </label>
+
+                    <div id="encryption-settings" hidden>
+                        <h5 data-i18n="vault.title">Szyfrowanie hasłem (opcjonalne)</h5>
+                        <ul>
+                            <li data-i18n="vault.warnForget">Zapomniane hasło oznacza utratę danych. Najpierw zrób eksport kopii zapasowej.</li>
+                            <li data-i18n="vault.warnPin">Krótki PIN chroni przed przypadkowym podejrzeniem. Nie chroni przed kimś, kto skopiuje dane przeglądarki.</li>
+                            <li data-i18n="vault.warnExport">Plik kopii zapasowej nie jest szyfrowany.</li>
+                        </ul>
+                        <form id="enable-encryption-form">
+                            <label for="vault-password" data-i18n="vault.password">Hasło lub PIN (co najmniej 4 znaki):</label>
+                            <input type="password" id="vault-password" autocomplete="new-password">
+                            <label for="vault-repeat" data-i18n="vault.repeat">Powtórz hasło:</label>
+                            <input type="password" id="vault-repeat" autocomplete="new-password">
+                            <label class="question-option"><input type="checkbox" id="vault-exported"> <span data-i18n="vault.exported">Mam aktualną kopię zapasową</span></label>
+                            <button type="submit" class="btn btn-small" data-i18n="vault.enable">Włącz szyfrowanie</button>
+                        </form>
+                        <div id="encryption-on">
+                            <p data-i18n="vault.isOn">Szyfrowanie jest włączone.</p>
+                            <button type="button" class="btn btn-small" id="disable-encryption" data-i18n="vault.disable">Wyłącz szyfrowanie</button>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="warning-box">
@@ -952,6 +1004,7 @@
     <script src="js/decision.js"></script>
     <script src="js/guide-data.js"></script>
     <script src="js/patterns.js"></script>
+    <script src="js/crypto.js"></script>
     <script src="js/app.js"></script>
 </body>
 </html>
