@@ -144,3 +144,23 @@ test('your own backup imports without loss (set REAL_BACKUP to run)', { skip: !p
     console.log(`entries: ${original.length}, imported: ${entries.length}, skipped: ${skipped}`);
     assertMigratedWithoutLoss(original.filter(item => typeof item === 'object' && item && !Array.isArray(item)), entries);
 });
+
+test('v2 fields from an imported file get the types the screens expect', () => {
+    const [entry] = DataStore.parseBackup(JSON.stringify({ sins: [{
+        description: 'a', count: '3', kind: 'deed', resolution: 5,
+        repair: { whom: 'X', what: 7, status: 'weird' }, redacted: 'true', checkResult: 'grave', guideItemId: 12,
+    }] })).entries;
+    assert.equal(entry.count, 3);
+    assert.equal(entry.kind, 'deed');
+    assert.equal(entry.resolution, '5');
+    assert.deepEqual(entry.repair, { whom: 'X', what: '7', status: 'todo' });
+    assert.equal(entry.redacted, false);
+    assert.equal(entry.checkResult, null);
+    assert.equal(entry.guideItemId, '12');
+
+    const [bad] = DataStore.normalizeEntries([{ count: -2, kind: 'dream', repair: 'call mum' }]).entries;
+    assert.equal(bad.count, null);
+    assert.equal(bad.kind, null);
+    assert.deepEqual(bad.repair, { whom: '', what: 'call mum', status: 'todo' });
+    assert.equal(DataStore.normalizeEntries([{ repair: 42 }]).entries[0].repair, null);
+});

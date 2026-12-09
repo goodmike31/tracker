@@ -54,6 +54,7 @@ function fillFormOptions() {
         fillSelect(document.getElementById(id), COMMANDMENT_NUMBERS, commandmentName);
     });
     fillSelect(document.getElementById('sin-cardinal'), CARDINAL_VALUES, cardinalName);
+    fillSelect(document.getElementById('sin-kind'), DataStore.KINDS, kind => t(`kind.${kind}`));
 }
 
 function fillSelect(select, values, labelFor) {
@@ -177,6 +178,18 @@ function renderGuide() {
 }
 
 // Add form
+function positiveIntegerOrNull(text) {
+    const number = Number(text);
+    return Number.isInteger(number) && number > 0 ? number : null;
+}
+
+// KKK 1459: what to return or repair. Empty fields mean nothing to repair.
+function repairFromForm() {
+    const whom = document.getElementById('repair-whom').value.trim();
+    const what = document.getElementById('repair-what').value.trim();
+    return whom || what ? { whom, what, status: 'todo' } : null;
+}
+
 function handleSinFormSubmit(event) {
     event.preventDefault();
 
@@ -193,6 +206,10 @@ function handleSinFormSubmit(event) {
         confessed: false,
         createdAt: new Date().toISOString(),
         checkResult: checkResultFor(severity),
+        kind: document.getElementById('sin-kind').value || null,
+        count: positiveIntegerOrNull(document.getElementById('sin-count').value),
+        resolution: document.getElementById('sin-resolution').value.trim() || null,
+        repair: repairFromForm(),
         guideItemId: pendingCheck ? pendingCheck.guideItemId : null,
     });
     saveSins();
@@ -350,11 +367,16 @@ function updateSinsList() {
                 <div class="sin-details">
                     <strong>${t('list.commandmentLabel')}</strong> ${escapeHtml(commandmentName(sin.commandment))}<br>
                     ${sin.cardinal ? `<strong>${t('list.cardinalLabel')}</strong> <span class="root-tag">${escapeHtml(cardinalName(sin.cardinal))}</span><br>` : ''}
+                    ${sin.kind ? `<strong>${t('list.kindLabel')}</strong> ${escapeHtml(t(`kind.${sin.kind}`))}<br>` : ''}
+                    ${sin.count ? `<strong>${t('list.countLabel')}</strong> ${escapeHtml(sin.count)}<br>` : ''}
                     ${sin.context ? `<strong>${t('list.contextLabel')}</strong> ${escapeHtml(sin.context)}<br>` : ''}
+                    ${sin.resolution ? `<strong>${t('list.resolutionLabel')}</strong> ${escapeHtml(sin.resolution)}<br>` : ''}
+                    ${sin.repair ? `<strong>${t('list.repairLabel')}</strong> ${escapeHtml(repairText(sin.repair))} (${t(sin.repair.status === 'done' ? 'list.repairDone' : 'list.repairTodo')})<br>` : ''}
                     <strong>${t('list.statusLabel')}</strong> ${sin.confessed ? t('list.confessedOne') : t('list.unconfessedOne')}
                 </div>
                 <div class="sin-actions">
                     <button class="btn btn-small" data-action="toggle-confessed" data-id="${escapeHtml(sin.id)}">${sin.confessed ? t('list.undoConfessed') : t('list.markConfessed')}</button>
+                    ${sin.repair ? `<button class="btn btn-small" data-action="toggle-repair" data-id="${escapeHtml(sin.id)}">${t(sin.repair.status === 'done' ? 'list.undoRepaired' : 'list.markRepaired')}</button>` : ''}
                     <button class="btn btn-small btn-danger" data-action="delete" data-id="${escapeHtml(sin.id)}">${t('list.delete')}</button>
                 </div>
             </div>
@@ -369,6 +391,36 @@ function handleListClick(event) {
     if (!button) return;
     if (button.dataset.action === 'toggle-confessed') toggleConfessed(button.dataset.id);
     if (button.dataset.action === 'delete') deleteSin(button.dataset.id);
+    if (button.dataset.action === 'toggle-repair') toggleRepair(button.dataset.id);
+}
+
+function repairText(repair) {
+    return [repair.whom, repair.what].filter(Boolean).join(': ');
+}
+
+function toggleRepair(sinId) {
+    const sin = findSin(sinId);
+    if (sin && sin.repair) {
+        sin.repair.status = sin.repair.status === 'done' ? 'todo' : 'done';
+        saveSins();
+        updateDisplay();
+    }
+}
+
+// Kind and count, shown next to the commandment in the confession list and the .txt file.
+function kindAndCount(sin) {
+    return [
+        sin.kind ? t(`kind.${sin.kind}`) : '',
+        sin.count ? t('confession.times', { count: sin.count }) : '',
+    ].filter(Boolean).join(', ');
+}
+
+// Resolution and repair: a private note, not part of what is said in confession.
+function privateNote(sin) {
+    return [
+        sin.resolution ? `${t('list.resolutionLabel')} ${sin.resolution}` : '',
+        sin.repair ? `${t('list.repairLabel')} ${repairText(sin.repair)}` : '',
+    ].filter(Boolean).join('; ');
 }
 
 function toggleConfessed(sinId) {
@@ -443,8 +495,10 @@ function generateConfession() {
                 <strong>${index + 1}. ${severityIcon} ${escapeHtml(sin.description)}</strong><br>
                 <small>
                     ${escapeHtml(commandmentName(sin.commandment))} • ${escapeHtml(formatDate(sin.date))}
+                    ${kindAndCount(sin) ? ` • ${escapeHtml(kindAndCount(sin))}` : ''}
                     ${sin.cardinal ? ` <span class="root-tag">${escapeHtml(cardinalName(sin.cardinal))}</span>` : ''}
                     ${sin.context ? `<br>${t('confession.contextLabel')} ${escapeHtml(sin.context)}` : ''}
+                    ${privateNote(sin) ? `<br><em>${t('confession.privateNote')} ${escapeHtml(privateNote(sin))}</em>` : ''}
                 </small>
             </div>
         `;
@@ -551,9 +605,10 @@ function exportForConfession() {
     sortGraveFirst(unconfessedSins).forEach((sin, index) => {
         const severityText = t(severityView(sin.severity).exportKey);
         text += `${index + 1}. [${severityText}] ${sin.description}\n`;
-        text += `   ${commandmentName(sin.commandment)} - ${formatDate(sin.date)}\n`;
+        text += `   ${commandmentName(sin.commandment)} - ${formatDate(sin.date)}${kindAndCount(sin) ? ` - ${kindAndCount(sin)}` : ''}\n`;
         if (sin.cardinal) text += `   ${t('export.cardinal')} ${cardinalName(sin.cardinal)}\n`;
         if (sin.context) text += `   ${t('export.context')} ${sin.context}\n`;
+        if (privateNote(sin)) text += `   ${t('confession.privateNote')} ${privateNote(sin)}\n`;
         text += '\n';
     });
 

@@ -25,6 +25,10 @@ const DataStore = (() => {
         redacted: false,
     };
 
+    // Kind of sin, KKK 1853: thought, word, deed, omission.
+    const KINDS = ['thought', 'word', 'deed', 'omission'];
+    const REPAIR_STATUSES = ['todo', 'done'];
+
     const DEFAULT_SETTINGS = { hideContent: false, eraseAfterConfession: false, encrypted: false };
 
     function escapeHtml(value) {
@@ -58,7 +62,38 @@ const DataStore = (() => {
         Object.entries(V2_DEFAULTS).forEach(([field, defaultValue]) => {
             if (!(field in entry)) entry[field] = defaultValue;
         });
+        return normalizeV2Fields(entry);
+    }
+
+    function textOrNull(value) {
+        if (value === null || value === undefined || value === '') return null;
+        return typeof value === 'string' ? value : String(value);
+    }
+
+    // An imported file may carry any value; the screens expect these types.
+    function normalizeV2Fields(entry) {
+        const count = Number(entry.count);
+        entry.count = Number.isInteger(count) && count > 0 ? count : null;
+        entry.kind = KINDS.includes(entry.kind) ? entry.kind : null;
+        entry.resolution = textOrNull(entry.resolution);
+        entry.guideItemId = textOrNull(entry.guideItemId);
+        entry.confessedAt = textOrNull(entry.confessedAt);
+        entry.checkResult = isPlainObject(entry.checkResult) ? entry.checkResult : null;
+        entry.redacted = entry.redacted === true;
+        entry.repair = normalizeRepair(entry.repair);
         return entry;
+    }
+
+    function normalizeRepair(repair) {
+        // Plain text is kept as "what", so nothing typed by the user is lost.
+        if (typeof repair === 'string' && repair !== '') return { whom: '', what: repair, status: 'todo' };
+        if (!isPlainObject(repair)) return null;
+        return {
+            ...repair,
+            whom: textOrNull(repair.whom) || '',
+            what: textOrNull(repair.what) || '',
+            status: REPAIR_STATUSES.includes(repair.status) ? repair.status : 'todo',
+        };
     }
 
     // Normalizes a list and gives a fresh id to entries with a missing or repeated id.
@@ -172,6 +207,7 @@ const DataStore = (() => {
         SCHEMA_VERSION,
         KEYS,
         V2_DEFAULTS,
+        KINDS,
         escapeHtml,
         normalizeEntry,
         normalizeEntries,

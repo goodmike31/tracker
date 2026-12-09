@@ -127,6 +127,14 @@
         .tab-section.active {
             display: block;
         }
+        .repair-fieldset {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 10px 12px;
+        }
+        .repair-fieldset label {
+            font-weight: normal;
+        }
         .form-group {
             margin-bottom: 15px;
         }
@@ -136,7 +144,7 @@
             font-weight: bold;
             color: #2c3e50;
         }
-        input[type="text"], input[type="date"], textarea, select {
+        input[type="text"], input[type="date"], input[type="number"], textarea, select {
             width: 100%;
             padding: 8px;
             border: 1px solid #ddd;
@@ -750,9 +758,34 @@
                     </div>
 
                     <div class="form-group">
+                        <label for="sin-kind" data-i18n="add.kind">Rodzaj (KKK 1853):</label>
+                        <select id="sin-kind">
+                            <option value="" data-i18n="add.optional">-- Opcjonalnie --</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sin-count"><span data-i18n="add.count">Ile razy (opcjonalnie):</span> <span class="tip-badge" data-i18n="guide.tip" data-i18n-title="add.countTip">wskazówka</span></label>
+                        <input type="number" id="sin-count" min="1" step="1" inputmode="numeric">
+                    </div>
+
+                    <div class="form-group">
                         <label for="sin-context" data-i18n="add.context">Okoliczności:</label>
                         <textarea id="sin-context" data-i18n-placeholder="add.contextPlaceholder" placeholder="Dlaczego, gdzie, skutki..."></textarea>
                     </div>
+
+                    <div class="form-group">
+                        <label for="sin-resolution" data-i18n="add.resolution">Konkretne postanowienie (KKK 1451):</label>
+                        <textarea id="sin-resolution" data-i18n-placeholder="add.resolutionPlaceholder" placeholder="Co konkretnie zrobię inaczej?"></textarea>
+                    </div>
+
+                    <fieldset class="form-group repair-fieldset">
+                        <legend data-i18n="add.repair">Do naprawienia (KKK 1459, 2412, 2487)</legend>
+                        <label for="repair-whom" data-i18n="add.repairWhom">Komu:</label>
+                        <input type="text" id="repair-whom">
+                        <label for="repair-what" data-i18n="add.repairWhat">Co (np. oddać, przeprosić, sprostować):</label>
+                        <input type="text" id="repair-what">
+                    </fieldset>
 
                     <button type="submit" class="btn">💾 <span data-i18n="add.save">Zapisz</span></button>
                 </form>
